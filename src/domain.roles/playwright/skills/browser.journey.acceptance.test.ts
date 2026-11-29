@@ -13,16 +13,15 @@ import {
   getPathWithMirrorTools,
   isPidAlive,
   requireMirrorTools,
-  shellInTty,
 } from './.test/infra/display';
 import { execBashCommand } from './.test/infra/execBashCommand';
 
 /**
  * .what = acceptance journey for the ghost/shown display contract, run blackbox
  *         against the built package's skills (dist/), never the src copy
- * .why = proves the shipped contract a clone and a human meet: a clone starts a
- *        ghost, a clone cannot show it, the human shows it from their terminal,
- *        then hides it, then the session stops
+ * .why = proves the shipped contract a clone and its human meet: a clone starts a
+ *        ghost, works it off every screen, shows it to the human when it needs
+ *        them, hides it again, then stops the session; all from a clone's shell
  * .note = the human's screen is a fake Xvfb the test owns; no window ever
  *         reaches a real screen
  */
@@ -36,10 +35,7 @@ const DIST_SKILLS_DIR = path.join(
 // .decode = xvfb display label in output: "xvfb: stopped (:NN)"
 const XVFB_DISPLAY_PATTERN = /:\d+/g;
 const asStableDisplaySnapshot = (output: string) =>
-  asStableSnapshot(output.replace(/\r/g, '')).replace(
-    XVFB_DISPLAY_PATTERN,
-    ':N',
-  );
+  asStableSnapshot(output).replace(XVFB_DISPLAY_PATTERN, ':N');
 
 // the env every call runs under: off every real screen, with the test's own cache
 const envBase = {
@@ -53,20 +49,14 @@ const envBase = {
 /**
  * .what = run a built skill as a clone would: no tty
  */
-const distSkill = (cmd: string, envOverride: { DISPLAY?: string } = {}) =>
+const distSkill = (
+  cmd: string,
+  envOverride: { DISPLAY?: string; PATH?: string } = {},
+) =>
   execBashCommand({
     cmd: asSkillExecCmd({ cmd, skillsDir: DIST_SKILLS_DIR }),
     env: { ...envBase, ...envOverride },
   });
-
-/**
- * .what = run a built skill as a human at their own terminal would: a tty
- */
-const distSkillInTty = (
-  cmd: string,
-  envOverride: { DISPLAY?: string; PATH?: string },
-) =>
-  shellInTty(asSkillExecCmd({ cmd, skillsDir: DIST_SKILLS_DIR }), envOverride);
 
 /**
  * .what = require the built package, or fail loud
@@ -99,7 +89,7 @@ const stopSession = (session: string): void => {
 
 describe('browser.journey (acceptance)', () => {
   given(
-    '[case1] a clone starts a ghost, the human shows it, then hides it, then it stops',
+    '[case1] a clone starts a ghost, shows it to the human, hides it, then stops it',
     () => {
       const session = 'accept-journey';
       const fakeHost = useBeforeAll(async () => {
@@ -108,7 +98,7 @@ describe('browser.journey (acceptance)', () => {
         stopSession(session);
         return genFakeHostScreen();
       });
-      const envHuman = () => ({
+      const envOnHost = () => ({
         DISPLAY: fakeHost.display,
         PATH: getPathWithMirrorTools(),
       });
@@ -148,43 +138,19 @@ describe('browser.journey (acceptance)', () => {
         '[t1] the clone runs browser.display set --to shown, with no tty',
         () => {
           then(
-            'it exits 2 and asks the human to run it; the session stays ghost',
-            () => {
-              const result = distSkill(
-                `browser.display set --session ${session} --to shown`,
-                { DISPLAY: fakeHost.display },
-              );
-              expect(result.exitCode).toEqual(2);
-              expect(result.stderr).toContain(
-                'only a human at their own terminal may turn a session shown',
-              );
-              expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
-              expect(getDisplayRecord(session)!.mirror).toBeNull();
-              expect(
-                getMappedWindowNames({ display: fakeHost.display, auth: null }),
-              ).toEqual([]);
-            },
-          );
-        },
-      );
-
-      when(
-        '[t2] the human runs browser.display set --to shown, from their terminal',
-        () => {
-          then(
-            'a window onto the session appears on their screen',
+            'a window onto the session appears on the human screen; chrome never restarts',
             async () => {
               const chromiumPid = getDisplayRecord(session)!.chromiumPid;
-              const result = distSkillInTty(
+              const result = distSkill(
                 `browser.display set --session ${session} --to shown`,
-                envHuman(),
+                envOnHost(),
               );
               // .note = output first: on a failure, jest then prints the skill's own message
-              expect(result.output).toContain(
+              expect(result.stdout).toContain(
                 'display: shown (on your screen)',
               );
               expect(result.exitCode).toEqual(0);
-              expect(asStableDisplaySnapshot(result.output)).toMatchSnapshot();
+              expect(asStableDisplaySnapshot(result.stdout)).toMatchSnapshot();
               const hostWindows = await getHostWindowsWhen('shown');
               expect(
                 hostWindows.some((name) => name.includes(`browser:${session}`)),
@@ -198,11 +164,11 @@ describe('browser.journey (acceptance)', () => {
         },
       );
 
-      when('[t3] the human runs browser.display get', () => {
+      when('[t2] the clone runs browser.display get', () => {
         then('it reports display: shown, and the way to hide it', () => {
           const result = distSkill(
             `browser.display get --session ${session}`,
-            envHuman(),
+            envOnHost(),
           );
           expect(result.exitCode).toEqual(0);
           expect(result.stdout).toContain('display: shown');
@@ -210,14 +176,14 @@ describe('browser.journey (acceptance)', () => {
         });
       });
 
-      when('[t4] the human runs browser.display set --to ghost', () => {
+      when('[t3] the clone runs browser.display set --to ghost', () => {
         then(
-          'the window leaves their screen; the same browser lives on',
+          'the window leaves the human screen; the same browser lives on',
           async () => {
             const record = getDisplayRecord(session)!;
             const result = distSkill(
               `browser.display set --session ${session} --to ghost`,
-              envHuman(),
+              envOnHost(),
             );
             expect(result.exitCode).toEqual(0);
             expect(result.stdout).toContain(
@@ -231,7 +197,7 @@ describe('browser.journey (acceptance)', () => {
         );
       });
 
-      when('[t5] the clone runs browser.stop', () => {
+      when('[t4] the clone runs browser.stop', () => {
         then('it stops the browser and the Xvfb the start made', () => {
           const record = getDisplayRecord(session)!;
           const result = distSkill(`browser.stop --session ${session}`);

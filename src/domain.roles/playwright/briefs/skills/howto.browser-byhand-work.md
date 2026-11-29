@@ -26,21 +26,20 @@ a headful browser is in one of two states:
 byhand work needs `shown`. start it shown, or show a live ghost with no restart and no lost page:
 
 ```bash
-# the human starts it shown
-rhx browser.start --session byhand --mode HEADFUL --display shown
-
-# or the human shows a ghost already open, from their own terminal
+# a clone shows a ghost already open, when it needs the human
 rhx browser.display set --session byhand --to shown
 
-# send it back off their screen when done: the human closes the window, or anyone runs this
+# and sends it back off their screen when done
 rhx browser.display set --session byhand --to ghost
 ```
 
-a window on the human's screen is their call. a clone starts ghost and asks the human to run `set --to shown` in a terminal of their own. the ask passes the start output's `to show it` line verbatim: it carries `cd <dir> &&`, since a session's state lives in the dir it started in, and the human's terminal is rarely there. `set --to shown` refuses a caller with no terminal; `start --display shown` does not check, so a clone must never run it.
+a clone works a ghost off every screen, and shows it only when it needs the human: a captcha, a login, a look. it runs `set --to shown` from its own shell (no terminal of the human's is needed), tells the human what to do in the window, and runs `set --to ghost` once they are done. if the human closes the window by hand, that hides it too; `set --to ghost` then agrees with the record.
 
-the ask is one command. when done, the human closes the window (that hides it) and tells the clone; the clone runs `set --to ghost`, so the record agrees.
+a clone starts ghost, never `--display shown`: a window that opens before the human is asked takes them by surprise.
 
-on a host with no screen (a grove), the human's terminal there has none either, so `set --to shown` cannot work: say so in the ask, never hand the human a command that cannot work (an untested option is ssh -X from their desktop).
+`set --to shown` needs an X screen (DISPLAY) on the host the session runs on, plus `x11vnc` and `tigervnc-viewer`, installed by the host's owner via the package manager. on a host with no screen (a grove), it exits 2: say so to the human, never promise a window that cannot open (an untested option is ssh -X from their desktop).
+
+the cdp port hashes the tree and the session, so a session name in one dir never collides with the same name in another; run each skill from the dir the session started in, or via the `cd <dir> &&` prefix its start output prints.
 
 ## .workflow
 
@@ -50,8 +49,8 @@ on a host with no screen (a grove), the human's terminal there has none either, 
 # robot starts a ghost
 browser.start --session byhand --mode HEADFUL
 
-# robot asks the human to run, from their own terminal:
-#   cd <the dir it started in> && rhx browser.display set --session byhand --to shown
+# robot shows it on the human's screen, and tells them what to do there
+browser.display set --session byhand --to shown
 ```
 
 ### 2. human navigates
@@ -102,9 +101,9 @@ browser.session set --session robot --from ./auth-state.json
 browser.start --session captcha --mode HEADFUL
 browser.action --session captcha --play goto-login.play.ts
 
-# robot asks; human runs, from their own terminal:
-#   cd <the dir it started in> && rhx browser.display set --session captcha --to shown
-# human solves captcha, completes login, closes the window, and tells the robot; the robot hides it:
+# robot shows it, and asks the human to solve the captcha and log in
+browser.display set --session captcha --to shown
+# the human tells the robot once done; the robot hides it
 browser.display set --session captcha --to ghost
 
 # robot continues with auth
@@ -120,17 +119,18 @@ browser.stop --session captcha
 browser.start --session verify --mode HEADFUL
 browser.action --session verify --play fill-form.play.ts
 
-# robot asks; human shows it from their own terminal and verifies the form:
-#   cd <the dir it started in> && rhx browser.display set --session verify --to shown
+# robot shows it, and asks the human to verify the form
+browser.display set --session verify --to shown
 
-# robot submits
+# robot hides it, then submits
+browser.display set --session verify --to ghost
 browser.action --session verify --play submit-form.play.ts
 ```
 
 ### exploratory research
 
 ```bash
-# human explores site structure; the human starts it shown, from their own terminal
+# human explores site structure; the human starts it shown, in their own session
 rhx browser.start --session explore --mode HEADFUL --display shown
 
 # human navigates around

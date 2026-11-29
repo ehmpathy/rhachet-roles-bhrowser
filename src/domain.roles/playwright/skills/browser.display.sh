@@ -18,9 +18,8 @@
 #   - get reads the live processes and changes none: a mirror you
 #     closed by hand reads as ghost (its x11vnc exits with the window),
 #     and a dead chromium reads as gone, with the stop that cleans up
-#   - set --to shown runs only from a human terminal (a tty); a clone
-#     asks the human to run it, since a window on their screen is their call
-#   - set --to ghost is open to all; it only removes a window
+#   - set --to shown and --to ghost run from any shell, a clone's too: a clone
+#     works a ghost and shows it to the human only when it needs them
 #   - set is idempotent: a switch to the current state changes no process
 ######################################################################
 
@@ -37,7 +36,7 @@ if browser_has_help_flag "$@"; then
     "--help: show this message" \
     "--session NAME: browser session name (default: default)" \
     "get: report display: ghost | shown | none (HEADLESS), or browser: gone" \
-    "set --to shown: show the browser on your screen (from your own terminal)" \
+    "set --to shown: show the browser on your screen" \
     "set --to ghost: take the browser off your screen" \
     "run it from the directory the session started in; from any other, it exits 2 and changes no process"
 fi
@@ -189,15 +188,7 @@ handle_display_set() {
     exit 0
   fi
 
-  # --to shown: only a human at their own terminal may put a window on their screen
-  if [[ ! -t 0 ]]; then
-    echo "🦎 cold snap" >&2
-    echo "" >&2
-    echo "✋ ConstraintError: only a human at their own terminal may turn a session shown" >&2
-    echo "   context: {\"session\":\"$SESSION\",\"tty\":false}" >&2
-    echo "   hint: ask the human to run it in a terminal of their own (not via a clone's shell): $(get_display_cmd_prefix)rhx browser.display set --session $SESSION --to shown" >&2
-    exit 2
-  fi
+  # --to shown: any caller may show it, a clone included; it needs only a screen to draw on
   browser_display_require_host_screen \
     hint="this terminal has no X screen, so the session stays a ghost; run it from a terminal with a screen on the host the session runs on. a host with no screen at all (a cloud or ci host) has no such terminal; an untested option is ssh -X from your desktop"
   browser_display_require_mirror_tools

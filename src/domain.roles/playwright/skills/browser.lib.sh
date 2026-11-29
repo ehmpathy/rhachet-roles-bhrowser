@@ -306,10 +306,11 @@ browser_validate_tab() {
   fi
 }
 
-# derive CDP port from session name hash (9222-9999 range)
+# derive CDP port from a hash of the tree and the session name (9222-9999 range)
+# .note = the tree is the dir the session runs from (its records live there), so two trees never share a port
 browser_cdp_port() {
   local session="${1:-$SESSION}"
-  local hash=$(get_session_hash "$session")
+  local hash=$(get_session_hash "$(pwd -P):$session")
   echo $((9222 + (16#$hash % 778)))
 }
 

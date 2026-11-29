@@ -212,22 +212,25 @@ exports[`browser.display given: [case7] --refresh on a ghost session when: [t0] 
 "
 `;
 
-exports[`browser.display given: [case8] a clone with no tty turns a ghost session shown when: [t0] browser.display set --to shown, with no tty then: it exits 2 and asks the human to run it; the session stays ghost 1`] = `
-"🦎 cold snap
-
-✋ ConstraintError: only a human at their own terminal may turn a session shown
-   context: {"session":"display-case8","tty":false}
-   hint: ask the human to run it in a terminal of their own (not via a clone's shell): cd $REPO && rhx browser.display set --session display-case8 --to shown
-"
-`;
-
-exports[`browser.display given: [case8] a clone with no tty turns a ghost session shown when: [t1] browser.display set --to ghost, with no tty then: it is open to all, and a no-op on a ghost 1`] = `
-"🦎 basked
+exports[`browser.display given: [case8] a clone with no tty turns a ghost session shown when: [t0] browser.display set --to shown, with no tty then: it shows the session on the host screen; no tty is asked for 1`] = `
+"🦎 into the sun
 
 📽️ browser.display set
    ├─ session: display-case8
    ├─ mode: HEADFUL
-   ├─ unchanged: already ghost
+   ├─ was: ghost
+   ├─ display: shown (on your screen)
+   └─ to hide it: cd $REPO && rhx browser.display set --session display-case8 --to ghost
+"
+`;
+
+exports[`browser.display given: [case8] a clone with no tty turns a ghost session shown when: [t1] browser.display set --to ghost, with no tty then: it takes the session off the host screen 1`] = `
+"🦎 back to the shade
+
+📽️ browser.display set
+   ├─ session: display-case8
+   ├─ mode: HEADFUL
+   ├─ was: shown
    ├─ display: ghost (off every screen)
    └─ to show it: cd $REPO && rhx browser.display set --session display-case8 --to shown
 "
@@ -419,7 +422,7 @@ exports[`browser.display given: [case15] browser.display with --help, or with no
       ├─ --help: show this message
       ├─ --session NAME: browser session name (default: default)
       ├─ get: report display: ghost | shown | none (HEADLESS), or browser: gone
-      ├─ set --to shown: show the browser on your screen (from your own terminal)
+      ├─ set --to shown: show the browser on your screen
       ├─ set --to ghost: take the browser off your screen
       └─ run it from the directory the session started in; from any other, it exits 2 and changes no process
 "
@@ -636,57 +639,62 @@ exports[`browser.display given: [case31] the human turns a ghost shown, and x11v
 "
 `;
 
-exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: a stop from another dir with no prefix exits 2 and leaves the browser alive 1`] = `
-"🦎 cold snap
+exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: a stop from another dir with no prefix finds no browser there, and leaves this one alive 1`] = `
+"🦎 suns down
 
-✋ ConstraintError: this directory holds no record of the session; the browser on its port was left alone
-   context: {"session":"display-case33","port":PORT,"dir":"/tmp"}
-   hint: run it from the directory the session started in; its start output names it (to stop: cd <dir> && rhx browser.stop --session display-case33). if the port is another session's (two names that hash to one port), stop that session instead
+📽️ browser.stop
+   ├─ session: display-case33
+   ├─ port: PORT
+   │
+   ├─ browser: no browser found
+   ├─ mirror: none
+   ├─ xvfb: none
+   └─ state: no state file
 "
 `;
 
-exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: browser.action from another dir names the wrong dir too 1`] = `
+exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: browser.action from another dir finds no browser there, and never reaches this one 1`] = `
 "🦎 cold snap
 
-✋ ConstraintError: this directory holds no record of the session; a browser answers on its port
-   context: {"session":"display-case33","port":PORT,"dir":"/tmp"}
-   hint: run it from the directory the session started in; its start output names it (to stop: cd <dir> && rhx browser.stop --session display-case33). if the port is another session's (two names that hash to one port), use a different --session
+✋ ConstraintError: no browser found
+   context: {"session":"display-case33"}
+   hint: start a browser first via: rhx browser.start --session display-case33 --mode HEADFUL
 "
 `;
 
-exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: browser.session from another dir names the wrong dir too 1`] = `
+exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: browser.describe from another dir finds no browser there, and never reaches this one 1`] = `
 "🦎 cold snap
 
-✋ ConstraintError: this directory holds no record of the session; a browser answers on its port
-   context: {"session":"display-case33","port":PORT,"dir":"/tmp"}
-   hint: run it from the directory the session started in; its start output names it (to stop: cd <dir> && rhx browser.stop --session display-case33). if the port is another session's (two names that hash to one port), use a different --session
+✋ ConstraintError: no browser found
+   context: {"session":"display-case33"}
+   hint: start a browser first via: rhx browser.start --session display-case33 --mode HEADFUL
 "
 `;
 
-exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: browser.snapshot from another dir names the wrong dir too 1`] = `
+exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: browser.session from another dir finds no browser there, and never reaches this one 1`] = `
 "🦎 cold snap
 
-✋ ConstraintError: this directory holds no record of the session; a browser answers on its port
-   context: {"session":"display-case33","port":PORT,"dir":"/tmp"}
-   hint: run it from the directory the session started in; its start output names it (to stop: cd <dir> && rhx browser.stop --session display-case33). if the port is another session's (two names that hash to one port), use a different --session
+✋ ConstraintError: no browser found
+   context: {"session":"display-case33"}
+   hint: start a browser first via: rhx browser.start --session display-case33 --mode HEADFUL
 "
 `;
 
-exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: any other skill from another dir names the wrong dir, never "start a browser first" 1`] = `
+exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: browser.snapshot from another dir finds no browser there, and never reaches this one 1`] = `
 "🦎 cold snap
 
-✋ ConstraintError: this directory holds no record of the session; a browser answers on its port
-   context: {"session":"display-case33","port":PORT,"dir":"/tmp"}
-   hint: run it from the directory the session started in; its start output names it (to stop: cd <dir> && rhx browser.stop --session display-case33). if the port is another session's (two names that hash to one port), use a different --session
+✋ ConstraintError: no browser found
+   context: {"session":"display-case33"}
+   hint: start a browser first via: rhx browser.start --session display-case33 --mode HEADFUL
 "
 `;
 
-exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: with no prefix, it exits 2 and names the dir, never "prior version" and never --refresh 1`] = `
+exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: with no prefix, it reports no browser in that tree; this tree keeps its browser 1`] = `
 "🦎 cold snap
 
-✋ ConstraintError: this directory holds no record of the session
-   context: {"session":"display-case33","port":PORT,"dir":"/tmp"}
-   hint: run it from the directory the session started in; its start output names it (to show it: cd <dir> && rhx browser.display set --session display-case33 --to shown)
+✋ ConstraintError: no browser found
+   context: {"session":"display-case33"}
+   hint: start a browser first via: rhx browser.start --session display-case33 --mode HEADFUL
 "
 `;
 

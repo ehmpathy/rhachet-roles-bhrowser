@@ -57,11 +57,10 @@ for sites that require human verification:
 # 1. start a headful session, as a ghost
 browser.start --session captcha-session --mode HEADFUL
 
-#    then ask the human to show it, from a terminal of their own; pass the start
-#    output's `to show it` line verbatim, since it names the dir the session lives in:
-#    cd <the dir it started in> && rhx browser.display set --session captcha-session --to shown
+#    then show it on the human's screen, and ask them to solve the captcha
+browser.display set --session captcha-session --to shown
 
-# 2. human completes captcha, logs in, closes the window, and tells the robot; the robot hides it:
+# 2. human completes captcha, logs in, and tells the robot; the robot hides it:
 browser.display set --session captcha-session --to ghost
 
 # 3. save auth state

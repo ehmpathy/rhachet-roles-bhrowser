@@ -22,7 +22,7 @@ risk: one scale. **high** = the guess, if wrong, touches a credential or a prod 
 | F23-acceptance-env-sources-keyrack-lenient | the acceptance env sources keyrack lenient, as integration does: strict demanded the review brain's key, which no test reads | clean | low | best-guessed | 85% |
 | F24-defer-5.3-i004-polish-past-budget-and-send-r12-to-the-council | the last budgeted round: fix 5 cheap nitpicks, catch 15 polish points in a dream, send r012's four word and pin asks to the council | clean | low | best-guessed | 80% |
 | F6-route-size-past-nano | the switch reshapes the route past nano | dirty | low | **reserved for the commander** | 70% |
-| F7-who-may-turn-shown | may a clone turn a session shown, or only the commander | clean | low | **reserved for the commander** | 60% |
+| F7-who-may-turn-shown | may a clone turn a session shown, or only the commander | clean | low | ruled: any clone may (S1) | 100% |
 | F8-refute-blockers-that-read-absent-content | dispute two i005 experience-coverage blockers that cite present text as absent | clean | low | best-guessed | 95% |
 | F9-dispute-i001-concerns-that-contradict-wish-or-rule | dispute five 5.1 i001 peer concerns: ghost default, `💥` glyph, test-infra rename, 15s cdp bound, snaps read as absent | clean | low | best-guessed | 85% |
 | F10-dispute-i002-concerns-on-snaps-read-as-absent-and-tool-mandated-names | dispute two 5.1 i002 peer concerns: HEADFUL snaps read as absent, `CLAUDE.md` name | clean | low | best-guessed | 90% |

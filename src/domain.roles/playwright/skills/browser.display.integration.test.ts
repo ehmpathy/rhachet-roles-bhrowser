@@ -41,10 +41,17 @@ const XVFB_DISPLAY_PATTERN = /:\d+/g;
 const asStableDisplaySnapshot = (output: string) =>
   asStableSnapshot(output).replace(XVFB_DISPLAY_PATTERN, ':N');
 
-// .decode = the skill's port formula: 9222 + (first 4 hex of md5(session)) % 778
+// .decode = the skill's port formula: 9222 + (first 4 hex of md5("<tree>:<session>")) % 778
+// .note = the tree is the real path of the dir the skill runs from: the jest cwd
 const asCdpPortOfSession = (session: string) =>
   9222 +
-  (parseInt(createHash('md5').update(session).digest('hex').slice(0, 4), 16) %
+  (parseInt(
+    createHash('md5')
+      .update(`${fs.realpathSync(process.cwd())}:${session}`)
+      .digest('hex')
+      .slice(0, 4),
+    16,
+  ) %
     778);
 
 /**
@@ -519,44 +526,66 @@ describe('browser.display', () => {
 
   given('[case8] a clone with no tty turns a ghost session shown', () => {
     const session = 'display-case8';
+    const fakeHost = useBeforeAll(async () => {
+      requireMirrorTools();
+      stopBrowser(session);
+      return genFakeHostScreen();
+    });
+    const envOnHost = () => ({
+      DISPLAY: fakeHost.display,
+      PATH: getPathWithMirrorTools(),
+    });
 
-    beforeAll(() => stopBrowser(session));
-    afterAll(() => stopBrowser(session));
+    afterAll(() => {
+      stopBrowser(session);
+      fakeHost.stop();
+    });
 
     when('[t0] browser.display set --to shown, with no tty', () => {
       then(
-        'it exits 2 and asks the human to run it; the session stays ghost',
-        () => {
+        'it shows the session on the host screen; no tty is asked for',
+        async () => {
           skillNoThrow(`browser.start --mode HEADFUL --session ${session}`);
+          const chromiumPid = getDisplayRecord(session)!.chromiumPid;
           const result = skillNoThrow(
             `browser.display set --session ${session} --to shown`,
-            { DISPLAY: ':65000' },
+            envOnHost(),
           );
-          expect(result.exitCode).toEqual(2);
-          expect(result.stderr).toContain(
-            'only a human at their own terminal may turn a session shown',
-          );
-          expect(result.stderr).toContain(
-            `ask the human to run it in a terminal of their own (not via a clone's shell): cd ${process.cwd()} && rhx browser.display set --session ${session} --to shown`,
-          );
-          expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
-          expect(getDisplayRecord(session)!.mirror).toBeNull();
-          const got = skillNoThrow(`browser.display get --session ${session}`);
-          expect(got.stdout).toContain('display: ghost');
+          // .note = output first: on a failure, jest then prints the skill's own message
+          expect(result.stdout).toContain('display: shown (on your screen)');
+          expect(result.exitCode).toEqual(0);
+          expect(asStableDisplaySnapshot(result.stdout)).toMatchSnapshot();
+          expect(getDisplayRecord(session)!.mirror).not.toBeNull();
+          expect(getDisplayRecord(session)!.chromiumPid).toEqual(chromiumPid);
+          const hostWindows = await getMappedWindowNamesWhen({
+            display: fakeHost.display,
+            auth: null,
+            fits: (names) => names.length > 0,
+          });
+          expect(
+            hostWindows.some((name) => name.includes(`browser:${session}`)),
+          ).toBe(true);
         },
       );
     });
 
     when('[t1] browser.display set --to ghost, with no tty', () => {
-      then('it is open to all, and a no-op on a ghost', () => {
+      then('it takes the session off the host screen', async () => {
         const result = skillNoThrow(
           `browser.display set --session ${session} --to ghost`,
+          envOnHost(),
         );
         expect(result.exitCode).toEqual(0);
-        expect(result.stdout).toContain('🦎 basked');
-        expect(result.stdout).toContain('unchanged: already ghost');
+        expect(result.stdout).toContain('🦎 back to the shade');
         expect(result.stdout).toContain('display: ghost');
         expect(asStableDisplaySnapshot(result.stdout)).toMatchSnapshot();
+        expect(getDisplayRecord(session)!.mirror).toBeNull();
+        const hostWindows = await getMappedWindowNamesWhen({
+          display: fakeHost.display,
+          auth: null,
+          fits: (names) => names.length === 0,
+        });
+        expect(hostWindows).toEqual([]);
       });
     });
 
@@ -2021,15 +2050,18 @@ describe('browser.display', () => {
           },
         );
 
+        // .note = the cdp port hashes the tree and the session, so another dir is another tree:
+        //         the same name there is a session of its own, with no browser yet
+
         then(
-          'with no prefix, it exits 2 and names the dir, never "prior version" and never --refresh',
+          'with no prefix, it reports no browser in that tree; this tree keeps its browser',
           () => {
             const result = rhxNoThrow(
               `cd ${otherDir} && bash "${SKILLS_DIR}/browser.display.sh" get --session ${session}`,
             );
             expect(result.exitCode).toEqual(2);
             expect(result.stderr).toContain(
-              'ConstraintError: this directory holds no record of the session',
+              'ConstraintError: no browser found',
             );
             expect(result.stderr).not.toContain('prior version');
             expect(result.stderr).not.toContain('--refresh');
@@ -2041,40 +2073,24 @@ describe('browser.display', () => {
         );
 
         then(
-          'a stop from another dir with no prefix exits 2 and leaves the browser alive',
+          'a stop from another dir with no prefix finds no browser there, and leaves this one alive',
           () => {
             const result = rhxNoThrow(
               `cd ${otherDir} && bash "${SKILLS_DIR}/browser.stop.sh" --session ${session}`,
             );
-            expect(result.exitCode).toEqual(2);
-            expect(result.stderr).toContain(
-              'ConstraintError: this directory holds no record of the session; the browser on its port was left alone',
-            );
+            expect(result.exitCode).toEqual(0);
+            expect(result.stdout).toContain('browser: no browser found');
             expect(result.stdout).not.toContain('browser: stopped');
-            expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
+            expect(asStableSnapshot(result.stdout)).toMatchSnapshot();
             expect(isPidAlive(getDisplayRecord(session)!.chromiumPid)).toBe(
               true,
             );
           },
         );
 
-        then(
-          'any other skill from another dir names the wrong dir, never "start a browser first"',
-          () => {
-            const result = rhxNoThrow(
-              `cd ${otherDir} && bash "${SKILLS_DIR}/browser.describe.sh" --session ${session}`,
-            );
-            expect(result.exitCode).toEqual(2);
-            expect(result.stderr).toContain(
-              'ConstraintError: this directory holds no record of the session; a browser answers on its port',
-            );
-            expect(result.stderr).not.toContain('start a browser first');
-            expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
-          },
-        );
-
         // every skill that needs the endpoint shares browser_fail_no_browser, so each gets the same refusal
         [
+          { skill: 'browser.describe', args: '' },
           {
             skill: 'browser.action',
             args: `--play "${process.cwd()}/package.json"`,
@@ -2082,17 +2098,22 @@ describe('browser.display', () => {
           { skill: 'browser.session', args: 'set --from @storage' },
           { skill: 'browser.snapshot', args: '--focused' },
         ].forEach(({ skill, args }) =>
-          then(`${skill} from another dir names the wrong dir too`, () => {
-            const result = rhxNoThrow(
-              `cd ${otherDir} && bash "${SKILLS_DIR}/${skill}.sh" ${args} --session ${session}`,
-            );
-            expect(result.exitCode).toEqual(2);
-            expect(result.stderr).toContain(
-              'ConstraintError: this directory holds no record of the session; a browser answers on its port',
-            );
-            expect(result.stderr).not.toContain('start a browser first');
-            expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
-          }),
+          then(
+            `${skill} from another dir finds no browser there, and never reaches this one`,
+            () => {
+              const result = rhxNoThrow(
+                `cd ${otherDir} && bash "${SKILLS_DIR}/${skill}.sh" ${args} --session ${session}`,
+              );
+              expect(result.exitCode).toEqual(2);
+              expect(result.stderr).toContain(
+                'ConstraintError: no browser found',
+              );
+              expect(result.stderr).not.toContain(
+                'a browser answers on its port',
+              );
+              expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
+            },
+          ),
         );
 
         then(

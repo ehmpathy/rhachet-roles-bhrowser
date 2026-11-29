@@ -27,4 +27,4 @@ the wish says "he can turn a ghost shown", which names him as the actor, but doe
 
 ## .verdict
 
-— (the commander's)
+the peer: any caller may run `set --to shown`, a clone included. ruled by the commander (seed S1). a clone works a ghost off every screen and shows it to the human only when it needs them; the purpose of ghost is a clone that never steals focus unasked, not a clone that can never show. the tty guard is removed; `start --display shown` stays as it was. the brief tells a clone to start ghost and show on need.
