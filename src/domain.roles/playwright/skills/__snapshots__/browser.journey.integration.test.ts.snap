@@ -131,14 +131,14 @@ exports[`browser.journey given: [case3] session management workflow when: [t5] b
 "
 `;
 
-exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t0] browser.start launches a HEADFUL browser, no --display then: it starts as a ghost 1`] = `
+exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t0] browser.start launches a HEADFUL browser, no --as then: it starts as a ghost 1`] = `
 "🦎 lets get some sun
 
 📽️ browser.start
    ├─ session: test-journey-ghost
    ├─ mode: HEADFUL
    ├─ display: ghost (off every screen)
-   ├─ to show it: cd $REPO && rhx browser.display set --session test-journey-ghost --to shown
+   ├─ to show it: cd $REPO && rhx browser.display set --session test-journey-ghost --as shown
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
    ├─ state: .cache/browser.test-journey-ghost/ws-endpoint

@@ -9,7 +9,7 @@
 #
 # usage:
 #   rhx browser.start --mode HEADFUL                   # ghost: off every screen
-#   rhx browser.start --mode HEADFUL --display shown   # on your screen
+#   rhx browser.start --mode HEADFUL --as shown        # on your screen
 #   rhx browser.start --mode HEADLESS
 #   rhx browser.start --mode HEADFUL --session test1   # named session
 #   rhx browser.start --mode HEADFUL --refresh         # kills prior browser first
@@ -24,8 +24,8 @@
 #   - tests auto-discover via state file
 #   - requires explicit --mode
 #   - a HEADFUL browser renders on a per-session Xvfb (ghost) unless
-#     --display shown, which adds a mirror window on your screen
-#   - --display is validated for every mode, before any process starts
+#     --as shown, which adds a mirror window on your screen
+#   - --as is validated for every mode, before any process starts
 ######################################################################
 
 set -euo pipefail
@@ -37,10 +37,10 @@ if browser_has_help_flag "$@"; then
   browser_emit_help \
     "browser.start" \
     "start a persistent browser for automation" \
-    "browser.start --mode HEADFUL|HEADLESS [--display ghost|shown] [--session NAME] [--refresh]" \
+    "browser.start --mode HEADFUL|HEADLESS [--as ghost|shown] [--session NAME] [--refresh]" \
     "--help: show this message" \
     "--mode: HEADFUL (a real window) or HEADLESS (no window) (required)" \
-    "--display: ghost (off every screen, the default) or shown (on your screen; the human's call, so a clone starts ghost and asks them); HEADLESS ignores it" \
+    "--as: ghost (off every screen, the default) or shown (on your screen; a clone starts ghost, then shows it via browser.display when it needs you); HEADLESS ignores it" \
     "--session NAME: browser session name (default: default)" \
     "--refresh: kill the extant browser before a new one starts"
 fi
@@ -78,12 +78,12 @@ if ! is_mode_valid; then
   exit 2
 fi
 
-# validate --display for every mode, before any process starts
+# validate --as for every mode, before any process starts
 if ! is_display_value_valid "$DISPLAY_CHOICE"; then
   browser_display_fail_invalid "$DISPLAY_CHOICE"
 fi
 
-# HEADLESS draws no window, so it ignores a valid --display
+# HEADLESS draws no window, so it ignores a valid --as
 if [[ "$MODE" == "HEADLESS" ]]; then
   DISPLAY_CHOICE="none"
 fi
@@ -128,7 +128,7 @@ emit_already_active() {
     return 0
   fi
   local call
-  call="$(get_display_cmd_prefix)rhx browser.display set --session $SESSION --to"
+  call="$(get_display_cmd_prefix)rhx browser.display set --session $SESSION --as"
   echo "   hint: switch it in place to keep its pages; else --refresh restarts it (pages lost), or use a different --session" >&2
   echo "   │" >&2
   echo "   └─ usage" >&2

@@ -137,7 +137,7 @@ is_endpoint_answered_on_port() {
 }
 
 # fail loud when a flag that takes a value has none (exit 2)
-# .note = a value that starts with -- is the next flag, not a value: `--display --refresh` is a slip
+# .note = a value that starts with -- is the next flag, not a value: `--as --refresh` is a slip
 browser_require_flag_value() {
   local flag="$1"
   local value="${2:-}"
@@ -147,7 +147,7 @@ browser_require_flag_value() {
   echo "🦎 cold snap" >&2
   echo "" >&2
   echo "✋ ConstraintError: $flag needs a value" >&2
-  # name the given value only when one was passed (a slip like `--display --refresh`)
+  # name the given value only when one was passed (a slip like `--as --refresh`)
   local given_json=""
   [[ -n "$value" ]] && given_json=",\"given\":\"$value\""
   echo "   context: {\"flag\":\"$flag\"$given_json}" >&2
@@ -347,7 +347,12 @@ browser_get_start_args() {
       --mode) browser_require_flag_value "$1" "${2:-}"; MODE="$2"; shift 2 ;;
       --session) browser_require_flag_value "$1" "${2:-}"; SESSION="$2"; shift 2 ;;
       --refresh) REFRESH="true"; shift ;;
-      --display) browser_require_flag_value "$1" "${2:-}"; DISPLAY_CHOICE="$2"; shift 2 ;;
+      --as) browser_require_flag_value "$1" "${2:-}"; DISPLAY_CHOICE="$2"; shift 2 ;;
+      # .note = the retired --display is refused by name, so a shown start never turns into a silent ghost
+      --display)
+        browser_fail_unknown_flag "$1" '["--mode","--session","--refresh","--as"]' \
+          "ghost|shown goes after --as, e.g. rhx browser.start --mode HEADFUL --as shown; run with --help to see each flag"
+        ;;
       # .note = an unknown arg passes: rhx forwards its own flags, as every parser here allows
       *) shift ;;
     esac
@@ -367,11 +372,11 @@ browser_get_stop_args() {
 }
 
 # get browser.display args
-# sets: SUBCOMMAND, SESSION, DISPLAY_TO
+# sets: SUBCOMMAND, SESSION, DISPLAY_AS
 browser_get_display_args() {
   SUBCOMMAND=""
   SESSION="default"
-  DISPLAY_TO=""
+  DISPLAY_AS=""
   while [[ $# -gt 0 ]]; do
     case $1 in
       get|set)
@@ -379,15 +384,15 @@ browser_get_display_args() {
         shift
         ;;
       --session) browser_require_flag_value "$1" "${2:-}"; SESSION="$2"; shift 2 ;;
-      --to) browser_require_flag_value "$1" "${2:-}"; DISPLAY_TO="$2"; shift 2 ;;
+      --as) browser_require_flag_value "$1" "${2:-}"; DISPLAY_AS="$2"; shift 2 ;;
       --repo|--role|--skill|--local|--global)
         shift
         if is_passthrough_value "${1:-}"; then shift; fi
         ;;
       --) shift ;;
       --*)
-        browser_fail_unknown_flag "$1" '["--session","--to"]' \
-          "ghost|shown goes after --to, e.g. rhx browser.display set --session NAME --to shown; run with --help to see each flag"
+        browser_fail_unknown_flag "$1" '["--session","--as"]' \
+          "ghost|shown goes after --as, e.g. rhx browser.display set --session NAME --as shown; run with --help to see each flag"
         ;;
       *) shift ;;
     esac

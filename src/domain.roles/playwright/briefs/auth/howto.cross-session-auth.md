@@ -69,9 +69,9 @@ const context = await browser.newContext({
 # 1. human session (headful): the robot starts a ghost
 browser.start --session human --mode HEADFUL
 # robot shows it on the human's screen, and asks them to log in
-browser.display set --session human --to shown
+browser.display set --session human --as shown
 # human navigates to login, solves captcha, authenticates, and tells the robot
-browser.display set --session human --to ghost
+browser.display set --session human --as ghost
 
 # 2. export auth state
 browser.session get --session human --into ./auth-state.json

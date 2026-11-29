@@ -27,17 +27,17 @@ byhand work needs `shown`. start it shown, or show a live ghost with no restart 
 
 ```bash
 # a clone shows a ghost already open, when it needs the human
-rhx browser.display set --session byhand --to shown
+rhx browser.display set --session byhand --as shown
 
 # and sends it back off their screen when done
-rhx browser.display set --session byhand --to ghost
+rhx browser.display set --session byhand --as ghost
 ```
 
-a clone works a ghost off every screen, and shows it only when it needs the human: a captcha, a login, a look. it runs `set --to shown` from its own shell (no terminal of the human's is needed), tells the human what to do in the window, and runs `set --to ghost` once they are done. if the human closes the window by hand, that hides it too; `set --to ghost` then agrees with the record.
+a clone works a ghost off every screen, and shows it only when it needs the human: a captcha, a login, a look. it runs `set --as shown` from its own shell (no terminal of the human's is needed), tells the human what to do in the window, and runs `set --as ghost` once they are done. if the human closes the window by hand, that hides it too; `set --as ghost` then agrees with the record.
 
-a clone starts ghost, never `--display shown`: a window that opens before the human is asked takes them by surprise.
+a clone starts ghost, never `--as shown`: a window that opens before the human is asked takes them by surprise.
 
-`set --to shown` needs an X screen (DISPLAY) on the host the session runs on, plus `x11vnc` and `tigervnc-viewer`, installed by the host's owner via the package manager. on a host with no screen (a grove), it exits 2: say so to the human, never promise a window that cannot open (an untested option is ssh -X from their desktop).
+`set --as shown` needs an X screen (DISPLAY) on the host the session runs on, plus `x11vnc` and `tigervnc-viewer`, installed by the host's owner via the package manager. on a host with no screen (a grove), it exits 2: say so to the human, never promise a window that cannot open (an untested option is ssh -X from their desktop).
 
 the cdp port hashes the tree and the session, so a session name in one dir never collides with the same name in another; run each skill from the dir the session started in, or via the `cd <dir> &&` prefix its start output prints.
 
@@ -50,7 +50,7 @@ the cdp port hashes the tree and the session, so a session name in one dir never
 browser.start --session byhand --mode HEADFUL
 
 # robot shows it on the human's screen, and tells them what to do there
-browser.display set --session byhand --to shown
+browser.display set --session byhand --as shown
 ```
 
 ### 2. human navigates
@@ -102,9 +102,9 @@ browser.start --session captcha --mode HEADFUL
 browser.action --session captcha --play goto-login.play.ts
 
 # robot shows it, and asks the human to solve the captcha and log in
-browser.display set --session captcha --to shown
+browser.display set --session captcha --as shown
 # the human tells the robot once done; the robot hides it
-browser.display set --session captcha --to ghost
+browser.display set --session captcha --as ghost
 
 # robot continues with auth
 browser.action --session captcha --play scrape-data.play.ts
@@ -120,10 +120,10 @@ browser.start --session verify --mode HEADFUL
 browser.action --session verify --play fill-form.play.ts
 
 # robot shows it, and asks the human to verify the form
-browser.display set --session verify --to shown
+browser.display set --session verify --as shown
 
 # robot hides it, then submits
-browser.display set --session verify --to ghost
+browser.display set --session verify --as ghost
 browser.action --session verify --play submit-form.play.ts
 ```
 
@@ -131,7 +131,7 @@ browser.action --session verify --play submit-form.play.ts
 
 ```bash
 # human explores site structure; the human starts it shown, in their own session
-rhx browser.start --session explore --mode HEADFUL --display shown
+rhx browser.start --session explore --mode HEADFUL --as shown
 
 # human navigates around
 

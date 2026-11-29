@@ -77,7 +77,7 @@ const getSessionNameOnSamePort = (input: {
 
 describe('browser.display', () => {
   given(
-    '[case1] a HEADFUL start with no --display, on a host with no screen',
+    '[case1] a HEADFUL start with no --as, on a host with no screen',
     () => {
       const session = 'display-case1';
 
@@ -102,7 +102,7 @@ describe('browser.display', () => {
         then('its output names the ghost state and the way to show it', () => {
           expect(result.stdout).toContain('display: ghost (off every screen)');
           expect(result.stdout).toContain(
-            `to show it: cd ${process.cwd()} && rhx browser.display set --session ${session} --to shown`,
+            `to show it: cd ${process.cwd()} && rhx browser.display set --session ${session} --as shown`,
           );
           expect(asStableDisplaySnapshot(result.stdout)).toMatchSnapshot();
         });
@@ -180,7 +180,7 @@ describe('browser.display', () => {
     },
   );
 
-  given('[case2] an invalid --display value', () => {
+  given('[case2] an invalid --as value', () => {
     const session = 'display-case2';
 
     beforeAll(() => {
@@ -189,42 +189,62 @@ describe('browser.display', () => {
     });
     afterAll(() => stopBrowser(session));
 
-    when('[t0] HEADFUL with --display virtual', () => {
+    when('[t0] HEADFUL with --as virtual', () => {
       then('it exits 2 with the valid set, before any process starts', () => {
         const result = skillNoThrow(
-          `browser.start --mode HEADFUL --display virtual --session ${session}`,
+          `browser.start --mode HEADFUL --as virtual --session ${session}`,
         );
         expect(result.exitCode).toEqual(2);
-        expect(result.stderr).toContain('ConstraintError: invalid --display');
+        expect(result.stderr).toContain('ConstraintError: invalid --as');
         expect(result.stderr).toContain('"valid":["ghost","shown"]');
         expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
         expect(fs.existsSync(getSessionDir(session))).toBe(false);
       });
     });
 
-    when('[t1] HEADLESS with --display virtual', () => {
+    when('[t1] HEADLESS with --as virtual', () => {
       then('it exits 2 too: headless validates the flag', () => {
         const result = skillNoThrow(
-          `browser.start --mode HEADLESS --display virtual --session ${session}`,
+          `browser.start --mode HEADLESS --as virtual --session ${session}`,
         );
         expect(result.exitCode).toEqual(2);
-        expect(result.stderr).toContain('ConstraintError: invalid --display');
+        expect(result.stderr).toContain('ConstraintError: invalid --as');
         expect(fs.existsSync(getSessionDir(session))).toBe(false);
       });
     });
 
-    when('[t2] --display with no value, then another flag', () => {
+    when('[t2] --as with no value, then another flag', () => {
       then(
         'it exits 2 and names the flag that lacks a value; the next flag is never swallowed',
         () => {
           const result = skillNoThrow(
-            `browser.start --mode HEADFUL --session ${session} --display --refresh`,
+            `browser.start --mode HEADFUL --session ${session} --as --refresh`,
           );
           expect(result.exitCode).toEqual(2);
           expect(result.stderr).toContain(
-            'ConstraintError: --display needs a value',
+            'ConstraintError: --as needs a value',
           );
           expect(result.stderr).toContain('"given":"--refresh"');
+          expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
+          expect(fs.existsSync(getSessionDir(session))).toBe(false);
+        },
+      );
+    });
+
+    when('[t10] browser.start --display shown (the retired flag)', () => {
+      then(
+        'it exits 2 and names --as, before any process; never a silent ghost',
+        () => {
+          const result = skillNoThrow(
+            `browser.start --mode HEADFUL --display shown --session ${session}`,
+          );
+          expect(result.exitCode).toEqual(2);
+          expect(result.stderr).toContain(
+            'ConstraintError: --display is not a flag this skill reads',
+          );
+          expect(result.stderr).toContain(
+            'rhx browser.start --mode HEADFUL --as shown',
+          );
           expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
           expect(fs.existsSync(getSessionDir(session))).toBe(false);
         },
@@ -266,16 +286,16 @@ describe('browser.display', () => {
     );
   });
 
-  given('[case3] HEADLESS with a valid --display', () => {
+  given('[case3] HEADLESS with a valid --as', () => {
     const session = 'display-case3';
 
     beforeAll(() => stopBrowser(session));
     afterAll(() => stopBrowser(session));
 
-    when('[t0] browser.start --mode HEADLESS --display shown', () => {
+    when('[t0] browser.start --mode HEADLESS --as shown', () => {
       then('it validates, then ignores the flag: no Xvfb, no mirror', () => {
         const result = skillNoThrow(
-          `browser.start --mode HEADLESS --display shown --session ${session}`,
+          `browser.start --mode HEADLESS --as shown --session ${session}`,
         );
         expect(result.stderr).toEqual('');
         expect(result.exitCode).toEqual(0);
@@ -299,10 +319,10 @@ describe('browser.display', () => {
       });
     });
 
-    when('[t2] browser.display set --to ghost', () => {
+    when('[t2] browser.display set --as ghost', () => {
       then('it exits 2: a headless browser has no window', () => {
         const result = skillNoThrow(
-          `browser.display set --session ${session} --to ghost`,
+          `browser.display set --session ${session} --as ghost`,
         );
         expect(result.exitCode).toEqual(2);
         expect(result.stderr).toContain('HEADLESS browser has no window');
@@ -400,18 +420,18 @@ describe('browser.display', () => {
     });
   });
 
-  given('[case5] --display shown on a host with no screen', () => {
+  given('[case5] --as shown on a host with no screen', () => {
     const session = 'display-case5';
 
     beforeAll(() => delSessionDir(session));
     afterAll(() => stopBrowser(session));
 
-    when('[t0] browser.start --mode HEADFUL --display shown', () => {
+    when('[t0] browser.start --mode HEADFUL --as shown', () => {
       then(
         'it exits 2 with the ghost start to paste, before any process',
         () => {
           const result = skillNoThrow(
-            `browser.start --mode HEADFUL --display shown --session ${session}`,
+            `browser.start --mode HEADFUL --as shown --session ${session}`,
           );
           expect(result.exitCode).toEqual(2);
           expect(result.stderr).toContain(
@@ -431,7 +451,7 @@ describe('browser.display', () => {
         'it exits 2 before any process: the viewer needs an X screen',
         () => {
           const result = skillNoThrow(
-            `browser.start --mode HEADFUL --display shown --session ${session}`,
+            `browser.start --mode HEADFUL --as shown --session ${session}`,
             { WAYLAND_DISPLAY: 'wayland-fake' },
           );
           expect(result.exitCode).toEqual(2);
@@ -541,14 +561,14 @@ describe('browser.display', () => {
       fakeHost.stop();
     });
 
-    when('[t0] browser.display set --to shown, with no tty', () => {
+    when('[t0] browser.display set --as shown, with no tty', () => {
       then(
         'it shows the session on the host screen; no tty is asked for',
         async () => {
           skillNoThrow(`browser.start --mode HEADFUL --session ${session}`);
           const chromiumPid = getDisplayRecord(session)!.chromiumPid;
           const result = skillNoThrow(
-            `browser.display set --session ${session} --to shown`,
+            `browser.display set --session ${session} --as shown`,
             envOnHost(),
           );
           // .note = output first: on a failure, jest then prints the skill's own message
@@ -569,10 +589,10 @@ describe('browser.display', () => {
       );
     });
 
-    when('[t1] browser.display set --to ghost, with no tty', () => {
+    when('[t1] browser.display set --as ghost, with no tty', () => {
       then('it takes the session off the host screen', async () => {
         const result = skillNoThrow(
-          `browser.display set --session ${session} --to ghost`,
+          `browser.display set --session ${session} --as ghost`,
           envOnHost(),
         );
         expect(result.exitCode).toEqual(0);
@@ -589,26 +609,26 @@ describe('browser.display', () => {
       });
     });
 
-    when('[t2] browser.display set --to virtual', () => {
+    when('[t2] browser.display set --as virtual', () => {
       then(
         'it exits 2, names the flag it was given, and lists the valid set',
         () => {
           const result = skillInTty(
-            `browser.display set --session ${session} --to virtual`,
+            `browser.display set --session ${session} --as virtual`,
           );
           expect(result.exitCode).toEqual(2);
-          expect(result.output).toContain('ConstraintError: invalid --to');
+          expect(result.output).toContain('ConstraintError: invalid --as');
           expect(result.output).toContain('"valid":["ghost","shown"]');
           expect(asStableSnapshot(result.output)).toMatchSnapshot();
         },
       );
     });
 
-    when('[t3] browser.display set with no --to', () => {
-      then('it exits 2, names --to as absent, and lists the valid set', () => {
+    when('[t3] browser.display set with no --as', () => {
+      then('it exits 2, names --as as absent, and lists the valid set', () => {
         const result = skillNoThrow(`browser.display set --session ${session}`);
         expect(result.exitCode).toEqual(2);
-        expect(result.stderr).toContain('ConstraintError: --to needs a value');
+        expect(result.stderr).toContain('ConstraintError: --as needs a value');
         expect(result.stderr).not.toContain('"given"');
         expect(result.stderr).toContain('"valid":["ghost","shown"]');
         expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
@@ -616,19 +636,19 @@ describe('browser.display', () => {
     });
 
     when(
-      '[t4] browser.display set --display shown (the start flag, on the switch)',
+      '[t4] browser.display set --to shown (a flag it does not read)',
       () => {
         then(
-          'it exits 2 and names the flag it was given, never an absent --to',
+          'it exits 2 and names the flag it was given, never an absent --as',
           () => {
             const result = skillNoThrow(
-              `browser.display set --session ${session} --display shown`,
+              `browser.display set --session ${session} --to shown`,
             );
             expect(result.exitCode).toEqual(2);
             expect(result.stderr).toContain(
-              'ConstraintError: --display is not a flag this skill reads',
+              'ConstraintError: --to is not a flag this skill reads',
             );
-            expect(result.stderr).not.toContain('--to needs a value');
+            expect(result.stderr).not.toContain('--as needs a value');
             expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
           },
         );
@@ -944,7 +964,7 @@ describe('browser.display', () => {
           'a window onto the session appears on their screen; same browser, same tabs',
           async () => {
             const result = skillInTty(
-              `browser.display set --session ${session} --to shown`,
+              `browser.display set --session ${session} --as shown`,
               envHuman(),
             );
             // .note = output first: on a failure, jest then prints the skill's own message
@@ -997,7 +1017,7 @@ describe('browser.display', () => {
         then('no process changes', () => {
           const mirrorBefore = getDisplayRecord(session)!.mirror;
           const result = skillInTty(
-            `browser.display set --session ${session} --to shown`,
+            `browser.display set --session ${session} --as shown`,
             envHuman(),
           );
           expect(result.exitCode).toEqual(0);
@@ -1015,7 +1035,7 @@ describe('browser.display', () => {
           async () => {
             const mirror = getDisplayRecord(session)!.mirror!;
             const result = skillNoThrow(
-              `browser.display set --session ${session} --to ghost`,
+              `browser.display set --session ${session} --as ghost`,
               envHuman(),
             );
             expect(result.exitCode).toEqual(0);
@@ -1036,7 +1056,7 @@ describe('browser.display', () => {
             'x11vnc exits with the window (no orphan port); get reads ghost and changes no file',
             async () => {
               skillInTty(
-                `browser.display set --session ${session} --to shown`,
+                `browser.display set --session ${session} --as shown`,
                 envHuman(),
               );
               const recordShown = getDisplayRecord(session)!;
@@ -1055,7 +1075,7 @@ describe('browser.display', () => {
 
           then('a set clears the stale record before it builds on it', () => {
             const result = skillNoThrow(
-              `browser.display set --session ${session} --to ghost`,
+              `browser.display set --session ${session} --as ghost`,
               envHuman(),
             );
             expect(result.exitCode).toEqual(0);
@@ -1071,7 +1091,7 @@ describe('browser.display', () => {
           'stop takes down the mirror and the Xvfb; their screen stays',
           async () => {
             skillInTty(
-              `browser.display set --session ${session} --to shown`,
+              `browser.display set --session ${session} --as shown`,
               envHuman(),
             );
             const record = getDisplayRecord(session)!;
@@ -1093,7 +1113,7 @@ describe('browser.display', () => {
     },
   );
 
-  given('[case13] a HEADFUL start with --display shown (the opt-in)', () => {
+  given('[case13] a HEADFUL start with --as shown (the opt-in)', () => {
     const session = 'display-case13';
     const fakeHost = useBeforeAll(async () => {
       requireMirrorTools();
@@ -1106,7 +1126,7 @@ describe('browser.display', () => {
       fakeHost.stop();
     });
 
-    when('[t0] browser.start --mode HEADFUL --display shown', () => {
+    when('[t0] browser.start --mode HEADFUL --as shown', () => {
       then(
         'the browser shows on their screen, and can turn ghost later',
         async () => {
@@ -1115,7 +1135,7 @@ describe('browser.display', () => {
             PATH: getPathWithMirrorTools(),
           };
           const result = skillNoThrow(
-            `browser.start --mode HEADFUL --display shown --session ${session}`,
+            `browser.start --mode HEADFUL --as shown --session ${session}`,
             env,
           );
           expect(result.stderr).toEqual('');
@@ -1130,7 +1150,7 @@ describe('browser.display', () => {
             }),
           ).not.toEqual([]);
           const ghost = skillNoThrow(
-            `browser.display set --session ${session} --to ghost`,
+            `browser.display set --session ${session} --as ghost`,
             env,
           );
           expect(ghost.exitCode).toEqual(0);
@@ -1171,7 +1191,7 @@ describe('browser.display', () => {
       then('it exits 2 with the install hint; the session stays ghost', () => {
         skillNoThrow(`browser.start --mode HEADFUL --session ${session}`);
         const result = skillInTty(
-          `browser.display set --session ${session} --to shown`,
+          `browser.display set --session ${session} --as shown`,
           { DISPLAY: ':65000', PATH: pathWithoutMirrorTools.dir },
         );
         expect(result.exitCode).toEqual(2);
@@ -1187,12 +1207,12 @@ describe('browser.display', () => {
       });
     });
 
-    when('[t1] browser.start --mode HEADFUL --display shown', () => {
+    when('[t1] browser.start --mode HEADFUL --as shown', () => {
       then(
         'it exits 2 with the install hint, before any process starts',
         () => {
           const result = skillNoThrow(
-            `browser.start --mode HEADFUL --display shown --session ${sessionStart}`,
+            `browser.start --mode HEADFUL --as shown --session ${sessionStart}`,
             { DISPLAY: ':65000', PATH: pathWithoutMirrorTools.dir },
           );
           expect(result.exitCode).toEqual(2);
@@ -1215,7 +1235,7 @@ describe('browser.display', () => {
         const result = skillNoThrow('browser.display --help');
         expect(result.exitCode).toEqual(0);
         expect(result.stdout).toContain(
-          'usage: browser.display get [--session NAME] | set --to ghost|shown [--session NAME]',
+          'usage: browser.display get [--session NAME] | set --as ghost|shown [--session NAME]',
         );
         expect(asStableSnapshot(result.stdout)).toMatchSnapshot();
       });
@@ -1268,7 +1288,7 @@ describe('browser.display', () => {
 
       then('set exits 2: no window to show or hide', () => {
         const result = skillNoThrow(
-          `browser.display set --session ${session} --to ghost`,
+          `browser.display set --session ${session} --as ghost`,
         );
         expect(result.exitCode).toEqual(2);
         expect(result.stderr).toContain(
@@ -1323,7 +1343,7 @@ describe('browser.display', () => {
       fakeHost.stop();
     });
 
-    when('[t0] start shown, then start --refresh (no --display)', () => {
+    when('[t0] start shown, then start --refresh (no --as)', () => {
       then(
         'the old mirror, chrome, and Xvfb stop; no stale window stays; the new session is a ghost',
         async () => {
@@ -1332,7 +1352,7 @@ describe('browser.display', () => {
             PATH: getPathWithMirrorTools(),
           };
           skillNoThrow(
-            `browser.start --mode HEADFUL --display shown --session ${session}`,
+            `browser.start --mode HEADFUL --as shown --session ${session}`,
             env,
           );
           const before = getDisplayRecord(session)!;
@@ -1567,10 +1587,10 @@ describe('browser.display', () => {
       fakeHost.stop();
     });
 
-    when('[t0] browser.start --mode HEADFUL --display shown', () => {
+    when('[t0] browser.start --mode HEADFUL --as shown', () => {
       const result = useBeforeAll(async () =>
         skillNoThrow(
-          `browser.start --mode HEADFUL --display shown --session ${session}`,
+          `browser.start --mode HEADFUL --as shown --session ${session}`,
           {
             DISPLAY: fakeHost.display,
             PATH: `${fakeViewer.dir}:${getPathWithMirrorTools()}`,
@@ -1637,7 +1657,7 @@ describe('browser.display', () => {
     when('[t0] chromium dies after a shown start', () => {
       const record = useBeforeAll(async () => {
         const started = skillNoThrow(
-          `browser.start --mode HEADFUL --display shown --session ${session}`,
+          `browser.start --mode HEADFUL --as shown --session ${session}`,
           envHuman(),
         );
         if (started.exitCode !== 0)
@@ -1714,23 +1734,23 @@ describe('browser.display', () => {
       fakeHost.stop();
     });
 
-    when('[t0] browser.start --display shown, while a ghost is live', () => {
+    when('[t0] browser.start --as shown, while a ghost is live', () => {
       then(
         'it exits 2 and points to the switch that keeps the pages, not only to --refresh',
         () => {
           skillNoThrow(`browser.start --mode HEADFUL --session ${session}`);
           const result = skillNoThrow(
-            `browser.start --mode HEADFUL --display shown --session ${session}`,
+            `browser.start --mode HEADFUL --as shown --session ${session}`,
             { DISPLAY: fakeHost.display, PATH: getPathWithMirrorTools() },
           );
           expect(result.exitCode).toEqual(2);
           expect(result.stderr).toContain('browser already active');
           // one copy-paste call per state; never `shown|ghost`, which a shell reads as a pipe
           expect(result.stderr).toContain(
-            `├─ cd ${process.cwd()} && rhx browser.display set --session ${session} --to shown   # on your screen`,
+            `├─ cd ${process.cwd()} && rhx browser.display set --session ${session} --as shown   # on your screen`,
           );
           expect(result.stderr).toContain(
-            `└─ cd ${process.cwd()} && rhx browser.display set --session ${session} --to ghost   # off every screen`,
+            `└─ cd ${process.cwd()} && rhx browser.display set --session ${session} --as ghost   # off every screen`,
           );
           expect(result.stderr).not.toContain('shown|ghost');
           expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
@@ -1775,7 +1795,7 @@ describe('browser.display', () => {
               //         in stderr or not, by the moment the signal hit
               'timeout --foreground --preserve-status -s TERM 8',
               `bash "${SKILLS_DIR}/browser.start.sh"`,
-              `--mode HEADFUL --display shown --session ${session}`,
+              `--mode HEADFUL --as shown --session ${session}`,
             ].join(' '),
           ),
         );
@@ -1911,14 +1931,14 @@ describe('browser.display', () => {
       afterAll(() => stopBrowser(session));
 
       when(
-        '[t0] browser.display set --to shown, in a tty, DISPLAY unset',
+        '[t0] browser.display set --as shown, in a tty, DISPLAY unset',
         () => {
           then(
             'it exits 2 with a hint for set (not a start flag); the session stays ghost',
             () => {
               skillNoThrow(`browser.start --mode HEADFUL --session ${session}`);
               const result = skillInTty(
-                `browser.display set --session ${session} --to shown`,
+                `browser.display set --session ${session} --as shown`,
               );
               expect(result.exitCode).toEqual(2);
               expect(result.output).toContain(
@@ -1927,7 +1947,7 @@ describe('browser.display', () => {
               expect(result.output).toContain(
                 'this terminal has no X screen, so the session stays a ghost',
               );
-              expect(result.output).not.toContain('--display ghost');
+              expect(result.output).not.toContain('rhx browser.start');
               expect(
                 asStableDisplaySnapshot(result.output.replace(/\r/g, '')),
               ).toMatchSnapshot();
@@ -1963,13 +1983,13 @@ describe('browser.display', () => {
       fakeHost.stop();
     });
 
-    when('[t0] browser.display set --to shown, from their terminal', () => {
+    when('[t0] browser.display set --as shown, from their terminal', () => {
       then(
         'it exits 1 with the x11vnc log; the session stays ghost, no mirror left',
         () => {
           skillNoThrow(`browser.start --mode HEADFUL --session ${session}`);
           const result = skillInTty(
-            `browser.display set --session ${session} --to shown`,
+            `browser.display set --session ${session} --as shown`,
             {
               DISPLAY: fakeHost.display,
               PATH: `${fakeX11vnc.dir}:${getPathWithMirrorTools()}`,
@@ -2003,7 +2023,7 @@ describe('browser.display', () => {
         const result = rhxNoThrow('rhx browser.display --help');
         expect(result.exitCode).toEqual(0);
         expect(result.stdout).toContain(
-          'usage: browser.display get [--session NAME] | set --to ghost|shown [--session NAME]',
+          'usage: browser.display get [--session NAME] | set --as ghost|shown [--session NAME]',
         );
       });
     });
@@ -2029,7 +2049,7 @@ describe('browser.display', () => {
           () => {
             expect(started.exitCode).toEqual(0);
             expect(started.stdout).toContain(
-              `to show it: cd ${process.cwd()} && rhx browser.display set --session ${session} --to shown`,
+              `to show it: cd ${process.cwd()} && rhx browser.display set --session ${session} --as shown`,
             );
           },
         );
@@ -2249,12 +2269,12 @@ describe('browser.display', () => {
         fakeHost.stop();
       });
 
-      when('[t0] browser.start --display shown', () => {
+      when('[t0] browser.start --as shown', () => {
         then(
           'it exits 1 and names the cause, and no process, endpoint, or record outlives it',
           async () => {
             const result = skillNoThrow(
-              `browser.start --mode HEADFUL --display shown --session ${session}`,
+              `browser.start --mode HEADFUL --as shown --session ${session}`,
               {
                 DISPLAY: fakeHost.display,
                 PATH: `${fakeX11vnc.dir}:${getPathWithMirrorTools()}`,
@@ -2379,7 +2399,7 @@ describe('browser.display', () => {
       });
 
       when(
-        '[t0] a ghost starts, then rhx browser.display set --to shown runs in a tty',
+        '[t0] a ghost starts, then rhx browser.display set --as shown runs in a tty',
         () => {
           then(
             'the tty reaches the skill through rhx: shown, and a window on their screen',
@@ -2390,7 +2410,7 @@ describe('browser.display', () => {
               );
               expect(started.exitCode).toEqual(0);
               const result = rhxInTty(
-                `rhx browser.display set --session ${session} --to shown`,
+                `rhx browser.display set --session ${session} --as shown`,
                 envHuman(),
               );
               // .note = output first: on a failure, jest then prints the skill's own message
@@ -2532,7 +2552,7 @@ describe('browser.display', () => {
       });
 
       when(
-        '[t0] a SIGTERM lands while set --to shown waits on its mirror',
+        '[t0] a SIGTERM lands while set --as shown waits on its mirror',
         () => {
           then(
             'no mirror outlives it; the session stays ghost, its browser alive; stop exits clean',
@@ -2544,7 +2564,7 @@ describe('browser.display', () => {
               const record = getDisplayRecord(session)!;
               // .note = --foreground signals the skill alone, as case27 does, so no bash job report lands
               const result = rhxInTty(
-                `timeout --foreground --preserve-status -s TERM 6 bash "${SKILLS_DIR}/browser.display.sh" set --session ${session} --to shown`,
+                `timeout --foreground --preserve-status -s TERM 6 bash "${SKILLS_DIR}/browser.display.sh" set --session ${session} --as shown`,
                 {
                   DISPLAY: fakeHost.display,
                   PATH: `${stuckViewer.dir}:${getPathWithMirrorTools()}`,
@@ -2556,7 +2576,7 @@ describe('browser.display', () => {
                 'ConstraintError: the switch was interrupted, so the session stays a ghost',
               );
               expect(result.output).toContain(
-                `rerun it: cd ${process.cwd()} && rhx browser.display set --session ${session} --to shown`,
+                `rerun it: cd ${process.cwd()} && rhx browser.display set --session ${session} --as shown`,
               );
               expect(asStableSnapshot(result.output)).toMatchSnapshot();
               await waitUntil(

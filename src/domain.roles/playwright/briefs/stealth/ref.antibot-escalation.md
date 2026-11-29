@@ -58,10 +58,10 @@ for sites that require human verification:
 browser.start --session captcha-session --mode HEADFUL
 
 #    then show it on the human's screen, and ask them to solve the captcha
-browser.display set --session captcha-session --to shown
+browser.display set --session captcha-session --as shown
 
 # 2. human completes captcha, logs in, and tells the robot; the robot hides it:
-browser.display set --session captcha-session --to ghost
+browser.display set --session captcha-session --as ghost
 
 # 3. save auth state
 browser.session get --session captcha-session --into ./auth-state.json

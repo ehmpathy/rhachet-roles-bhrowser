@@ -461,7 +461,7 @@ export const action = async (input: { page: Page; browser: Browser }) => {
       stopBrowser(sessionGhost);
     });
 
-    when('[t0] browser.start launches a HEADFUL browser, no --display', () => {
+    when('[t0] browser.start launches a HEADFUL browser, no --as', () => {
       const result = useThen('start succeeds', () =>
         skillFull(`browser.start --session ${sessionGhost} --mode HEADFUL`),
       );

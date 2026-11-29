@@ -115,34 +115,29 @@ describe('browser.journey (acceptance)', () => {
         fakeHost.stop();
       });
 
-      when(
-        '[t0] a clone runs browser.start --mode HEADFUL, no --display',
-        () => {
-          then('it starts as a ghost, and names the way to show it', () => {
-            const result = distSkill(
-              `browser.start --mode HEADFUL --session ${session}`,
-            );
-            expect(result.exitCode).toEqual(0);
-            expect(result.stdout).toContain(
-              'display: ghost (off every screen)',
-            );
-            expect(asStableDisplaySnapshot(result.stdout)).toMatchSnapshot();
-            expect(
-              getMappedWindowNames({ display: fakeHost.display, auth: null }),
-            ).toEqual([]);
-          });
-        },
-      );
+      when('[t0] a clone runs browser.start --mode HEADFUL, no --as', () => {
+        then('it starts as a ghost, and names the way to show it', () => {
+          const result = distSkill(
+            `browser.start --mode HEADFUL --session ${session}`,
+          );
+          expect(result.exitCode).toEqual(0);
+          expect(result.stdout).toContain('display: ghost (off every screen)');
+          expect(asStableDisplaySnapshot(result.stdout)).toMatchSnapshot();
+          expect(
+            getMappedWindowNames({ display: fakeHost.display, auth: null }),
+          ).toEqual([]);
+        });
+      });
 
       when(
-        '[t1] the clone runs browser.display set --to shown, with no tty',
+        '[t1] the clone runs browser.display set --as shown, with no tty',
         () => {
           then(
             'a window onto the session appears on the human screen; chrome never restarts',
             async () => {
               const chromiumPid = getDisplayRecord(session)!.chromiumPid;
               const result = distSkill(
-                `browser.display set --session ${session} --to shown`,
+                `browser.display set --session ${session} --as shown`,
                 envOnHost(),
               );
               // .note = output first: on a failure, jest then prints the skill's own message
@@ -176,13 +171,13 @@ describe('browser.journey (acceptance)', () => {
         });
       });
 
-      when('[t3] the clone runs browser.display set --to ghost', () => {
+      when('[t3] the clone runs browser.display set --as ghost', () => {
         then(
           'the window leaves the human screen; the same browser lives on',
           async () => {
             const record = getDisplayRecord(session)!;
             const result = distSkill(
-              `browser.display set --session ${session} --to ghost`,
+              `browser.display set --session ${session} --as ghost`,
               envOnHost(),
             );
             expect(result.exitCode).toEqual(0);

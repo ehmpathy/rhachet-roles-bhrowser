@@ -76,11 +76,11 @@ exports[`browser.start given: [case5] --help when: [t0] browser.start is called 
 
 📽️ browser.start --help
    ├─ purpose: start a persistent browser for automation
-   ├─ usage: browser.start --mode HEADFUL|HEADLESS [--display ghost|shown] [--session NAME] [--refresh]
+   ├─ usage: browser.start --mode HEADFUL|HEADLESS [--as ghost|shown] [--session NAME] [--refresh]
    └─ options
       ├─ --help: show this message
       ├─ --mode: HEADFUL (a real window) or HEADLESS (no window) (required)
-      ├─ --display: ghost (off every screen, the default) or shown (on your screen; the human's call, so a clone starts ghost and asks them); HEADLESS ignores it
+      ├─ --as: ghost (off every screen, the default) or shown (on your screen; a clone starts ghost, then shows it via browser.display when it needs you); HEADLESS ignores it
       ├─ --session NAME: browser session name (default: default)
       └─ --refresh: kill the extant browser before a new one starts
 "

@@ -25,7 +25,7 @@
 #     switch made; teardown stops only those, verified by command name
 ######################################################################
 
-# the closed set of --display values, declared once (the json form names them in errors)
+# the closed set of --as values, declared once (the json form names them in errors)
 BROWSER_DISPLAY_VALUE_LIST=(ghost shown)
 BROWSER_DISPLAY_VALUES="[$(printf '"%s",' "${BROWSER_DISPLAY_VALUE_LIST[@]}" | sed 's/,$//')]"
 
@@ -45,7 +45,7 @@ browser_display_init() {
   CHROMIUM_LOG_FILE="$SESSION_DIR/chromium.log"
 }
 
-# named transformer: check if a --display value is in the closed set
+# named transformer: check if a --as value is in the closed set
 is_display_value_valid() {
   local value="$1"
   local valid
@@ -56,15 +56,16 @@ is_display_value_valid() {
 }
 
 # fail loud on a display value outside the closed set (exit 2)
-# .note = flag names the flag the caller passed: --display (start) or --to (display set)
+# .note = caller names the skill that asked: start (the default) or set (browser.display set); both read --as
 # .note = the usage tree matches the one an invalid --mode prints: one copy-paste call per valid value
 browser_display_fail_invalid() {
   local given="$1"
-  local flag="${2:---display}"
-  local call="rhx browser.start --session $SESSION --mode HEADFUL --display"
+  local caller="${2:-start}"
+  local flag="--as"
+  local call="rhx browser.start --session $SESSION --mode HEADFUL --as"
   local ghost_gloss="off every screen (the default)"
-  if [[ "$flag" == "--to" ]]; then
-    call="rhx browser.display set --session $SESSION --to"
+  if [[ "$caller" == "set" ]]; then
+    call="rhx browser.display set --session $SESSION --as"
     ghost_gloss="off every screen"
   fi
   # an absent value is named as absent, not as an invalid empty one
@@ -307,7 +308,7 @@ is_mirror_client_authenticated() {
 
 # named transformer: the prefix that lets a display command run from any terminal
 # .note = session state lives under CACHE_ROOT, relative to the dir the session started in;
-#         the human runs `set --to shown` from a terminal of their own, rarely in that dir
+#         the human runs `set --as shown` from a terminal of their own, rarely in that dir
 get_display_cmd_prefix() {
   local dir_quoted
   printf -v dir_quoted '%q' "$PWD"
@@ -324,11 +325,11 @@ browser_display_emit_state_lines() {
   case "$display" in
     ghost)
       echo "   ├─ display: ghost (off every screen)"
-      echo "   $glyph_last to show it: $(get_display_cmd_prefix)rhx browser.display set --session $SESSION --to shown"
+      echo "   $glyph_last to show it: $(get_display_cmd_prefix)rhx browser.display set --session $SESSION --as shown"
       ;;
     shown)
       echo "   ├─ display: shown (on your screen)"
-      echo "   $glyph_last to hide it: $(get_display_cmd_prefix)rhx browser.display set --session $SESSION --to ghost"
+      echo "   $glyph_last to hide it: $(get_display_cmd_prefix)rhx browser.display set --session $SESSION --as ghost"
       ;;
     *)
       echo "   $glyph_last display: none (HEADLESS draws no window)"

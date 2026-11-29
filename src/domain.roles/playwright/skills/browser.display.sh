@@ -9,8 +9,8 @@
 #
 # usage:
 #   rhx browser.display get --session S
-#   rhx browser.display set --session S --to shown
-#   rhx browser.display set --session S --to ghost
+#   rhx browser.display set --session S --as shown
+#   rhx browser.display set --session S --as ghost
 #
 # guarantee:
 #   - chrome never restarts: it stays on its per-session Xvfb; shown
@@ -18,7 +18,7 @@
 #   - get reads the live processes and changes none: a mirror you
 #     closed by hand reads as ghost (its x11vnc exits with the window),
 #     and a dead chromium reads as gone, with the stop that cleans up
-#   - set --to shown and --to ghost run from any shell, a clone's too: a clone
+#   - set --as shown and --as ghost run from any shell, a clone's too: a clone
 #     works a ghost and shows it to the human only when it needs them
 #   - set is idempotent: a switch to the current state changes no process
 ######################################################################
@@ -32,12 +32,12 @@ if browser_has_help_flag "$@"; then
   browser_emit_help \
     "browser.display" \
     "read or switch where a live headful browser is seen" \
-    "browser.display get [--session NAME] | set --to ghost|shown [--session NAME]" \
+    "browser.display get [--session NAME] | set --as ghost|shown [--session NAME]" \
     "--help: show this message" \
     "--session NAME: browser session name (default: default)" \
     "get: report display: ghost | shown | none (HEADLESS), or browser: gone" \
-    "set --to shown: show the browser on your screen" \
-    "set --to ghost: take the browser off your screen" \
+    "set --as shown: show the browser on your screen" \
+    "set --as ghost: take the browser off your screen" \
     "run it from the directory the session started in; from any other, it exits 2 and changes no process"
 fi
 
@@ -53,13 +53,13 @@ if [[ "$SUBCOMMAND" != "get" && "$SUBCOMMAND" != "set" ]]; then
   echo "   │" >&2
   echo "   └─ usage" >&2
   echo "      ├─ rhx browser.display get --session $SESSION" >&2
-  echo "      └─ rhx browser.display set --session $SESSION --to shown" >&2
+  echo "      └─ rhx browser.display set --session $SESSION --as shown" >&2
   exit 2
 fi
 
-# validate --to before any process changes
-if [[ "$SUBCOMMAND" == "set" ]] && ! is_display_value_valid "$DISPLAY_TO"; then
-  browser_display_fail_invalid "$DISPLAY_TO" "--to"
+# validate --as before any process changes
+if [[ "$SUBCOMMAND" == "set" ]] && ! is_display_value_valid "$DISPLAY_AS"; then
+  browser_display_fail_invalid "$DISPLAY_AS" "set"
 fi
 
 browser_init_session "$SESSION"
@@ -74,7 +74,7 @@ if [[ ! -f "$WSENDPOINT_FILE" && ! -f "$DISPLAY_RECORD_FILE" ]] && is_browser_al
   echo "" >&2
   echo "✋ ConstraintError: this directory holds no record of the session" >&2
   echo "   context: {\"session\":\"$SESSION\",\"port\":$CDP_PORT,\"dir\":\"$PWD\"}" >&2
-  echo "   hint: run it from the directory the session started in; its start output names it (to show it: cd <dir> && rhx browser.display set --session $SESSION --to shown)" >&2
+  echo "   hint: run it from the directory the session started in; its start output names it (to show it: cd <dir> && rhx browser.display set --session $SESSION --as shown)" >&2
   exit 2
 fi
 
@@ -152,7 +152,7 @@ fail_interrupted_switch() {
   echo "" >&2
   echo "✋ ConstraintError: the switch was interrupted, so the session stays a ghost" >&2
   echo "   context: {\"session\":\"$SESSION\",\"display\":\"ghost\"}" >&2
-  echo "   hint: rerun it: $(get_display_cmd_prefix)rhx browser.display set --session $SESSION --to shown" >&2
+  echo "   hint: rerun it: $(get_display_cmd_prefix)rhx browser.display set --session $SESSION --as shown" >&2
   exit 130
 }
 
@@ -174,13 +174,13 @@ handle_display_set() {
   browser_display_heal_record
 
   # already in the asked state, so no process changes
-  if [[ "$DISPLAY_TO" == "$DISPLAY_BEFORE" ]]; then
+  if [[ "$DISPLAY_AS" == "$DISPLAY_BEFORE" ]]; then
     emit_display_report "basked" "$DISPLAY_BEFORE" "unchanged"
     exit 0
   fi
 
-  # --to ghost: close the mirror; chrome stays as it is
-  if [[ "$DISPLAY_TO" == "ghost" ]]; then
+  # --as ghost: close the mirror; chrome stays as it is
+  if [[ "$DISPLAY_AS" == "ghost" ]]; then
     browser_display_stop_mirror "$RECORD_X11VNC_PID" "$RECORD_VIEWER_PID"
     browser_display_write_record mode="$RECORD_MODE" display="ghost" chromium_pid="$RECORD_CHROMIUM_PID" \
       xvfb_display="$RECORD_XVFB_DISPLAY" xvfb_pid="$RECORD_XVFB_PID"
@@ -188,7 +188,7 @@ handle_display_set() {
     exit 0
   fi
 
-  # --to shown: any caller may show it, a clone included; it needs only a screen to draw on
+  # --as shown: any caller may show it, a clone included; it needs only a screen to draw on
   browser_display_require_host_screen \
     hint="this terminal has no X screen, so the session stays a ghost; run it from a terminal with a screen on the host the session runs on. a host with no screen at all (a cloud or ci host) has no such terminal; an untested option is ssh -X from your desktop"
   browser_display_require_mirror_tools
@@ -202,7 +202,7 @@ handle_display_set() {
 
   # open the mirror (a hand-closed one was already healed away above)
   browser_display_start_mirror xvfb_display="$RECORD_XVFB_DISPLAY" cdp_port="$CDP_PORT" \
-    hint="the browser stays a ghost; fix the cause, then: $(get_display_cmd_prefix)rhx browser.display set --session $SESSION --to shown"
+    hint="the browser stays a ghost; fix the cause, then: $(get_display_cmd_prefix)rhx browser.display set --session $SESSION --as shown"
   browser_display_write_record mode="$RECORD_MODE" display="shown" chromium_pid="$RECORD_CHROMIUM_PID" \
     xvfb_display="$RECORD_XVFB_DISPLAY" xvfb_pid="$RECORD_XVFB_PID" \
     x11vnc_pid="$MIRROR_X11VNC_PID" viewer_pid="$MIRROR_VIEWER_PID" mirror_port="$MIRROR_PORT"
