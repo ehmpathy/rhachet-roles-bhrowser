@@ -1,0 +1,78 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`browser.journey (acceptance) given: [case1] a clone starts a ghost, the human shows it, then hides it, then it stops when: [t0] a clone runs browser.start --mode HEADFUL, no --display then: it starts as a ghost, and names the way to show it 1`] = `
+"🦎 lets get some sun
+
+📽️ browser.start
+   ├─ session: accept-journey
+   ├─ mode: HEADFUL
+   ├─ display: ghost (off every screen)
+   ├─ to show it: cd $REPO && rhx browser.display set --session accept-journey --to shown
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: .cache/browser.accept-journey/ws-endpoint
+   ├─ log: .cache/browser.accept-journey/chromium.log
+   │
+   ├─ tests will auto-discover and reuse this browser
+   │
+   └─ to stop: cd $REPO && rhx browser.stop --session accept-journey
+"
+`;
+
+exports[`browser.journey (acceptance) given: [case1] a clone starts a ghost, the human shows it, then hides it, then it stops when: [t1] the clone runs browser.display set --to shown, with no tty then: it exits 2 and asks the human to run it; the session stays ghost 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: only a human at their own terminal may turn a session shown
+   context: {"session":"accept-journey","tty":false}
+   hint: ask the human to run it in a terminal of their own (not via a clone's shell): cd $REPO && rhx browser.display set --session accept-journey --to shown
+"
+`;
+
+exports[`browser.journey (acceptance) given: [case1] a clone starts a ghost, the human shows it, then hides it, then it stops when: [t2] the human runs browser.display set --to shown, from their terminal then: a window onto the session appears on their screen 1`] = `
+"🦎 into the sun
+
+📽️ browser.display set
+   ├─ session: accept-journey
+   ├─ mode: HEADFUL
+   ├─ was: ghost
+   ├─ display: shown (on your screen)
+   └─ to hide it: cd $REPO && rhx browser.display set --session accept-journey --to ghost
+"
+`;
+
+exports[`browser.journey (acceptance) given: [case1] a clone starts a ghost, the human shows it, then hides it, then it stops when: [t3] the human runs browser.display get then: it reports display: shown, and the way to hide it 1`] = `
+"🦎 rock solid
+
+📽️ browser.display get
+   ├─ session: accept-journey
+   ├─ mode: HEADFUL
+   ├─ display: shown (on your screen)
+   └─ to hide it: cd $REPO && rhx browser.display set --session accept-journey --to ghost
+"
+`;
+
+exports[`browser.journey (acceptance) given: [case1] a clone starts a ghost, the human shows it, then hides it, then it stops when: [t4] the human runs browser.display set --to ghost then: the window leaves their screen; the same browser lives on 1`] = `
+"🦎 back to the shade
+
+📽️ browser.display set
+   ├─ session: accept-journey
+   ├─ mode: HEADFUL
+   ├─ was: shown
+   ├─ display: ghost (off every screen)
+   └─ to show it: cd $REPO && rhx browser.display set --session accept-journey --to shown
+"
+`;
+
+exports[`browser.journey (acceptance) given: [case1] a clone starts a ghost, the human shows it, then hides it, then it stops when: [t5] the clone runs browser.stop then: it stops the browser and the Xvfb the start made 1`] = `
+"🦎 suns down
+
+📽️ browser.stop
+   ├─ session: accept-journey
+   ├─ port: PORT
+   │
+   ├─ browser: stopped
+   ├─ mirror: none
+   ├─ xvfb: stopped (:N)
+   └─ state: removed
+"
+`;

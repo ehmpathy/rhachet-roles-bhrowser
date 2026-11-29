@@ -312,7 +312,7 @@ export const genFakeChromiumHome = (input: { body: string[] }): string => {
  * .what = run a raw shell command under a pseudo terminal, as a human at their own terminal would
  * .why = `browser.display set --to shown` runs only from a tty
  */
-const shellInTty = (
+export const shellInTty = (
   cmd: string,
   envOverride: { DISPLAY?: string; PATH?: string; HOME?: string },
 ): { output: string; exitCode: number } => {
