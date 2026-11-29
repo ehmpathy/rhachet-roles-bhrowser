@@ -763,3 +763,12 @@ exports[`browser.display given: [case44] a host with Xvfb but without xauth when
    hint: install it via: sudo apt-get install xauth
 "
 `;
+
+exports[`browser.display given: [case44] a host with Xvfb but without xauth when: [t1] browser.start --mode HEADFUL, with Xvfb absent too then: it exits 2 and names both tools, with one install line for both 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: Xvfb and xauth not found
+   context: {"absent":["xvfb","xauth"],"for":"a headful browser off every screen"}
+   hint: install it via: sudo apt-get install xvfb xauth
+"
+`;

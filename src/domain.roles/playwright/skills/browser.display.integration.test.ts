@@ -348,6 +348,9 @@ describe('browser.display', () => {
     const pathWithoutXauth = useBeforeAll(async () => ({
       dir: genPathWithout({ absent: ['xauth'] }),
     }));
+    const pathWithoutBoth = useBeforeAll(async () => ({
+      dir: genPathWithout({ absent: ['Xvfb', 'xauth'] }),
+    }));
 
     beforeAll(() => delSessionDir(session));
     afterAll(() => stopBrowser(session));
@@ -364,6 +367,25 @@ describe('browser.display', () => {
           expect(result.stderr).toContain('ConstraintError: xauth not found');
           expect(result.stderr).not.toContain('Xvfb not found');
           expect(result.stderr).toContain('sudo apt-get install xauth');
+          expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
+          expect(fs.existsSync(getSessionDir(session))).toBe(false);
+        },
+      );
+    });
+
+    when('[t1] browser.start --mode HEADFUL, with Xvfb absent too', () => {
+      then(
+        'it exits 2 and names both tools, with one install line for both',
+        () => {
+          const result = skillNoThrow(
+            `browser.start --mode HEADFUL --session ${session}`,
+            { PATH: pathWithoutBoth.dir },
+          );
+          expect(result.exitCode).toEqual(2);
+          expect(result.stderr).toContain(
+            'ConstraintError: Xvfb and xauth not found',
+          );
+          expect(result.stderr).toContain('sudo apt-get install xvfb xauth');
           expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
           expect(fs.existsSync(getSessionDir(session))).toBe(false);
         },
@@ -1097,6 +1119,8 @@ describe('browser.display', () => {
 
   given('[case14] a host without the mirror tools', () => {
     const session = 'display-case14';
+    // [t1] starts its own session, so the ghost [t0] leaves live cannot refuse it as already active
+    const sessionStart = 'display-case14-start';
     // hide both mirror tools (x11vnc and each viewer name the skill looks for), so the case reads the same on every host
     const pathWithoutMirrorTools = useBeforeAll(async () => ({
       dir: genPathWithout({
@@ -1104,8 +1128,15 @@ describe('browser.display', () => {
       }),
     }));
 
-    beforeAll(() => stopBrowser(session));
-    afterAll(() => stopBrowser(session));
+    beforeAll(() => {
+      stopBrowser(session);
+      stopBrowser(sessionStart);
+      delSessionDir(sessionStart);
+    });
+    afterAll(() => {
+      stopBrowser(session);
+      stopBrowser(sessionStart);
+    });
 
     when('[t0] the human turns a ghost shown', () => {
       then('it exits 2 with the install hint; the session stays ghost', () => {
@@ -1128,13 +1159,6 @@ describe('browser.display', () => {
     });
 
     when('[t1] browser.start --mode HEADFUL --display shown', () => {
-      const sessionStart = 'display-case14-start';
-      beforeAll(() => {
-        stopBrowser(sessionStart);
-        delSessionDir(sessionStart);
-      });
-      afterAll(() => stopBrowser(sessionStart));
-
       then(
         'it exits 2 with the install hint, before any process starts',
         () => {
