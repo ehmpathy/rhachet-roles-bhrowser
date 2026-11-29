@@ -1126,6 +1126,34 @@ describe('browser.display', () => {
         expect(getDisplayRecord(session)!.mirror).toBeNull();
       });
     });
+
+    when('[t1] browser.start --mode HEADFUL --display shown', () => {
+      const sessionStart = 'display-case14-start';
+      beforeAll(() => {
+        stopBrowser(sessionStart);
+        delSessionDir(sessionStart);
+      });
+      afterAll(() => stopBrowser(sessionStart));
+
+      then(
+        'it exits 2 with the install hint, before any process starts',
+        () => {
+          const result = skillNoThrow(
+            `browser.start --mode HEADFUL --display shown --session ${sessionStart}`,
+            { DISPLAY: ':65000', PATH: pathWithoutMirrorTools.dir },
+          );
+          expect(result.exitCode).toEqual(2);
+          expect(result.stderr).toContain(
+            'ConstraintError: mirror tools not found',
+          );
+          expect(result.stderr).toContain(
+            'sudo apt-get install x11vnc tigervnc-viewer',
+          );
+          expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
+          expect(fs.existsSync(getSessionDir(sessionStart))).toBe(false);
+        },
+      );
+    });
   });
 
   given('[case15] browser.display with --help, or with no subcommand', () => {
@@ -1416,7 +1444,7 @@ describe('browser.display', () => {
           );
           expect(result.stderr).toContain('stuck before display');
           expect(result.stderr).toContain(
-            `hint: Xvfb hung before it chose a display; it was stopped, so rerun the start: rhx browser.start --session ${session} --mode HEADFUL`,
+            `hint: Xvfb hung before it chose a display; it was stopped, so rerun the start: cd ${process.cwd()} && rhx browser.start --mode HEADFUL --session ${session}`,
           );
           expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
           expect(getDisplayRecord(session)).toBeNull();

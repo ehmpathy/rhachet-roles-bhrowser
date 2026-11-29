@@ -283,7 +283,7 @@ browser_display_start_xvfb() {
   if [[ "$xvfb_state" == "exited at launch" ]]; then
     echo "   hint: the log tail names the cause; check the Xvfb install (sudo apt-get install --reinstall xvfb), then rerun the start" >&2
   else
-    echo "   hint: Xvfb hung before it chose a display; it was stopped, so rerun the start: rhx browser.start --session $SESSION --mode HEADFUL" >&2
+    echo "   hint: Xvfb hung before it chose a display; it was stopped, so rerun the start: $(get_display_cmd_prefix)rhx browser.start --mode HEADFUL --session $SESSION" >&2
   fi
   exit 1
 }

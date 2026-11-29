@@ -400,6 +400,15 @@ exports[`browser.display given: [case14] a host without the mirror tools when: [
 "
 `;
 
+exports[`browser.display given: [case14] a host without the mirror tools when: [t1] browser.start --mode HEADFUL --display shown then: it exits 2 with the install hint, before any process starts 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: mirror tools not found
+   context: {"absent":["x11vnc","tigervnc-viewer"],"for":"a shown browser"}
+   hint: install them via: sudo apt-get install x11vnc tigervnc-viewer
+"
+`;
+
 exports[`browser.display given: [case15] browser.display with --help, or with no subcommand when: [t0] --help then: it shows usage, each value, and exits 0 1`] = `
 "🦎 lets get some sun...
 
@@ -528,7 +537,7 @@ exports[`browser.display given: [case22] Xvfb fails to start when: [t1] Xvfb sta
    context: {"xvfb":"alive, but wrote no display number","log":".cache/browser.display-case22/xvfb.log"}
    log tail:
       Xvfb: stuck before display
-   hint: Xvfb hung before it chose a display; it was stopped, so rerun the start: rhx browser.start --session display-case22 --mode HEADFUL
+   hint: Xvfb hung before it chose a display; it was stopped, so rerun the start: cd $REPO && rhx browser.start --mode HEADFUL --session display-case22
 "
 `;
 
@@ -558,7 +567,7 @@ exports[`browser.display given: [case24] a shown start whose vnc viewer fails to
    context: {"session":"display-case24","log":".cache/browser.display-case24/viewer.log"}
    log tail:
       viewer: unable to open display
-   hint: the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: rhx browser.start --mode HEADFUL --session display-case24
+   hint: the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: cd $REPO && rhx browser.start --mode HEADFUL --session display-case24
 "
 `;
 
@@ -688,7 +697,7 @@ exports[`browser.display given: [case35] a shown start that fails mid-launch (x1
    context: {"session":"display-case35","log":".cache/browser.display-case35/mirror.log"}
    log tail:
       x11vnc: cannot write passwd file
-   hint: the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: rhx browser.start --mode HEADFUL --session display-case35
+   hint: the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: cd $REPO && rhx browser.start --mode HEADFUL --session display-case35
 "
 `;
 

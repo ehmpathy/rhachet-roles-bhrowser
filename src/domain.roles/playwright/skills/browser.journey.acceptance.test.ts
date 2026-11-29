@@ -1,8 +1,8 @@
-import * as fs from 'fs';
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
-import * as path from 'path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { asSkillExecCmd } from './.test/infra/asSkillExecCmd';
 import { asStableSnapshot, CACHE_ROOT } from './.test/infra/browser';
 import {

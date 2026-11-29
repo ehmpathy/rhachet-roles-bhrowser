@@ -1,4 +1,4 @@
-import { given, then, useThen, when } from 'test-fns';
+import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { asActionResult } from './.test/infra/asActionResult';
@@ -236,8 +236,8 @@ describe('browser.session', () => {
   given('[case4] set from @storage with active browser', () => {
     const seedPlaybookPath = `${CACHE_ROOT}/test-playbooks/seed-cookie.play.ts`;
 
-    beforeAll(() => {
-      // clean up any prior state
+    const scene = useBeforeAll(async () => {
+      // clean up any prior run
       stopBrowser(session);
       // .note = rhx throws on a non-zero exit; rm -rf exits 0 on an absent file, so only a real failure throws
       rhx(`rm -rf "${storageStateFile}"`);
@@ -248,7 +248,7 @@ describe('browser.session', () => {
       const seeded = skillFull(
         `browser.action --session ${session} --play ${seedPlaybookPath}`,
       );
-      expect(asActionResult({ stdout: seeded.stdout })).toEqual({ cookies: 1 });
+      return { seeded };
     });
 
     afterAll(() => {
@@ -259,6 +259,12 @@ describe('browser.session', () => {
       const result = useThen('set from @storage succeeds', () =>
         skillFull(`browser.session set --session ${session} --from @storage`),
       );
+
+      then('the seed playbook left exactly its one cookie', () => {
+        expect(asActionResult({ stdout: scene.seeded.stdout })).toEqual({
+          cookies: 1,
+        });
+      });
 
       then('exit code is 0', () => {
         expect(result.exitCode).toBe(0);

@@ -507,7 +507,7 @@ export const action = async (input: { page: Page; browser: Browser }) => {
       );
 
       then(
-        'it captures each artifact, the screenshot of what the ghost renders among them',
+        'it writes each artifact file (a render proof lives in display case12 and case37)',
         () => {
           expect(result.exitCode).toBe(0);
           expect(result.stdout).toContain('✓ snapshot.png');

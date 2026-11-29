@@ -174,7 +174,7 @@ exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to 
 "
 `;
 
-exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t3] browser.snapshot captures the ghost then: it captures each artifact, the screenshot of what the ghost renders among them 1`] = `
+exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t3] browser.snapshot captures the ghost then: it writes each artifact file (a render proof lives in display case12 and case37) 1`] = `
 "🦎 toasty
 
 📽️ browser.snapshot

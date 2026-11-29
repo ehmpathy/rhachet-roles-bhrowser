@@ -496,7 +496,7 @@ echo "$WS_ENDPOINT" > "$WSENDPOINT_FILE"
 # .note = a mirror failure exits 1, and the EXIT trap undoes the whole start: no browser outlives it
 if [[ "$DISPLAY_CHOICE" == "shown" ]]; then
   browser_display_start_mirror xvfb_display="$XVFB_DISPLAY" cdp_port="$CDP_PORT" \
-    hint="the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: rhx browser.start --mode HEADFUL --session $SESSION"
+    hint="the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: $(get_display_cmd_prefix)rhx browser.start --mode HEADFUL --session $SESSION"
   browser_display_write_record mode="$MODE" display="shown" chromium_pid="$CHROMIUM_PID" \
     xvfb_display="$XVFB_DISPLAY" xvfb_pid="$XVFB_PID" \
     x11vnc_pid="$MIRROR_X11VNC_PID" viewer_pid="$MIRROR_VIEWER_PID" mirror_port="$MIRROR_PORT"
