@@ -6,10 +6,10 @@ risk: one scale. **high** = the guess, if wrong, touches a credential or a prod 
 
 | case | title | rework | risk | status | confidence |
 |---|---|---|---|---|---|
-| F1-display-value-set-ghost-shown | `--display ghost\|shown`, ghost the HEADFUL default | clean | low | best-guessed | 90% |
-| F2-live-switch-mechanism | how a live chrome moves between ghost and shown | dirty | low | best-guessed: A (mirror) | 55% |
-| F3-mirror-tool | which tool draws a shown window | dirty | low | best-guessed: x11vnc bound to the owner + a viewer | 50% |
-| F4-switch-contract-browser-display | `rhx browser.display get\|set --to` | clean | low | best-guessed | 75% |
+| F1-display-value-set-ghost-shown | `ghost\|shown`, ghost the headfull default; the flag is `--as` (S4) | clean | low | best-guessed values; flag ruled (S4) | 95% |
+| F2-live-switch-mechanism | how a live chrome moves between ghost and shown | dirty | low | A (mirror), accepted at proof 3 | 90% |
+| F3-mirror-tool | which tool draws a shown window | dirty | low | ruled: x11vnc + tigervnc-viewer, a system install (S3) | 100% |
+| F4-switch-contract-browser-display | `rhx browser.display get\|set --as` | clean | low | ruled: `--as` (S4) | 100% |
 | F5-display-state-record | `$SESSION_DIR/display.json` records what start and switch made | clean | low | best-guessed | 80% |
 | F15-dispute-i007-concerns-outside-the-wish-or-reserved | dispute 5.1 i007 concerns: a `describe` display line, own-child kills, write-only record fields (dream); the ghost audio mute (the commander's call) | clean | low | best-guessed | 85% |
 | F16-ignore-actor-dirs-here-and-reseed-to-rhachet | local unit and lint red from the enrolled actor's dirs: a local ignore now, the cause reseeded to rhachet | clean | low | best-guessed | 85% |
