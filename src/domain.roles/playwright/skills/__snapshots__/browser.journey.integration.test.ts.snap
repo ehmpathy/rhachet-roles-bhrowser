@@ -137,7 +137,7 @@ exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to 
 📽️ browser.start
    ├─ session: test-journey-ghost
    ├─ mode: HEADFUL
-   ├─ display: ghost (on no screen)
+   ├─ display: ghost (off every screen)
    ├─ to show it: cd $REPO && rhx browser.display set --session test-journey-ghost --to shown
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID

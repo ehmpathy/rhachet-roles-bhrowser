@@ -468,7 +468,7 @@ export const action = async (input: { page: Page; browser: Browser }) => {
 
       then('it starts as a ghost', () => {
         expect(result.exitCode).toBe(0);
-        expect(result.stdout).toContain('display: ghost (on no screen)');
+        expect(result.stdout).toContain('display: ghost (off every screen)');
         expect(asStableSnapshot(result.stdout)).toMatchSnapshot();
       });
     });

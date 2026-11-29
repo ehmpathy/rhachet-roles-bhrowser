@@ -125,6 +125,7 @@ describe('browser.stop', () => {
       then('it stops the browser, as the hint says', () => {
         const result = skillFull(`browser.stop --session ${session}`);
         expect(result.stdout).toContain('browser: stopped');
+        expect(asStableSnapshot(result.stdout)).toMatchSnapshot('stdout');
         expect(fs.existsSync(wsEndpointFile)).toBe(false);
       });
     });

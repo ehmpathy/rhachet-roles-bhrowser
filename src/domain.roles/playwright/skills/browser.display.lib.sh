@@ -106,8 +106,10 @@ browser_display_require_host_screen() {
   echo "" >&2
   echo "✋ ConstraintError: no screen to show the browser on" >&2
   echo "   context: {\"DISPLAY\":\"\",\"WAYLAND_DISPLAY\":\"${WAYLAND_DISPLAY:-}\",\"needs\":\"an X screen (DISPLAY), which the viewer draws on\"}" >&2
-  # .note = the wayland note leads, so a paste-ready call at the end of the hint stays last
-  echo "   hint: on wayland, enable XWayland for DISPLAY; $hint" >&2
+  # .note = the wayland note shows only on a wayland host, and leads, so a paste-ready call at the end of the hint stays last
+  local wayland_note=""
+  [[ -n "${WAYLAND_DISPLAY:-}" ]] && wayland_note="on wayland, enable XWayland for DISPLAY; "
+  echo "   hint: $wayland_note$hint" >&2
   exit 2
 }
 
@@ -321,7 +323,7 @@ browser_display_emit_state_lines() {
   if [[ "$ends_tree" == "true" ]]; then glyph_last="└─"; fi
   case "$display" in
     ghost)
-      echo "   ├─ display: ghost (on no screen)"
+      echo "   ├─ display: ghost (off every screen)"
       echo "   $glyph_last to show it: $(get_display_cmd_prefix)rhx browser.display set --session $SESSION --to shown"
       ;;
     shown)

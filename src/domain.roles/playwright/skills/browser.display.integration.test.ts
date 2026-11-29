@@ -93,7 +93,7 @@ describe('browser.display', () => {
         });
 
         then('its output names the ghost state and the way to show it', () => {
-          expect(result.stdout).toContain('display: ghost (on no screen)');
+          expect(result.stdout).toContain('display: ghost (off every screen)');
           expect(result.stdout).toContain(
             `to show it: cd ${process.cwd()} && rhx browser.display set --session ${session} --to shown`,
           );
@@ -152,7 +152,7 @@ describe('browser.display', () => {
             `browser.display get --session ${session}`,
           );
           expect(result.exitCode).toEqual(0);
-          expect(result.stdout).toContain('display: ghost (on no screen)');
+          expect(result.stdout).toContain('display: ghost (off every screen)');
           expect(asStableDisplaySnapshot(result.stdout)).toMatchSnapshot();
         });
       });
@@ -244,8 +244,8 @@ describe('browser.display', () => {
       { cmd: 'browser.snapshot screen --tab', flag: '--tab' },
       { cmd: 'browser.start --mode', flag: '--mode' },
       { cmd: 'browser.stop --session', flag: '--session' },
-    ].forEach(({ cmd, flag }) =>
-      when(`[t4] ${cmd} with no value`, () => {
+    ].forEach(({ cmd, flag }, index) =>
+      when(`[t${4 + index}] ${cmd} with no value`, () => {
         then(`it exits 2 and names ${flag}, not an unbound variable`, () => {
           const result = skillNoThrow(cmd);
           expect(result.exitCode).toEqual(2);
@@ -482,7 +482,7 @@ describe('browser.display', () => {
           `browser.start --mode HEADFUL --session ${session} --refresh`,
         );
         expect(result.exitCode).toEqual(0);
-        expect(result.stdout).toContain('display: ghost (on no screen)');
+        expect(result.stdout).toContain('display: ghost (off every screen)');
         expect(result.stdout).toContain(
           'refresh: prior browser and its display stopped',
         );
@@ -1261,7 +1261,7 @@ describe('browser.display', () => {
             env,
           );
           expect(result.exitCode).toEqual(0);
-          expect(result.stdout).toContain('display: ghost (on no screen)');
+          expect(result.stdout).toContain('display: ghost (off every screen)');
           expect(asStableDisplaySnapshot(result.stdout)).toMatchSnapshot();
           expect(isPidAlive(before.mirror!.x11vncPid)).toBe(false);
           expect(isPidAlive(before.mirror!.viewerPid)).toBe(false);
@@ -1963,7 +1963,7 @@ describe('browser.display', () => {
               `cd ${otherDir} && ${prefix}bash "${SKILLS_DIR}/browser.display.sh" get --session ${session}`,
             );
             expect(result.exitCode).toEqual(0);
-            expect(result.stdout).toContain('display: ghost (on no screen)');
+            expect(result.stdout).toContain('display: ghost (off every screen)');
           },
         );
 

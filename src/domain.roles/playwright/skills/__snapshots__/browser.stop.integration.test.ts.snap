@@ -58,6 +58,20 @@ exports[`browser.stop given: [case4] the browser outlives its kill when: [t0] sk
 
 exports[`browser.stop given: [case4] the browser outlives its kill when: [t0] skill is invoked then: it exits 1 before any success line, and keeps the state for a rerun: stdout 1`] = `""`;
 
+exports[`browser.stop given: [case4] the browser outlives its kill when: [t1] skill is rerun with a kill that works then: it stops the browser, as the hint says: stdout 1`] = `
+"🦎 suns down
+
+📽️ browser.stop
+   ├─ session: stop-case4
+   ├─ port: PORT
+   │
+   ├─ browser: stopped
+   ├─ mirror: none
+   ├─ xvfb: none
+   └─ state: removed
+"
+`;
+
 exports[`browser.stop given: [case5] a stale endpoint with no record, and a browser on its port this session never started when: [t0] skill is invoked then: it leaves the browser alive, says so, and never reports it stopped: stderr 1`] = `""`;
 
 exports[`browser.stop given: [case5] a stale endpoint with no record, and a browser on its port this session never started when: [t0] skill is invoked then: it leaves the browser alive, says so, and never reports it stopped: stdout 1`] = `

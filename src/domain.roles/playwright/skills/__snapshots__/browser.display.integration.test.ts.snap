@@ -6,7 +6,7 @@ exports[`browser.display given: [case1] a HEADFUL start with no --display, on a 
 📽️ browser.start
    ├─ session: display-case1
    ├─ mode: HEADFUL
-   ├─ display: ghost (on no screen)
+   ├─ display: ghost (off every screen)
    ├─ to show it: cd $REPO && rhx browser.display set --session display-case1 --to shown
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
@@ -25,7 +25,7 @@ exports[`browser.display given: [case1] a HEADFUL start with no --display, on a 
 📽️ browser.display get
    ├─ session: display-case1
    ├─ mode: HEADFUL
-   ├─ display: ghost (on no screen)
+   ├─ display: ghost (off every screen)
    └─ to show it: cd $REPO && rhx browser.display set --session display-case1 --to shown
 "
 `;
@@ -74,7 +74,7 @@ exports[`browser.display given: [case2] an invalid --display value when: [t3] br
 "
 `;
 
-exports[`browser.display given: [case2] an invalid --display value when: [t4] browser.action --play with no value then: it exits 2 and names --play, not an unbound variable 1`] = `
+exports[`browser.display given: [case2] an invalid --display value when: [t5] browser.action --play with no value then: it exits 2 and names --play, not an unbound variable 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: --play needs a value
@@ -92,7 +92,7 @@ exports[`browser.display given: [case2] an invalid --display value when: [t4] br
 "
 `;
 
-exports[`browser.display given: [case2] an invalid --display value when: [t4] browser.session get --session with no value then: it exits 2 and names --session, not an unbound variable 1`] = `
+exports[`browser.display given: [case2] an invalid --display value when: [t6] browser.session get --session with no value then: it exits 2 and names --session, not an unbound variable 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: --session needs a value
@@ -101,7 +101,7 @@ exports[`browser.display given: [case2] an invalid --display value when: [t4] br
 "
 `;
 
-exports[`browser.display given: [case2] an invalid --display value when: [t4] browser.snapshot screen --tab with no value then: it exits 2 and names --tab, not an unbound variable 1`] = `
+exports[`browser.display given: [case2] an invalid --display value when: [t7] browser.snapshot screen --tab with no value then: it exits 2 and names --tab, not an unbound variable 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: --tab needs a value
@@ -110,7 +110,7 @@ exports[`browser.display given: [case2] an invalid --display value when: [t4] br
 "
 `;
 
-exports[`browser.display given: [case2] an invalid --display value when: [t4] browser.start --mode with no value then: it exits 2 and names --mode, not an unbound variable 1`] = `
+exports[`browser.display given: [case2] an invalid --display value when: [t8] browser.start --mode with no value then: it exits 2 and names --mode, not an unbound variable 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: --mode needs a value
@@ -119,7 +119,7 @@ exports[`browser.display given: [case2] an invalid --display value when: [t4] br
 "
 `;
 
-exports[`browser.display given: [case2] an invalid --display value when: [t4] browser.stop --session with no value then: it exits 2 and names --session, not an unbound variable 1`] = `
+exports[`browser.display given: [case2] an invalid --display value when: [t9] browser.stop --session with no value then: it exits 2 and names --session, not an unbound variable 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: --session needs a value
@@ -179,7 +179,7 @@ exports[`browser.display given: [case5] --display shown on a host with no screen
 
 ✋ ConstraintError: no screen to show the browser on
    context: {"DISPLAY":"","WAYLAND_DISPLAY":"","needs":"an X screen (DISPLAY), which the viewer draws on"}
-   hint: on wayland, enable XWayland for DISPLAY; this host has no X screen; start a ghost, which needs none: rhx browser.start --mode HEADFUL --session display-case5
+   hint: this host has no X screen; start a ghost, which needs none: rhx browser.start --mode HEADFUL --session display-case5
 "
 `;
 
@@ -199,7 +199,7 @@ exports[`browser.display given: [case7] --refresh on a ghost session when: [t0] 
    ├─ session: display-case7
    ├─ mode: HEADFUL
    ├─ refresh: prior browser and its display stopped
-   ├─ display: ghost (on no screen)
+   ├─ display: ghost (off every screen)
    ├─ to show it: cd $REPO && rhx browser.display set --session display-case7 --to shown
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
@@ -228,7 +228,7 @@ exports[`browser.display given: [case8] a clone with no tty turns a ghost sessio
    ├─ session: display-case8
    ├─ mode: HEADFUL
    ├─ unchanged: already ghost
-   ├─ display: ghost (on no screen)
+   ├─ display: ghost (off every screen)
    └─ to show it: cd $REPO && rhx browser.display set --session display-case8 --to shown
 "
 `;
@@ -353,7 +353,7 @@ exports[`browser.display given: [case12] a live ghost turned shown, then ghost a
    ├─ session: display-case12
    ├─ mode: HEADFUL
    ├─ was: shown
-   ├─ display: ghost (on no screen)
+   ├─ display: ghost (off every screen)
    └─ to show it: cd $REPO && rhx browser.display set --session display-case12 --to shown
 "
 `;
@@ -468,7 +468,7 @@ exports[`browser.display given: [case18] --refresh on a shown session when: [t0]
    ├─ session: display-case18
    ├─ mode: HEADFUL
    ├─ refresh: prior browser and its display stopped
-   ├─ display: ghost (on no screen)
+   ├─ display: ghost (off every screen)
    ├─ to show it: cd $REPO && rhx browser.display set --session display-case18 --to shown
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
@@ -538,7 +538,7 @@ exports[`browser.display given: [case23] a HEADFUL start from a wayland session 
 📽️ browser.start
    ├─ session: display-case23
    ├─ mode: HEADFUL
-   ├─ display: ghost (on no screen)
+   ├─ display: ghost (off every screen)
    ├─ to show it: cd $REPO && rhx browser.display set --session display-case23 --to shown
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
@@ -612,7 +612,7 @@ exports[`browser.display given: [case30] the human turns a ghost shown, from a t
 
 ✋ ConstraintError: no screen to show the browser on
    context: {"DISPLAY":"","WAYLAND_DISPLAY":"","needs":"an X screen (DISPLAY), which the viewer draws on"}
-   hint: on wayland, enable XWayland for DISPLAY; this terminal has no X screen, so the session stays a ghost; run it from a terminal with a screen on the host the session runs on. a host with no screen at all (a cloud or ci host) has no such terminal; an untested option is ssh -X from your desktop
+   hint: this terminal has no X screen, so the session stays a ghost; run it from a terminal with a screen on the host the session runs on. a host with no screen at all (a cloud or ci host) has no such terminal; an untested option is ssh -X from your desktop
 "
 `;
 
