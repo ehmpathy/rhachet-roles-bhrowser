@@ -18,6 +18,7 @@ the i002 round raised 16 blockers. most are fixed in code (see the yield). the p
 | r6 nitpick.1 | shorten the `--display` help line | disputed | the clause `so a clone starts ghost and asks them` is the wish's rule for a clone, said where a clone reads it |
 | r6 nitpick.3 | drop `display:` on a no-op `set` | disputed | every `set` report ends with `display:` and its `to show it` / `to hide it` line, so a reader finds the display status at one place; `unchanged:` says why no process changed |
 | r6 nitpick.7 | split the no-screen `set` hint | disputed | each clause names a different host a human meets (wayland, a desktop terminal, a grove); a cut drops a fix |
+| r12 nitpick.1 | the cookie-count rewrite changes what the snapshot sees | disputed | the reviewer grants the `valid JSON` check is kept and tightened, with the seed and its count asserted. the rewrite pins `cookies: 1` beside google's racy `NID`, so a miscount still fails; the race is a dream (`v2026_10_26.fix.new-tab-page-sets-a-google-cookie`) |
 | r5 nitpick.2 | the opaque-origin storage case is outside this wish | conceded as flagged | named to the commander in the yield's fix list; its home is the snapshot skill, not this catalog |
 
 ## .rework

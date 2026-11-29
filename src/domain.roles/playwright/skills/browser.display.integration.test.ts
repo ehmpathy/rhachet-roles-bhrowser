@@ -1963,7 +1963,9 @@ describe('browser.display', () => {
               `cd ${otherDir} && ${prefix}bash "${SKILLS_DIR}/browser.display.sh" get --session ${session}`,
             );
             expect(result.exitCode).toEqual(0);
-            expect(result.stdout).toContain('display: ghost (off every screen)');
+            expect(result.stdout).toContain(
+              'display: ghost (off every screen)',
+            );
           },
         );
 
