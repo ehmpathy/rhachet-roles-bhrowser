@@ -130,6 +130,59 @@ describe('browser.stop', () => {
     });
   });
 
+  given(
+    '[case5] a stale endpoint with no record, and a browser on its port this session never started',
+    () => {
+      const session = 'stop-case5';
+      const wsEndpointFile = getWsEndpointFile(session);
+      const recordFile = `${getSessionDir(session)}/display.json`;
+
+      // .note = the live browser on the port mints its own id; the endpoint below names another, as a
+      //         prior-version start's leftover endpoint would, so the port's holder is not this session's
+      const prior = useBeforeAll(async () => {
+        stopBrowser(session);
+        skillFull(`browser.start --mode HEADLESS --session ${session}`);
+        const endpoint = fs.readFileSync(wsEndpointFile, 'utf-8').trim();
+        const record = fs.readFileSync(recordFile, 'utf-8');
+        return { endpoint, record };
+      });
+
+      afterAll(() => {
+        // put the true endpoint and record back, so the cleanup stops the live browser by its pid
+        fs.mkdirSync(getSessionDir(session), { recursive: true });
+        fs.writeFileSync(wsEndpointFile, prior.endpoint);
+        fs.writeFileSync(recordFile, prior.record);
+        stopBrowser(session);
+      });
+
+      when('[t0] skill is invoked', () => {
+        then(
+          'it leaves the browser alive, says so, and never reports it stopped',
+          () => {
+            const endpointStale = prior.endpoint.replace(
+              /\/devtools\/browser\/.+$/,
+              '/devtools/browser/00000000-0000-0000-0000-000000000000',
+            );
+            fs.writeFileSync(wsEndpointFile, endpointStale);
+            fs.rmSync(recordFile);
+            const result = skillFull(`browser.stop --session ${session}`);
+            expect(result.stdout).toContain("browser: not this session's");
+            expect(result.stdout).not.toContain('browser: stopped');
+            expect(asStableSnapshot(result.stdout)).toMatchSnapshot('stdout');
+            expect(asStableSnapshot(result.stderr)).toMatchSnapshot('stderr');
+
+            // the browser this session never started still answers on its port
+            const port = new URL(prior.endpoint).port;
+            const alive = rhxNoThrow(
+              `curl -s --max-time 1 http://localhost:${port}/json/version`,
+            );
+            expect(alive.stdout).toContain(prior.endpoint);
+          },
+        );
+      });
+    },
+  );
+
   given('[case3] --help', () => {
     when('[t0] browser.stop is called with --help', () => {
       then('shows help', () => {

@@ -35,10 +35,11 @@ if browser_has_help_flag "$@"; then
     "read or switch where a live headful browser is seen" \
     "browser.display get [--session NAME] | set --to ghost|shown [--session NAME]" \
     "--help: show this message" \
+    "--session NAME: browser session name (default: default)" \
     "get: report display: ghost | shown | none (HEADLESS), or browser: gone" \
     "set --to shown: show the browser on your screen (from your own terminal)" \
     "set --to ghost: take the browser off your screen" \
-    "--session NAME: browser session name (default: default)"
+    "run it from the directory the session started in; from any other, it exits 2 and changes no process"
 fi
 
 # parse args via named function
@@ -98,7 +99,8 @@ browser_display_read_record
 # .note = the recorded pid decides, so a slow probe never reads a live browser as gone
 if ! is_session_browser_alive; then
   if [[ "$SUBCOMMAND" == "get" ]]; then
-    echo "🦎 suns down"
+    # .note = a get keeps the read vibe; the gone status rides on the browser field, never the mood line
+    echo "🦎 rock solid"
     echo ""
     echo "📽️ browser.display get"
     echo "   ├─ session: $SESSION"
@@ -163,7 +165,7 @@ handle_display_set() {
   if [[ "$RECORD_MODE" != "HEADFUL" ]]; then
     echo "🦎 cold snap" >&2
     echo "" >&2
-    echo "✋ ConstraintError: a HEADLESS browser has no window to show" >&2
+    echo "✋ ConstraintError: a HEADLESS browser has no window to show or hide" >&2
     echo "   context: {\"session\":\"$SESSION\",\"mode\":\"$RECORD_MODE\"}" >&2
     echo "   hint: restart it headful via: rhx browser.start --session $SESSION --mode HEADFUL --refresh" >&2
     exit 2

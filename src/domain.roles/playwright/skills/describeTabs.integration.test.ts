@@ -4,16 +4,13 @@ import { given, then, useThen, when } from 'test-fns';
 import { describeTabs } from './browser.describe';
 
 /**
- * .what = unit tests for browser.describe edge cases
+ * .what = integration test for the describeTabs zero-pages path
  *
- * .why = integration tests can't easily trigger the zero-pages path
- *        since browsers always start with at least one page.
- *        this test directly calls describeTabs with a browser
- *        that has had all its pages closed.
+ * .why = a cli start always opens one page, so the zero-pages path is
+ *        reachable only by a direct call on a real chromium with each
+ *        page closed. a real browser process crosses a remote boundary,
+ *        so this lives in integration scope.
  */
-// a real chromium launch outruns jest's 5s default on a loaded host
-jest.setTimeout(30_000);
-
 describe('browser.describe', () => {
   given('[case1] browser with no pages', () => {
     when('[t0] describeTabs is called', () => {

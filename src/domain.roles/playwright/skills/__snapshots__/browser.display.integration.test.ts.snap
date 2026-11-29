@@ -48,7 +48,7 @@ exports[`browser.display given: [case2] an invalid --display value when: [t0] HE
 "🦎 cold snap
 
 ✋ ConstraintError: invalid --display
-   context: {"given":"virtual","valid":["ghost","shown"]}
+   context: {"flag":"--display","given":"virtual","valid":["ghost","shown"]}
    │
    └─ usage
       ├─ rhx browser.start --session display-case2 --mode HEADFUL --display ghost   # off every screen (the default)
@@ -110,6 +110,24 @@ exports[`browser.display given: [case2] an invalid --display value when: [t4] br
 "
 `;
 
+exports[`browser.display given: [case2] an invalid --display value when: [t4] browser.start --mode with no value then: it exits 2 and names --mode, not an unbound variable 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --mode needs a value
+   context: {"flag":"--mode"}
+   hint: pass a value after it, e.g. --mode <value>; run with --help to see what it takes
+"
+`;
+
+exports[`browser.display given: [case2] an invalid --display value when: [t4] browser.stop --session with no value then: it exits 2 and names --session, not an unbound variable 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --session needs a value
+   context: {"flag":"--session"}
+   hint: pass a value after it, e.g. --session <value>; run with --help to see what it takes
+"
+`;
+
 exports[`browser.display given: [case3] HEADLESS with a valid --display when: [t0] browser.start --mode HEADLESS --display shown then: it validates, then ignores the flag: no Xvfb, no mirror 1`] = `
 "🦎 lets get some sun
 
@@ -141,7 +159,7 @@ exports[`browser.display given: [case3] HEADLESS with a valid --display when: [t
 exports[`browser.display given: [case3] HEADLESS with a valid --display when: [t2] browser.display set --to ghost then: it exits 2: a headless browser has no window 1`] = `
 "🦎 cold snap
 
-✋ ConstraintError: a HEADLESS browser has no window to show
+✋ ConstraintError: a HEADLESS browser has no window to show or hide
    context: {"session":"display-case3","mode":"HEADLESS"}
    hint: restart it headful via: rhx browser.start --session display-case3 --mode HEADFUL --refresh
 "
@@ -219,7 +237,7 @@ exports[`browser.display given: [case8] a clone with no tty turns a ghost sessio
 "🦎 cold snap
 
 ✋ ConstraintError: invalid --to
-   context: {"given":"virtual","valid":["ghost","shown"]}
+   context: {"flag":"--to","given":"virtual","valid":["ghost","shown"]}
    │
    └─ usage
       ├─ rhx browser.display set --session display-case8 --to ghost   # off every screen
@@ -231,11 +249,20 @@ exports[`browser.display given: [case8] a clone with no tty turns a ghost sessio
 "🦎 cold snap
 
 ✋ ConstraintError: --to needs a value
-   context: {"valid":["ghost","shown"]}
+   context: {"flag":"--to","valid":["ghost","shown"]}
    │
    └─ usage
       ├─ rhx browser.display set --session display-case8 --to ghost   # off every screen
       └─ rhx browser.display set --session display-case8 --to shown   # on your screen
+"
+`;
+
+exports[`browser.display given: [case8] a clone with no tty turns a ghost session shown when: [t4] browser.display set --display shown (the start flag, on the switch) then: it exits 2 and names the flag it was given, never an absent --to 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --display is not a flag this skill reads
+   context: {"flag":"--display","valid":["--session","--to"]}
+   hint: ghost|shown goes after --to, e.g. rhx browser.display set --session NAME --to shown; run with --help to see each flag
 "
 `;
 
@@ -280,7 +307,7 @@ exports[`browser.display given: [case11] chromium hangs and never opens its cdp 
    log: .cache/browser.display-case11/chromium.log
    log tail:
       chrome: stuck before cdp
-   hint: chromium hung before its cdp port opened; read the log tail above, then retry; a stuck profile lock clears via: rhx browser.stop --session display-case11
+   hint: chromium hung before its cdp port opened; read the log tail above, then retry; a stuck profile lock clears via: cd $REPO && rhx browser.stop --session display-case11
 "
 `;
 
@@ -381,10 +408,11 @@ exports[`browser.display given: [case15] browser.display with --help, or with no
    ├─ usage: browser.display get [--session NAME] | set --to ghost|shown [--session NAME]
    └─ options
       ├─ --help: show this message
+      ├─ --session NAME: browser session name (default: default)
       ├─ get: report display: ghost | shown | none (HEADLESS), or browser: gone
       ├─ set --to shown: show the browser on your screen (from your own terminal)
       ├─ set --to ghost: take the browser off your screen
-      └─ --session NAME: browser session name (default: default)
+      └─ run it from the directory the session started in; from any other, it exits 2 and changes no process
 "
 `;
 
@@ -401,7 +429,7 @@ exports[`browser.display given: [case15] browser.display with --help, or with no
 `;
 
 exports[`browser.display given: [case16] chromium crashes in a ghost session when: [t0] chromium dies after a ghost start then: get reports the browser gone, with the stop that cleans up 1`] = `
-"🦎 suns down
+"🦎 rock solid
 
 📽️ browser.display get
    ├─ session: display-case16
@@ -566,7 +594,7 @@ exports[`browser.display given: [case27] a start interrupted mid-launch (ctrl-c,
 
 ✋ ConstraintError: the start was interrupted, so it was undone
    context: {"session":"display-case27"}
-   hint: rerun it: rhx browser.start --mode HEADFUL --session display-case27
+   hint: rerun it: cd $REPO && rhx browser.start --mode HEADFUL --session display-case27
 "
 `;
 
@@ -605,6 +633,33 @@ exports[`browser.display given: [case33] the human runs a display command from a
 ✋ ConstraintError: this directory holds no record of the session; the browser on its port was left alone
    context: {"session":"display-case33","port":PORT,"dir":"/tmp"}
    hint: run it from the directory the session started in; its start output names it (to stop: cd <dir> && rhx browser.stop --session display-case33). if the port is another session's (two names that hash to one port), stop that session instead
+"
+`;
+
+exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: browser.action from another dir names the wrong dir too 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: this directory holds no record of the session; a browser answers on its port
+   context: {"session":"display-case33","port":PORT,"dir":"/tmp"}
+   hint: run it from the directory the session started in; its start output names it (to stop: cd <dir> && rhx browser.stop --session display-case33). if the port is another session's (two names that hash to one port), use a different --session
+"
+`;
+
+exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: browser.session from another dir names the wrong dir too 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: this directory holds no record of the session; a browser answers on its port
+   context: {"session":"display-case33","port":PORT,"dir":"/tmp"}
+   hint: run it from the directory the session started in; its start output names it (to stop: cd <dir> && rhx browser.stop --session display-case33). if the port is another session's (two names that hash to one port), use a different --session
+"
+`;
+
+exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: browser.snapshot from another dir names the wrong dir too 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: this directory holds no record of the session; a browser answers on its port
+   context: {"session":"display-case33","port":PORT,"dir":"/tmp"}
+   hint: run it from the directory the session started in; its start output names it (to stop: cd <dir> && rhx browser.stop --session display-case33). if the port is another session's (two names that hash to one port), use a different --session
 "
 `;
 
@@ -688,5 +743,14 @@ exports[`browser.display given: [case43] the host denies chromium its sandbox (#
    log tail:
       [1:1:FATAL:zygote_host_impl_linux.cc(128)] No usable sandbox!
    hint: this host denies chromium's sandbox (unprivileged user namespaces are restricted); a host admin can allow them: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+"
+`;
+
+exports[`browser.display given: [case44] a host with Xvfb but without xauth when: [t0] browser.start --mode HEADFUL then: it exits 2 and names xauth, never Xvfb, before any process starts 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: xauth not found
+   context: {"absent":["xauth"],"for":"a headful browser off every screen"}
+   hint: install it via: sudo apt-get install xauth
 "
 `;

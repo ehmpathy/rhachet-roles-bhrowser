@@ -104,6 +104,33 @@ describe('browser.start', () => {
     });
   });
 
+  given('[case6] --refresh on a clean session', () => {
+    const session = 'start-case6';
+    const wsEndpointFile = getWsEndpointFile(session);
+
+    beforeAll(() => {
+      stopBrowser(session);
+    });
+
+    afterAll(() => {
+      stopBrowser(session);
+    });
+
+    when('[t0] browser.start --refresh, with no prior browser', () => {
+      then('it starts one and says no prior browser was there', () => {
+        const result = skillFull(
+          `browser.start --mode HEADLESS --session ${session} --refresh`,
+        );
+
+        expect(asStableSnapshot(result.stdout)).toMatchSnapshot('stdout');
+        expect(asStableSnapshot(result.stderr)).toMatchSnapshot('stderr');
+
+        expect(result.stdout).toContain('refresh: no prior browser');
+        expect(fs.existsSync(wsEndpointFile)).toBe(true);
+      });
+    });
+  });
+
   given('[case5] --help', () => {
     when('[t0] browser.start is called with --help', () => {
       then('shows help', () => {

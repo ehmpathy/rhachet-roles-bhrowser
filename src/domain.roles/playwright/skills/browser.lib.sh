@@ -120,6 +120,22 @@ is_browser_alive_on_port() {
   curl -s --max-time 1 "http://localhost:$port/json/version" > /dev/null 2>&1
 }
 
+# named transformer: check if the browser on a cdp port is the one a written endpoint names
+# args: endpoint (a ws url, as browser.start wrote it), port
+# .note = each chromium launch mints a fresh browser id (/devtools/browser/<id>); a match proves
+#         the browser on the port is the one that endpoint came from, never a foreign one, so a
+#         stale endpoint never licenses a port kill
+is_endpoint_answered_on_port() {
+  local endpoint="$1"
+  local port="$2"
+  browser_require_curl
+  local browser_id="${endpoint##*/devtools/browser/}"
+  [[ -n "$browser_id" && "$browser_id" != "$endpoint" ]] || return 1
+  local version_json
+  version_json=$(curl -s --max-time 1 "http://localhost:$port/json/version" 2> /dev/null) || return 1
+  [[ "$version_json" == *"/devtools/browser/$browser_id\""* ]]
+}
+
 # fail loud when a flag that takes a value has none (exit 2)
 # .note = a value that starts with -- is the next flag, not a value: `--display --refresh` is a slip
 browser_require_flag_value() {
@@ -136,6 +152,20 @@ browser_require_flag_value() {
   [[ -n "$value" ]] && given_json=",\"given\":\"$value\""
   echo "   context: {\"flag\":\"$flag\"$given_json}" >&2
   echo "   hint: pass a value after it, e.g. $flag <value>; run with --help to see what it takes" >&2
+  exit 2
+}
+
+# fail loud on a flag the skill does not read (exit 2), so a slip never surfaces as an unrelated error
+# args: flag, valid (a json array of the flags the skill reads), hint
+browser_fail_unknown_flag() {
+  local flag="$1"
+  local valid="$2"
+  local hint="$3"
+  echo "🦎 cold snap" >&2
+  echo "" >&2
+  echo "✋ ConstraintError: $flag is not a flag this skill reads" >&2
+  echo "   context: {\"flag\":\"$flag\",\"valid\":$valid}" >&2
+  echo "   hint: $hint" >&2
   exit 2
 }
 
@@ -354,6 +384,10 @@ browser_get_display_args() {
         if is_passthrough_value "${1:-}"; then shift; fi
         ;;
       --) shift ;;
+      --*)
+        browser_fail_unknown_flag "$1" '["--session","--to"]' \
+          "ghost|shown goes after --to, e.g. rhx browser.display set --session NAME --to shown; run with --help to see each flag"
+        ;;
       *) shift ;;
     esac
   done

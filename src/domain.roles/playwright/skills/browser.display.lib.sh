@@ -68,11 +68,13 @@ browser_display_fail_invalid() {
     ghost_gloss="off every screen"
   fi
   # an absent value is named as absent, not as an invalid empty one
+  # .note = the context leads with "flag", as browser_require_flag_value's does; a closed set
+  #         adds "valid" and a usage tree, since each valid value is a whole call to paste
   local header="invalid $flag"
-  local context="{\"given\":\"$given\",\"valid\":$BROWSER_DISPLAY_VALUES}"
+  local context="{\"flag\":\"$flag\",\"given\":\"$given\",\"valid\":$BROWSER_DISPLAY_VALUES}"
   if [[ -z "$given" ]]; then
     header="$flag needs a value"
-    context="{\"valid\":$BROWSER_DISPLAY_VALUES}"
+    context="{\"flag\":\"$flag\",\"valid\":$BROWSER_DISPLAY_VALUES}"
   fi
   echo "🦎 cold snap" >&2
   echo "" >&2
@@ -111,15 +113,19 @@ browser_display_require_host_screen() {
 
 # fail loud when Xvfb (or xauth, which locks it to the owner) is absent (exit 2)
 browser_display_require_xvfb() {
+  # .note = absent has package names (for apt); tools has the command names (for the header)
   local absent=()
-  if ! command -v Xvfb > /dev/null 2>&1; then absent+=("xvfb"); fi
-  if ! command -v xauth > /dev/null 2>&1; then absent+=("xauth"); fi
+  local tools=()
+  if ! command -v Xvfb > /dev/null 2>&1; then absent+=("xvfb"); tools+=("Xvfb"); fi
+  if ! command -v xauth > /dev/null 2>&1; then absent+=("xauth"); tools+=("xauth"); fi
   if [[ ${#absent[@]} -eq 0 ]]; then
     return 0
   fi
+  local tools_named="${tools[0]}"
+  if [[ ${#tools[@]} -eq 2 ]]; then tools_named="${tools[0]} and ${tools[1]}"; fi
   echo "🦎 cold snap" >&2
   echo "" >&2
-  echo "✋ ConstraintError: Xvfb not found" >&2
+  echo "✋ ConstraintError: $tools_named not found" >&2
   echo "   context: {\"absent\":$(get_names_as_json_array "${absent[@]}"),\"for\":\"a headful browser off every screen\"}" >&2
   echo "   hint: install it via: sudo apt-get install ${absent[*]}" >&2
   exit 2

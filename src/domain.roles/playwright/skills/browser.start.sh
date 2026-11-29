@@ -215,8 +215,9 @@ handle_refresh_kill_prior() {
     local prior_endpoint prior_port
     prior_endpoint=$(cat "$WSENDPOINT_FILE")
     prior_port=$(extract_port_from_ws_endpoint "$prior_endpoint")
-    if [[ -n "$prior_port" ]]; then
-      # .note = || true: fuser exits 1 when no process holds the port, which is the goal state
+    # .note = the kill lands only on the very browser the endpoint names, never a foreign one on its port
+    if [[ -n "$prior_port" ]] && is_endpoint_answered_on_port "$prior_endpoint" "$prior_port"; then
+      # .note = || true: fuser exits 1 when no process has the port, which is the goal
       fuser -k "$prior_port/tcp" > /dev/null 2>&1 || true
     fi
     rm -f "$WSENDPOINT_FILE"
@@ -277,7 +278,7 @@ fail_interrupted_start() {
   echo "" >&2
   echo "✋ ConstraintError: the start was interrupted, so it was undone" >&2
   echo "   context: {\"session\":\"$SESSION\"}" >&2
-  echo "   hint: rerun it: rhx browser.start --mode $MODE --session $SESSION" >&2
+  echo "   hint: rerun it: $(get_display_cmd_prefix)rhx browser.start --mode $MODE --session $SESSION" >&2
   exit 130
 }
 trap fail_interrupted_start INT TERM HUP
@@ -442,7 +443,7 @@ get_launch_failure_hint() {
     return 0
   fi
   if [[ "$cause" == "chromium cdp port never opened" ]]; then
-    echo "chromium hung before its cdp port opened; read the log tail above, then retry; a stuck profile lock clears via: rhx browser.stop --session $SESSION"
+    echo "chromium hung before its cdp port opened; read the log tail above, then retry; a stuck profile lock clears via: $(get_display_cmd_prefix)rhx browser.stop --session $SESSION"
     return 0
   fi
   echo "a process on the cdp port answered without a ws endpoint; find it via: fuser -v $CDP_PORT/tcp"

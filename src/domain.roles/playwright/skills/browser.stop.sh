@@ -35,7 +35,8 @@ if browser_has_help_flag "$@"; then
     "stop a persistent browser" \
     "browser.stop [--session NAME]" \
     "--help: show this message" \
-    "--session NAME: browser session name (default: default)"
+    "--session NAME: browser session name (default: default)" \
+    "run it from the directory the session started in; from any other, it exits 2 and leaves the browser alone"
 fi
 
 # parse args via named function
@@ -53,14 +54,15 @@ is_port_held() {
 # named transformer: check if this session's own browser is alive
 # .note = two session names can hash to one port; a browser this session never started is not
 #         this stop's to kill. the record decides first (its chromium alive as this session's),
-#         endpoint written or not; with no record (a start from the prior version), the
-#         endpoint plus a held port decide
+#         endpoint written or not; with no record (a start from the prior version), the port's
+#         browser must answer with the very browser id the endpoint names, so a stale endpoint
+#         never licenses a kill of another session's browser
 is_browser_active() {
   if [[ -f "$DISPLAY_RECORD_FILE" ]]; then
     is_recorded_chromium_alive
     return
   fi
-  [[ -f "$WSENDPOINT_FILE" ]] && is_port_held
+  [[ -f "$WSENDPOINT_FILE" ]] && is_port_held && is_endpoint_answered_on_port "$(cat "$WSENDPOINT_FILE")" "$CDP_PORT"
 }
 
 # named transformer: kill this session's browser if active

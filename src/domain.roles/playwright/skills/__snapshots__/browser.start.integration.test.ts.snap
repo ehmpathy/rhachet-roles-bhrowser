@@ -85,3 +85,24 @@ exports[`browser.start given: [case5] --help when: [t0] browser.start is called 
       └─ --refresh: kill the extant browser before a new one starts
 "
 `;
+
+exports[`browser.start given: [case6] --refresh on a clean session when: [t0] browser.start --refresh, with no prior browser then: it starts one and says no prior browser was there: stderr 1`] = `""`;
+
+exports[`browser.start given: [case6] --refresh on a clean session when: [t0] browser.start --refresh, with no prior browser then: it starts one and says no prior browser was there: stdout 1`] = `
+"🦎 lets get some sun
+
+📽️ browser.start
+   ├─ session: start-case6
+   ├─ mode: HEADLESS
+   ├─ refresh: no prior browser
+   ├─ display: none (HEADLESS draws no window)
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: .cache/browser.start-case6/ws-endpoint
+   ├─ log: .cache/browser.start-case6/chromium.log
+   │
+   ├─ tests will auto-discover and reuse this browser
+   │
+   └─ to stop: cd $REPO && rhx browser.stop --session start-case6
+"
+`;

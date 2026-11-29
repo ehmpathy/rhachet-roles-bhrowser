@@ -242,6 +242,8 @@ describe('browser.display', () => {
       { cmd: 'browser.action --play', flag: '--play' },
       { cmd: 'browser.session get --session', flag: '--session' },
       { cmd: 'browser.snapshot screen --tab', flag: '--tab' },
+      { cmd: 'browser.start --mode', flag: '--mode' },
+      { cmd: 'browser.stop --session', flag: '--session' },
     ].forEach(({ cmd, flag }) =>
       when(`[t4] ${cmd} with no value`, () => {
         then(`it exits 2 and names ${flag}, not an unbound variable`, () => {
@@ -334,6 +336,34 @@ describe('browser.display', () => {
           expect(result.exitCode).toEqual(2);
           expect(result.stderr).toContain('ConstraintError: Xvfb not found');
           expect(result.stderr).toContain('sudo apt-get install xvfb');
+          expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
+          expect(fs.existsSync(getSessionDir(session))).toBe(false);
+        },
+      );
+    });
+  });
+
+  given('[case44] a host with Xvfb but without xauth', () => {
+    const session = 'display-case44';
+    const pathWithoutXauth = useBeforeAll(async () => ({
+      dir: genPathWithout({ absent: ['xauth'] }),
+    }));
+
+    beforeAll(() => delSessionDir(session));
+    afterAll(() => stopBrowser(session));
+
+    when('[t0] browser.start --mode HEADFUL', () => {
+      then(
+        'it exits 2 and names xauth, never Xvfb, before any process starts',
+        () => {
+          const result = skillNoThrow(
+            `browser.start --mode HEADFUL --session ${session}`,
+            { PATH: pathWithoutXauth.dir },
+          );
+          expect(result.exitCode).toEqual(2);
+          expect(result.stderr).toContain('ConstraintError: xauth not found');
+          expect(result.stderr).not.toContain('Xvfb not found');
+          expect(result.stderr).toContain('sudo apt-get install xauth');
           expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
           expect(fs.existsSync(getSessionDir(session))).toBe(false);
         },
@@ -533,6 +563,26 @@ describe('browser.display', () => {
         expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
       });
     });
+
+    when(
+      '[t4] browser.display set --display shown (the start flag, on the switch)',
+      () => {
+        then(
+          'it exits 2 and names the flag it was given, never an absent --to',
+          () => {
+            const result = skillNoThrow(
+              `browser.display set --session ${session} --display shown`,
+            );
+            expect(result.exitCode).toEqual(2);
+            expect(result.stderr).toContain(
+              'ConstraintError: --display is not a flag this skill reads',
+            );
+            expect(result.stderr).not.toContain('--to needs a value');
+            expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
+          },
+        );
+      },
+    );
   });
 
   given('[case9] no browser for the session', () => {
@@ -1967,6 +2017,28 @@ describe('browser.display', () => {
             expect(result.stderr).not.toContain('start a browser first');
             expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
           },
+        );
+
+        // every skill that needs the endpoint shares browser_fail_no_browser, so each gets the same refusal
+        [
+          {
+            skill: 'browser.action',
+            args: `--play "${process.cwd()}/package.json"`,
+          },
+          { skill: 'browser.session', args: 'set --from @storage' },
+          { skill: 'browser.snapshot', args: '--focused' },
+        ].forEach(({ skill, args }) =>
+          then(`${skill} from another dir names the wrong dir too`, () => {
+            const result = rhxNoThrow(
+              `cd ${otherDir} && bash "${SKILLS_DIR}/${skill}.sh" ${args} --session ${session}`,
+            );
+            expect(result.exitCode).toEqual(2);
+            expect(result.stderr).toContain(
+              'ConstraintError: this directory holds no record of the session; a browser answers on its port',
+            );
+            expect(result.stderr).not.toContain('start a browser first');
+            expect(asStableSnapshot(result.stderr)).toMatchSnapshot();
+          }),
         );
 
         then(
