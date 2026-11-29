@@ -1047,8 +1047,11 @@ describe('browser.display', () => {
 
   given('[case14] a host without the mirror tools', () => {
     const session = 'display-case14';
-    const pathWithoutX11vnc = useBeforeAll(async () => ({
-      dir: genPathWithout({ absent: ['x11vnc'] }),
+    // hide both mirror tools (x11vnc and each viewer name the skill looks for), so the case reads the same on every host
+    const pathWithoutMirrorTools = useBeforeAll(async () => ({
+      dir: genPathWithout({
+        absent: ['x11vnc', 'xtigervncviewer', 'vncviewer'],
+      }),
     }));
 
     beforeAll(() => stopBrowser(session));
@@ -1059,11 +1062,16 @@ describe('browser.display', () => {
         skillNoThrow(`browser.start --mode HEADFUL --session ${session}`);
         const result = skillInTty(
           `browser.display set --session ${session} --to shown`,
-          { DISPLAY: ':65000', PATH: pathWithoutX11vnc.dir },
+          { DISPLAY: ':65000', PATH: pathWithoutMirrorTools.dir },
         );
         expect(result.exitCode).toEqual(2);
         expect(result.output).toContain('mirror tools not found');
-        expect(result.output).toContain('sudo apt-get install x11vnc');
+        expect(result.output).toContain(
+          '"absent":["x11vnc","tigervnc-viewer"]',
+        );
+        expect(result.output).toContain(
+          'sudo apt-get install x11vnc tigervnc-viewer',
+        );
         expect(asStableSnapshot(result.output)).toMatchSnapshot();
         expect(getDisplayRecord(session)!.mirror).toBeNull();
       });

@@ -296,6 +296,17 @@ exports[`browser.display given: [case12] a live ghost turned shown, then ghost a
 "
 `;
 
+exports[`browser.display given: [case12] a live ghost turned shown, then ghost again (proof 3, on a fake screen) when: [t1] the human turns it shown, from their terminal then: a window onto the session appears on their screen; same browser, same tabs: get, when shown 1`] = `
+"🦎 rock solid
+
+📽️ browser.display get
+   ├─ session: display-case12
+   ├─ mode: HEADFUL
+   ├─ display: shown (on your screen)
+   └─ to hide it: cd $REPO && rhx browser.display set --session display-case12 --to ghost
+"
+`;
+
 exports[`browser.display given: [case12] a live ghost turned shown, then ghost again (proof 3, on a fake screen) when: [t2] the human turns it shown again then: no process changes 1`] = `
 "🦎 basked
 
