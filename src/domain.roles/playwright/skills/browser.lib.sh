@@ -24,11 +24,12 @@ _browser_failloud_handler() {
   echo "" >&2
   echo "🦎 cold snap" >&2
   echo "" >&2
-  echo "✋ MalfunctionError: command failed" >&2
+  echo "💥 MalfunctionError: command failed" >&2
   echo "   skill: $skill_file" >&2
   echo "   line: $line_number" >&2
   echo "   command: $failed_command" >&2
   echo "   exit_code: $exit_code" >&2
+  echo "   hint: read the failed command's own stderr above; for a browser launch, read chromium.log in the session dir" >&2
   echo "" >&2
 
   exit 1
@@ -90,16 +91,97 @@ browser_discover_endpoint() {
   fi
 }
 
+# named transformer: render a list of names as a json array, e.g. ["xvfb","xauth"]
+get_names_as_json_array() {
+  local joined
+  joined=$(printf '"%s",' "$@")
+  echo "[${joined%,}]"
+}
+
+# fail loud when curl is absent (exit 2), so a lack of curl never reads as a dead browser
+browser_require_curl() {
+  if command -v curl > /dev/null 2>&1; then
+    return 0
+  fi
+  echo "🦎 cold snap" >&2
+  echo "" >&2
+  echo "✋ ConstraintError: curl not found" >&2
+  echo "   context: {\"absent\":[\"curl\"],\"for\":\"a check of the browser's cdp port\"}" >&2
+  echo "   hint: install it via: sudo apt-get install curl" >&2
+  exit 2
+}
+
+# named transformer: check if a browser answers on a cdp port
+# .note = a refused connection is the expected "not alive"; an absent curl fails loud instead
+# .note = --max-time: a listener that accepts and never replies reads "not alive" in 1s, never hangs
+is_browser_alive_on_port() {
+  local port="$1"
+  browser_require_curl
+  curl -s --max-time 1 "http://localhost:$port/json/version" > /dev/null 2>&1
+}
+
+# fail loud when a flag that takes a value has none (exit 2)
+# .note = a value that starts with -- is the next flag, not a value: `--display --refresh` is a slip
+browser_require_flag_value() {
+  local flag="$1"
+  local value="${2:-}"
+  if [[ -n "$value" && "$value" != --* ]]; then
+    return 0
+  fi
+  echo "🦎 cold snap" >&2
+  echo "" >&2
+  echo "✋ ConstraintError: $flag needs a value" >&2
+  # name the given value only when one was passed (a slip like `--display --refresh`)
+  local given_json=""
+  [[ -n "$value" ]] && given_json=",\"given\":\"$value\""
+  echo "   context: {\"flag\":\"$flag\"$given_json}" >&2
+  echo "   hint: pass a value after it, e.g. $flag <value>; run with --help to see what it takes" >&2
+  exit 2
+}
+
+# emit a process log's last lines into an error block (stderr), or say the log was empty
+# .why  = a bare `log tail:` label with no lines under it reads as a lost tail; `(empty)` says none was written
+# .note = `|| true` keeps the primary error, so a tail slip cannot replace it
+emit_log_tail() {
+  local log_file="$1"
+  local tail_lines
+  tail_lines=$(tail -n 15 "$log_file" 2> /dev/null || true)
+  if [[ -z "${tail_lines//[[:space:]]/}" ]]; then
+    echo "   log tail: (empty)" >&2
+    return 0
+  fi
+  echo "   log tail:" >&2
+  echo "$tail_lines" | sed 's/^/      /' >&2 || true
+}
+
+# fail: no browser for this session (exit 2)
+# .note = session state lives under the dir the session started in, but the cdp port is global:
+#         a browser that answers on the port, with no state here, is most likely this session
+#         run from another dir, so the error names that cause before it suggests a new start
+browser_fail_no_browser() {
+  local cdp_port
+  cdp_port=$(browser_cdp_port)
+  if is_browser_alive_on_port "$cdp_port"; then
+    echo "🦎 cold snap" >&2
+    echo "" >&2
+    echo "✋ ConstraintError: this directory holds no record of the session; a browser answers on its port" >&2
+    echo "   context: {\"session\":\"$SESSION\",\"port\":$cdp_port,\"dir\":\"$PWD\"}" >&2
+    echo "   hint: run it from the directory the session started in; its start output names it (to stop: cd <dir> && rhx browser.stop --session $SESSION). if the port is another session's (two names that hash to one port), use a different --session" >&2
+    exit 2
+  fi
+  echo "🦎 cold snap" >&2
+  echo "" >&2
+  echo "✋ ConstraintError: no browser found" >&2
+  echo "   context: {\"session\":\"$SESSION\"}" >&2
+  echo "   hint: start a browser first via: rhx browser.start --session $SESSION --mode HEADFUL" >&2
+  exit 2
+}
+
 # require BROWSER_WS_ENDPOINT or fail
 browser_require_endpoint() {
   browser_discover_endpoint
   if [[ -z "${BROWSER_WS_ENDPOINT:-}" ]]; then
-    echo "🦎 cold snap" >&2
-    echo "" >&2
-    echo "✋ ConstraintError: no browser found" >&2
-    echo "   context: {\"session\":\"$SESSION\"}" >&2
-    echo "   hint: start a browser first via: rhx browser.start --session $SESSION --mode HEADFUL" >&2
-    exit 2
+    browser_fail_no_browser
   fi
 }
 
@@ -148,7 +230,7 @@ browser_validate_tab() {
     // named transformer: format error with full context for output
     const formatErrorWithContext = (error) => {
       const errorClass = isConnectionError(error) ? 'ConstraintError' : 'MalfunctionError';
-      const parts = ['🦎 cold snap', '', '✋ ' + errorClass + ': browser connection failed'];
+      const parts = ['🦎 cold snap', '', (isConnectionError(error) ? '✋ ' : '💥 ') + errorClass + ': browser connection failed'];
       parts.push('   context: ' + JSON.stringify({ message: error.message }));
       parts.push('   hint: verify browser is active via: rhx browser.describe --session $SESSION');
       return parts.join('\\n');
@@ -209,9 +291,9 @@ browser_get_action_args() {
   SESSION="default"
   while [[ $# -gt 0 ]]; do
     case $1 in
-      --play) PLAYBOOK="$2"; shift 2 ;;
-      --tab) TAB_INDEX="$2"; shift 2 ;;
-      --session) SESSION="$2"; shift 2 ;;
+      --play) browser_require_flag_value "$1" "${2:-}"; PLAYBOOK="$2"; shift 2 ;;
+      --tab) browser_require_flag_value "$1" "${2:-}"; TAB_INDEX="$2"; shift 2 ;;
+      --session) browser_require_flag_value "$1" "${2:-}"; SESSION="$2"; shift 2 ;;
       --repo|--role|--skill|--local|--global)
         shift
         if is_passthrough_value "${1:-}"; then shift; fi
@@ -223,16 +305,19 @@ browser_get_action_args() {
 }
 
 # get browser.start args
-# sets: MODE, SESSION, REFRESH
+# sets: MODE, SESSION, REFRESH, DISPLAY_CHOICE
 browser_get_start_args() {
   MODE=""
   SESSION="default"
   REFRESH=""
+  DISPLAY_CHOICE="ghost"
   while [[ $# -gt 0 ]]; do
     case $1 in
-      --mode) MODE="$2"; shift 2 ;;
-      --session) SESSION="$2"; shift 2 ;;
+      --mode) browser_require_flag_value "$1" "${2:-}"; MODE="$2"; shift 2 ;;
+      --session) browser_require_flag_value "$1" "${2:-}"; SESSION="$2"; shift 2 ;;
       --refresh) REFRESH="true"; shift ;;
+      --display) browser_require_flag_value "$1" "${2:-}"; DISPLAY_CHOICE="$2"; shift 2 ;;
+      # .note = an unknown arg passes: rhx forwards its own flags, as every parser here allows
       *) shift ;;
     esac
   done
@@ -244,7 +329,31 @@ browser_get_stop_args() {
   SESSION="default"
   while [[ $# -gt 0 ]]; do
     case $1 in
-      --session) SESSION="$2"; shift 2 ;;
+      --session) browser_require_flag_value "$1" "${2:-}"; SESSION="$2"; shift 2 ;;
+      *) shift ;;
+    esac
+  done
+}
+
+# get browser.display args
+# sets: SUBCOMMAND, SESSION, DISPLAY_TO
+browser_get_display_args() {
+  SUBCOMMAND=""
+  SESSION="default"
+  DISPLAY_TO=""
+  while [[ $# -gt 0 ]]; do
+    case $1 in
+      get|set)
+        SUBCOMMAND="$1"
+        shift
+        ;;
+      --session) browser_require_flag_value "$1" "${2:-}"; SESSION="$2"; shift 2 ;;
+      --to) browser_require_flag_value "$1" "${2:-}"; DISPLAY_TO="$2"; shift 2 ;;
+      --repo|--role|--skill|--local|--global)
+        shift
+        if is_passthrough_value "${1:-}"; then shift; fi
+        ;;
+      --) shift ;;
       *) shift ;;
     esac
   done
@@ -256,7 +365,7 @@ browser_get_describe_args() {
   SESSION="default"
   while [[ $# -gt 0 ]]; do
     case $1 in
-      --session) SESSION="$2"; shift 2 ;;
+      --session) browser_require_flag_value "$1" "${2:-}"; SESSION="$2"; shift 2 ;;
       *) shift ;;
     esac
   done
@@ -274,8 +383,8 @@ browser_get_session_main_args() {
         SUBCOMMAND="$1"
         shift
         ;;
-      --session) SESSION="$2"; shift 2 ;;
-      --from) FROM_SOURCE="$2"; shift 2 ;;
+      --session) browser_require_flag_value "$1" "${2:-}"; SESSION="$2"; shift 2 ;;
+      --from) browser_require_flag_value "$1" "${2:-}"; FROM_SOURCE="$2"; shift 2 ;;
       --repo|--role|--skill|--local|--global)
         shift
         if is_passthrough_value "${1:-}"; then shift; fi
@@ -301,11 +410,11 @@ browser_get_snapshot_main_args() {
         SUBCOMMAND="$1"
         shift
         ;;
-      --tab) TAB_INDEX="$2"; shift 2 ;;
+      --tab) browser_require_flag_value "$1" "${2:-}"; TAB_INDEX="$2"; shift 2 ;;
       --focused) USE_FOCUSED_TAB="true"; shift ;;
-      --url) EXPECTED_URL="$2"; shift 2 ;;
-      --session) SESSION="$2"; shift 2 ;;
-      --output) OUTPUT_PREFIX="$2"; shift 2 ;;
+      --url) browser_require_flag_value "$1" "${2:-}"; EXPECTED_URL="$2"; shift 2 ;;
+      --session) browser_require_flag_value "$1" "${2:-}"; SESSION="$2"; shift 2 ;;
+      --output) browser_require_flag_value "$1" "${2:-}"; OUTPUT_PREFIX="$2"; shift 2 ;;
       --repo|--role|--skill|--local|--global)
         shift
         if is_passthrough_value "${1:-}"; then shift; fi
@@ -327,12 +436,12 @@ browser_get_snapshot_args() {
     STANDALONE_MODE="true"
     while [[ $# -gt 0 ]]; do
       case $1 in
-        --tab) TAB_INDEX="$2"; shift 2 ;;
+        --tab) browser_require_flag_value "$1" "${2:-}"; TAB_INDEX="$2"; shift 2 ;;
         --focused) USE_FOCUSED_TAB="true"; shift ;;
-        --output) OUTPUT_PREFIX="$2"; shift 2 ;;
-        --session) SESSION="$2"; shift 2 ;;
-        --await) AWAIT_STATE="$2"; shift 2 ;;
-        --url) EXPECTED_URL="$2"; shift 2 ;;
+        --output) browser_require_flag_value "$1" "${2:-}"; OUTPUT_PREFIX="$2"; shift 2 ;;
+        --session) browser_require_flag_value "$1" "${2:-}"; SESSION="$2"; shift 2 ;;
+        --await) browser_require_flag_value "$1" "${2:-}"; AWAIT_STATE="$2"; shift 2 ;;
+        --url) browser_require_flag_value "$1" "${2:-}"; EXPECTED_URL="$2"; shift 2 ;;
         *) shift ;;
       esac
     done
@@ -459,7 +568,7 @@ browser_find_focused_tab() {
     // named transformer: format error with full context for output
     const formatErrorWithContext = (error) => {
       const errorClass = isConnectionError(error) ? 'ConstraintError' : 'MalfunctionError';
-      const parts = ['🦎 cold snap', '', '✋ ' + errorClass + ': browser connection failed'];
+      const parts = ['🦎 cold snap', '', (isConnectionError(error) ? '✋ ' : '💥 ') + errorClass + ': browser connection failed'];
       parts.push('   context: ' + JSON.stringify({ message: error.message }));
       parts.push('   hint: verify browser is active via: rhx browser.describe --session $SESSION');
       return parts.join('\\n');
@@ -513,7 +622,7 @@ browser_get_tab_url() {
     // named transformer: format error with full context for output
     const formatErrorWithContext = (error) => {
       const errorClass = isConnectionError(error) ? 'ConstraintError' : 'MalfunctionError';
-      const parts = ['🦎 cold snap', '', '✋ ' + errorClass + ': browser connection failed'];
+      const parts = ['🦎 cold snap', '', (isConnectionError(error) ? '✋ ' : '💥 ') + errorClass + ': browser connection failed'];
       parts.push('   context: ' + JSON.stringify({ message: error.message }));
       parts.push('   hint: verify browser is active via: rhx browser.describe --session $SESSION');
       return parts.join('\\n');
@@ -570,7 +679,7 @@ browser_verify_tab_url() {
     // named transformer: format error with full context for output
     const formatErrorWithContext = (error) => {
       const errorClass = isConnectionError(error) ? 'ConstraintError' : 'MalfunctionError';
-      const parts = ['🦎 cold snap', '', '✋ ' + errorClass + ': browser connection failed'];
+      const parts = ['🦎 cold snap', '', (isConnectionError(error) ? '✋ ' : '💥 ') + errorClass + ': browser connection failed'];
       parts.push('   context: ' + JSON.stringify({ message: error.message }));
       parts.push('   hint: verify browser is active via: rhx browser.describe --session $SESSION');
       return parts.join('\\n');
@@ -640,7 +749,7 @@ browser_keepalive() {
     // named transformer: format error with full context for output
     const formatErrorWithContext = (error) => {
       const errorClass = isConnectionError(error) ? 'ConstraintError' : 'MalfunctionError';
-      const parts = ['🦎 cold snap', '', '✋ ' + errorClass + ': keepalive failed'];
+      const parts = ['🦎 cold snap', '', (isConnectionError(error) ? '✋ ' : '💥 ') + errorClass + ': keepalive failed'];
       parts.push('   context: ' + JSON.stringify({ message: error.message }));
       parts.push('   hint: browser may have closed or crashed');
       return parts.join('\\n');

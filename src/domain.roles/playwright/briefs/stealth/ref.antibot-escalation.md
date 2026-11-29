@@ -36,27 +36,33 @@ patches applied:
 when stealth plugin fails:
 
 ```bash
-# start headful browser
+# start headful browser: a ghost, off every screen, on its own virtual display
 browser.start --session $SESSION --mode HEADFUL
 
-# real viewport, real mouse movements
-# some sites require visible window
+# real viewport, real mouse movements, real window (on the virtual display)
+# no human screen needed, so it runs on a grove or in ci too
 ```
 
 headful enables:
-- real gpu render
+- a real browser window, with no `HeadlessChrome` traits
 - visible checkbox clicks (recaptcha v2)
-- canvas fingerprint consistency
+
+caveat: the ghost renders on Xvfb, in software (no gpu). its webgl and canvas fingerprints read as a software renderer, which some antibot checks flag. a shown session mirrors that same Xvfb, so tier 3 renders in software too: no tier here gives a real gpu. a site that demands one is out of reach; tell the human, never hand them a session it will reject.
 
 ## .tier 3: human fallback
 
 for sites that require human verification:
 
 ```bash
-# 1. start headful session
+# 1. start a headful session, as a ghost
 browser.start --session captcha-session --mode HEADFUL
 
-# 2. human completes captcha, logs in
+#    then ask the human to show it, from a terminal of their own; pass the start
+#    output's `to show it` line verbatim, since it names the dir the session lives in:
+#    cd <the dir it started in> && rhx browser.display set --session captcha-session --to shown
+
+# 2. human completes captcha, logs in, closes the window, and tells the robot; the robot hides it:
+browser.display set --session captcha-session --to ghost
 
 # 3. save auth state
 browser.session get --session captcha-session --into ./auth-state.json
@@ -77,7 +83,7 @@ browser.session set --session headless-work --from ./auth-state.json
 |--------|------------|------------|
 | `navigator.webdriver` | stealth plugin | headful |
 | `HeadlessChrome` in UA | stealth plugin | headful |
-| canvas fingerprint | webgl patches | real gpu |
+| canvas fingerprint | webgl patches | — (a headful session renders in software; no tier gives a real gpu) |
 | mouse movements | synthetic events | real mouse |
 | captcha checkbox | — | real click |
 | behavioral time pattern | add delays | human-like time |

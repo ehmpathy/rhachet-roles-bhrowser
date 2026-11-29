@@ -14,6 +14,14 @@ this repo provides roles for browser automation — playbooks that drive browser
 npm install rhachet-roles-bhrowser
 ```
 
+a HEADFUL browser renders on a per-session virtual screen (a ghost), so it needs `Xvfb`. to show a ghost on your screen, it also needs `x11vnc` and a vnc viewer. on debian or ubuntu:
+
+```sh
+sudo apt-get install xvfb x11vnc tigervnc-viewer
+```
+
+a host that lacks them can still run `--mode HEADLESS`; a HEADFUL start fails loud with this hint.
+
 ## roles
 
 ### 📽️ playwright

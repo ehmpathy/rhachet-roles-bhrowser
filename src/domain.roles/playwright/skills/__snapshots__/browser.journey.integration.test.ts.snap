@@ -6,13 +6,15 @@ exports[`browser.journey given: [case1] happy path workflow when: [t0] browser.s
 📽️ browser.start
    ├─ session: test-journey
    ├─ mode: HEADLESS
+   ├─ display: none (HEADLESS draws no window)
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
    ├─ state: .cache/browser.test-journey/ws-endpoint
+   ├─ log: .cache/browser.test-journey/chromium.log
    │
-   ├─ tests will auto-discover and reuse this window
+   ├─ tests will auto-discover and reuse this browser
    │
-   └─ to stop: rhx browser.stop --session test-journey
+   └─ to stop: cd $REPO && rhx browser.stop --session test-journey
 "
 `;
 
@@ -74,6 +76,8 @@ exports[`browser.journey given: [case1] happy path workflow when: [t4] browser.s
    ├─ port: PORT
    │
    ├─ browser: stopped
+   ├─ mirror: none
+   ├─ xvfb: none
    └─ state: removed
 "
 `;
@@ -124,5 +128,100 @@ exports[`browser.journey given: [case3] session management workflow when: [t5] b
    ├─ cookies: 1
    └─ localStorage
       └─ (empty)
+"
+`;
+
+exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t0] browser.start launches a HEADFUL browser, no --display then: it starts as a ghost 1`] = `
+"🦎 lets get some sun
+
+📽️ browser.start
+   ├─ session: test-journey-ghost
+   ├─ mode: HEADFUL
+   ├─ display: ghost (on no screen)
+   ├─ to show it: cd $REPO && rhx browser.display set --session test-journey-ghost --to shown
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: .cache/browser.test-journey-ghost/ws-endpoint
+   ├─ log: .cache/browser.test-journey-ghost/chromium.log
+   │
+   ├─ tests will auto-discover and reuse this browser
+   │
+   └─ to stop: cd $REPO && rhx browser.stop --session test-journey-ghost
+"
+`;
+
+exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t1] browser.describe lists its tabs then: it lists one tab 1`] = `
+"🦎 rock solid
+
+📽️ browser.describe
+   ├─ session: test-journey-ghost
+   ├─ tabs: 1
+   │
+   └─ [0] New Tab ← focused
+      chrome://new-tab-page/
+"
+`;
+
+exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t2] browser.action runs a playbook on the ghost then: the playbook ran, and left exactly its one cookie 1`] = `
+"🦎 run playbook
+   ├─ file: .cache/test-playbooks/seed-cookie.play.ts
+   ├─ tab: 0
+   │
+   ├─ url before: chrome://new-tab-page/
+   ├─ url after: about:blank
+   ├─ result: {"cookies":1}
+   └─ done
+"
+`;
+
+exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t3] browser.snapshot captures the ghost then: it captures each artifact, the screenshot of what the ghost renders among them 1`] = `
+"🦎 toasty
+
+📽️ browser.snapshot
+   ├─ session: test-journey-ghost
+   ├─ tab: 0
+   │
+   ├─ ✓ snapshot.meta.json
+   ├─ ✓ snapshot.png
+   ├─ ✓ snapshot.html
+   ├─ ✓ snapshot.console.json
+   ├─ ✓ snapshot.storage.json
+   ├─ ✓ snapshot.network.json
+   │
+   ├─ output
+   │  ├─ .cache/browser.test-journey-ghost/snapshot.ISOTIME.tabN/snapshot.console.json
+   │  ├─ .cache/browser.test-journey-ghost/snapshot.ISOTIME.tabN/snapshot.html
+   │  ├─ .cache/browser.test-journey-ghost/snapshot.ISOTIME.tabN/snapshot.meta.json
+   │  ├─ .cache/browser.test-journey-ghost/snapshot.ISOTIME.tabN/snapshot.network.json
+   │  ├─ .cache/browser.test-journey-ghost/snapshot.ISOTIME.tabN/snapshot.png
+   │  └─ .cache/browser.test-journey-ghost/snapshot.ISOTIME.tabN/snapshot.storage.json
+   │
+   └─ done
+"
+`;
+
+exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t4] browser.session set saves the ghost state then: the file holds the seeded cookie, and none but google's own beside it 1`] = `
+"🦎 toasty
+
+📽️ browser.session set
+   ├─ session: test-journey-ghost
+   ├─ source: @storage (active browser)
+   ├─ state: .cache/browser.test-journey-ghost/storageState.json
+   ├─ cookies: 1
+   └─ localStorage keys: 0
+"
+`;
+
+exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t5] browser.stop terminates the ghost then: it stops the browser and the Xvfb the start made 1`] = `
+"🦎 suns down
+
+📽️ browser.stop
+   ├─ session: test-journey-ghost
+   ├─ port: PORT
+   │
+   ├─ browser: stopped
+   ├─ mirror: none
+   ├─ xvfb: stopped (:N)
+   └─ state: removed
 "
 `;

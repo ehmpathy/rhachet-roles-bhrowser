@@ -1,0 +1,681 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`browser.display given: [case1] a HEADFUL start with no --display, on a host with no screen when: [t0] browser.start --mode HEADFUL is invoked then: its output names the ghost state and the way to show it 1`] = `
+"🦎 lets get some sun
+
+📽️ browser.start
+   ├─ session: display-case1
+   ├─ mode: HEADFUL
+   ├─ display: ghost (on no screen)
+   ├─ to show it: cd $REPO && rhx browser.display set --session display-case1 --to shown
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: .cache/browser.display-case1/ws-endpoint
+   ├─ log: .cache/browser.display-case1/chromium.log
+   │
+   ├─ tests will auto-discover and reuse this browser
+   │
+   └─ to stop: cd $REPO && rhx browser.stop --session display-case1
+"
+`;
+
+exports[`browser.display given: [case1] a HEADFUL start with no --display, on a host with no screen when: [t1] browser.display get is invoked then: it reports display: ghost 1`] = `
+"🦎 rock solid
+
+📽️ browser.display get
+   ├─ session: display-case1
+   ├─ mode: HEADFUL
+   ├─ display: ghost (on no screen)
+   └─ to show it: cd $REPO && rhx browser.display set --session display-case1 --to shown
+"
+`;
+
+exports[`browser.display given: [case1] a HEADFUL start with no --display, on a host with no screen when: [t2] browser.stop is invoked then: it stops the browser and the Xvfb this start made 1`] = `
+"🦎 suns down
+
+📽️ browser.stop
+   ├─ session: display-case1
+   ├─ port: PORT
+   │
+   ├─ browser: stopped
+   ├─ mirror: none
+   ├─ xvfb: stopped (:N)
+   └─ state: removed
+"
+`;
+
+exports[`browser.display given: [case2] an invalid --display value when: [t0] HEADFUL with --display virtual then: it exits 2 with the valid set, before any process starts 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: invalid --display
+   context: {"given":"virtual","valid":["ghost","shown"]}
+   │
+   └─ usage
+      ├─ rhx browser.start --session display-case2 --mode HEADFUL --display ghost   # off every screen (the default)
+      └─ rhx browser.start --session display-case2 --mode HEADFUL --display shown   # on your screen
+"
+`;
+
+exports[`browser.display given: [case2] an invalid --display value when: [t2] --display with no value, then another flag then: it exits 2 and names the flag that lacks a value; the next flag is never swallowed 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --display needs a value
+   context: {"flag":"--display","given":"--refresh"}
+   hint: pass a value after it, e.g. --display <value>; run with --help to see what it takes
+"
+`;
+
+exports[`browser.display given: [case2] an invalid --display value when: [t3] browser.display get --session with no value then: it exits 2 and names --session, not an unbound variable 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --session needs a value
+   context: {"flag":"--session"}
+   hint: pass a value after it, e.g. --session <value>; run with --help to see what it takes
+"
+`;
+
+exports[`browser.display given: [case2] an invalid --display value when: [t4] browser.action --play with no value then: it exits 2 and names --play, not an unbound variable 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --play needs a value
+   context: {"flag":"--play"}
+   hint: pass a value after it, e.g. --play <value>; run with --help to see what it takes
+"
+`;
+
+exports[`browser.display given: [case2] an invalid --display value when: [t4] browser.describe --session with no value then: it exits 2 and names --session, not an unbound variable 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --session needs a value
+   context: {"flag":"--session"}
+   hint: pass a value after it, e.g. --session <value>; run with --help to see what it takes
+"
+`;
+
+exports[`browser.display given: [case2] an invalid --display value when: [t4] browser.session get --session with no value then: it exits 2 and names --session, not an unbound variable 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --session needs a value
+   context: {"flag":"--session"}
+   hint: pass a value after it, e.g. --session <value>; run with --help to see what it takes
+"
+`;
+
+exports[`browser.display given: [case2] an invalid --display value when: [t4] browser.snapshot screen --tab with no value then: it exits 2 and names --tab, not an unbound variable 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --tab needs a value
+   context: {"flag":"--tab"}
+   hint: pass a value after it, e.g. --tab <value>; run with --help to see what it takes
+"
+`;
+
+exports[`browser.display given: [case3] HEADLESS with a valid --display when: [t0] browser.start --mode HEADLESS --display shown then: it validates, then ignores the flag: no Xvfb, no mirror 1`] = `
+"🦎 lets get some sun
+
+📽️ browser.start
+   ├─ session: display-case3
+   ├─ mode: HEADLESS
+   ├─ display: none (HEADLESS draws no window)
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: .cache/browser.display-case3/ws-endpoint
+   ├─ log: .cache/browser.display-case3/chromium.log
+   │
+   ├─ tests will auto-discover and reuse this browser
+   │
+   └─ to stop: cd $REPO && rhx browser.stop --session display-case3
+"
+`;
+
+exports[`browser.display given: [case3] HEADLESS with a valid --display when: [t1] browser.display get then: it reports display: none 1`] = `
+"🦎 rock solid
+
+📽️ browser.display get
+   ├─ session: display-case3
+   ├─ mode: HEADLESS
+   └─ display: none (HEADLESS draws no window)
+"
+`;
+
+exports[`browser.display given: [case3] HEADLESS with a valid --display when: [t2] browser.display set --to ghost then: it exits 2: a headless browser has no window 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: a HEADLESS browser has no window to show
+   context: {"session":"display-case3","mode":"HEADLESS"}
+   hint: restart it headful via: rhx browser.start --session display-case3 --mode HEADFUL --refresh
+"
+`;
+
+exports[`browser.display given: [case4] a host without Xvfb when: [t0] browser.start --mode HEADFUL then: it exits 2 with the install hint, before any process starts 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: Xvfb not found
+   context: {"absent":["xvfb"],"for":"a headful browser off every screen"}
+   hint: install it via: sudo apt-get install xvfb
+"
+`;
+
+exports[`browser.display given: [case5] --display shown on a host with no screen when: [t0] browser.start --mode HEADFUL --display shown then: it exits 2 with the ghost start to paste, before any process 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: no screen to show the browser on
+   context: {"DISPLAY":"","WAYLAND_DISPLAY":"","needs":"an X screen (DISPLAY), which the viewer draws on"}
+   hint: on wayland, enable XWayland for DISPLAY; this host has no X screen; start a ghost, which needs none: rhx browser.start --mode HEADFUL --session display-case5
+"
+`;
+
+exports[`browser.display given: [case5] --display shown on a host with no screen when: [t1] the same, with only WAYLAND_DISPLAY set (no X screen) then: it exits 2 before any process: the viewer needs an X screen 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: no screen to show the browser on
+   context: {"DISPLAY":"","WAYLAND_DISPLAY":"wayland-fake","needs":"an X screen (DISPLAY), which the viewer draws on"}
+   hint: on wayland, enable XWayland for DISPLAY; this host has no X screen; start a ghost, which needs none: rhx browser.start --mode HEADFUL --session display-case5
+"
+`;
+
+exports[`browser.display given: [case7] --refresh on a ghost session when: [t0] start, then start --refresh then: the old Xvfb stops and a fresh one takes its place 1`] = `
+"🦎 lets get some sun
+
+📽️ browser.start
+   ├─ session: display-case7
+   ├─ mode: HEADFUL
+   ├─ refresh: prior browser and its display stopped
+   ├─ display: ghost (on no screen)
+   ├─ to show it: cd $REPO && rhx browser.display set --session display-case7 --to shown
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: .cache/browser.display-case7/ws-endpoint
+   ├─ log: .cache/browser.display-case7/chromium.log
+   │
+   ├─ tests will auto-discover and reuse this browser
+   │
+   └─ to stop: cd $REPO && rhx browser.stop --session display-case7
+"
+`;
+
+exports[`browser.display given: [case8] a clone with no tty turns a ghost session shown when: [t0] browser.display set --to shown, with no tty then: it exits 2 and asks the human to run it; the session stays ghost 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: only a human at their own terminal may turn a session shown
+   context: {"session":"display-case8","tty":false}
+   hint: ask the human to run it in a terminal of their own (not via a clone's shell): cd $REPO && rhx browser.display set --session display-case8 --to shown
+"
+`;
+
+exports[`browser.display given: [case8] a clone with no tty turns a ghost session shown when: [t1] browser.display set --to ghost, with no tty then: it is open to all, and a no-op on a ghost 1`] = `
+"🦎 basked
+
+📽️ browser.display set
+   ├─ session: display-case8
+   ├─ mode: HEADFUL
+   ├─ unchanged: already ghost
+   ├─ display: ghost (on no screen)
+   └─ to show it: cd $REPO && rhx browser.display set --session display-case8 --to shown
+"
+`;
+
+exports[`browser.display given: [case8] a clone with no tty turns a ghost session shown when: [t2] browser.display set --to virtual then: it exits 2, names the flag it was given, and lists the valid set 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: invalid --to
+   context: {"given":"virtual","valid":["ghost","shown"]}
+   │
+   └─ usage
+      ├─ rhx browser.display set --session display-case8 --to ghost   # off every screen
+      └─ rhx browser.display set --session display-case8 --to shown   # on your screen
+"
+`;
+
+exports[`browser.display given: [case8] a clone with no tty turns a ghost session shown when: [t3] browser.display set with no --to then: it exits 2, names --to as absent, and lists the valid set 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --to needs a value
+   context: {"valid":["ghost","shown"]}
+   │
+   └─ usage
+      ├─ rhx browser.display set --session display-case8 --to ghost   # off every screen
+      └─ rhx browser.display set --session display-case8 --to shown   # on your screen
+"
+`;
+
+exports[`browser.display given: [case9] no browser for the session when: [t0] browser.display get then: it exits 2 with the start hint 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: no browser found
+   context: {"session":"display-case9-absent"}
+   hint: start a browser first via: rhx browser.start --session display-case9-absent --mode HEADFUL
+"
+`;
+
+exports[`browser.display given: [case10] chromium dies at launch (#25) when: [t0] browser.start --mode HEADFUL then: it exits 1 with the log path and the log tail 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: chromium cdp port never opened
+   context: {"port":PORT,"session":"display-case10","mode":"HEADFUL","chromium":"exited at launch"}
+   log: .cache/browser.display-case10/chromium.log
+   log tail:
+      chrome: libnss3.so: cannot open shared object file
+   hint: chromium quit before its cdp port opened; read the log tail above; a fresh install often lacks system libs: npx playwright install-deps chromium
+"
+`;
+
+exports[`browser.display given: [case10] chromium dies at launch (#25) when: [t1] browser.start --mode HEADLESS then: it exits 1 with the same cause, log path, and log tail as HEADFUL 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: chromium cdp port never opened
+   context: {"port":PORT,"session":"display-case10","mode":"HEADLESS","chromium":"exited at launch"}
+   log: .cache/browser.display-case10/chromium.log
+   log tail:
+      chrome: libnss3.so: cannot open shared object file
+   hint: chromium quit before its cdp port opened; read the log tail above; a fresh install often lacks system libs: npx playwright install-deps chromium
+"
+`;
+
+exports[`browser.display given: [case11] chromium hangs and never opens its cdp port when: [t0] browser.start --mode HEADFUL then: it exits 1 within its bound and names the hang 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: chromium cdp port never opened
+   context: {"port":PORT,"session":"display-case11","mode":"HEADFUL","chromium":"still alive"}
+   log: .cache/browser.display-case11/chromium.log
+   log tail:
+      chrome: stuck before cdp
+   hint: chromium hung before its cdp port opened; read the log tail above, then retry; a stuck profile lock clears via: rhx browser.stop --session display-case11
+"
+`;
+
+exports[`browser.display given: [case12] a live ghost turned shown, then ghost again (proof 3, on a fake screen) when: [t1] the human turns it shown, from their terminal then: a window onto the session appears on their screen; same browser, same tabs 1`] = `
+"🦎 into the sun
+
+📽️ browser.display set
+   ├─ session: display-case12
+   ├─ mode: HEADFUL
+   ├─ was: ghost
+   ├─ display: shown (on your screen)
+   └─ to hide it: cd $REPO && rhx browser.display set --session display-case12 --to ghost
+"
+`;
+
+exports[`browser.display given: [case12] a live ghost turned shown, then ghost again (proof 3, on a fake screen) when: [t2] the human turns it shown again then: no process changes 1`] = `
+"🦎 basked
+
+📽️ browser.display set
+   ├─ session: display-case12
+   ├─ mode: HEADFUL
+   ├─ unchanged: already shown
+   ├─ display: shown (on your screen)
+   └─ to hide it: cd $REPO && rhx browser.display set --session display-case12 --to ghost
+"
+`;
+
+exports[`browser.display given: [case12] a live ghost turned shown, then ghost again (proof 3, on a fake screen) when: [t3] the human turns it back to ghost then: the window leaves their screen; same browser, same tabs 1`] = `
+"🦎 back to the shade
+
+📽️ browser.display set
+   ├─ session: display-case12
+   ├─ mode: HEADFUL
+   ├─ was: shown
+   ├─ display: ghost (on no screen)
+   └─ to show it: cd $REPO && rhx browser.display set --session display-case12 --to shown
+"
+`;
+
+exports[`browser.display given: [case12] a live ghost turned shown, then ghost again (proof 3, on a fake screen) when: [t5] the session stops then: stop takes down the mirror and the Xvfb; their screen stays 1`] = `
+"🦎 suns down
+
+📽️ browser.stop
+   ├─ session: display-case12
+   ├─ port: PORT
+   │
+   ├─ browser: stopped
+   ├─ mirror: stopped
+   ├─ xvfb: stopped (:N)
+   └─ state: removed
+"
+`;
+
+exports[`browser.display given: [case13] a HEADFUL start with --display shown (the opt-in) when: [t0] browser.start --mode HEADFUL --display shown then: the browser shows on their screen, and can turn ghost later 1`] = `
+"🦎 lets get some sun
+
+📽️ browser.start
+   ├─ session: display-case13
+   ├─ mode: HEADFUL
+   ├─ display: shown (on your screen)
+   ├─ to hide it: cd $REPO && rhx browser.display set --session display-case13 --to ghost
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: .cache/browser.display-case13/ws-endpoint
+   ├─ log: .cache/browser.display-case13/chromium.log
+   │
+   ├─ tests will auto-discover and reuse this browser
+   │
+   └─ to stop: cd $REPO && rhx browser.stop --session display-case13
+"
+`;
+
+exports[`browser.display given: [case14] a host without the mirror tools when: [t0] the human turns a ghost shown then: it exits 2 with the install hint; the session stays ghost 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: mirror tools not found
+   context: {"absent":["x11vnc","tigervnc-viewer"],"for":"a shown browser"}
+   hint: install them via: sudo apt-get install x11vnc tigervnc-viewer
+"
+`;
+
+exports[`browser.display given: [case15] browser.display with --help, or with no subcommand when: [t0] --help then: it shows usage, each value, and exits 0 1`] = `
+"🦎 lets get some sun...
+
+📽️ browser.display --help
+   ├─ purpose: read or switch where a live headful browser is seen
+   ├─ usage: browser.display get [--session NAME] | set --to ghost|shown [--session NAME]
+   └─ options
+      ├─ --help: show this message
+      ├─ get: report display: ghost | shown | none (HEADLESS), or browser: gone
+      ├─ set --to shown: show the browser on your screen (from your own terminal)
+      ├─ set --to ghost: take the browser off your screen
+      └─ --session NAME: browser session name (default: default)
+"
+`;
+
+exports[`browser.display given: [case15] browser.display with --help, or with no subcommand when: [t1] no subcommand then: it exits 2 and names get and set 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: get or set required
+   context: {"valid":["get","set"]}
+   │
+   └─ usage
+      ├─ rhx browser.display get --session x
+      └─ rhx browser.display set --session x --to shown
+"
+`;
+
+exports[`browser.display given: [case16] chromium crashes in a ghost session when: [t0] chromium dies after a ghost start then: get reports the browser gone, with the stop that cleans up 1`] = `
+"🦎 suns down
+
+📽️ browser.display get
+   ├─ session: display-case16
+   ├─ browser: gone (chromium no longer answers)
+   └─ to clean up: cd $REPO && rhx browser.stop --session display-case16
+"
+`;
+
+exports[`browser.display given: [case16] chromium crashes in a ghost session when: [t0] chromium dies after a ghost start then: set exits 2: no window to show or hide 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: the browser is gone; there is no window to show or hide
+   context: {"session":"display-case16","browser":"gone"}
+   hint: clean up, then start anew: cd $REPO && rhx browser.stop --session display-case16 && rhx browser.start --session display-case16 --mode HEADFUL
+"
+`;
+
+exports[`browser.display given: [case17] the Xvfb is already gone at stop when: [t0] the Xvfb dies, then browser.stop then: stop reports it already gone and exits 0 1`] = `
+"🦎 suns down
+
+📽️ browser.stop
+   ├─ session: display-case17
+   ├─ port: PORT
+   │
+   ├─ browser: no browser found
+   ├─ mirror: none
+   ├─ xvfb: already gone (:N)
+   └─ state: removed
+"
+`;
+
+exports[`browser.display given: [case18] --refresh on a shown session when: [t0] start shown, then start --refresh (no --display) then: the old mirror, chrome, and Xvfb stop; no stale window stays; the new session is a ghost 1`] = `
+"🦎 lets get some sun
+
+📽️ browser.start
+   ├─ session: display-case18
+   ├─ mode: HEADFUL
+   ├─ refresh: prior browser and its display stopped
+   ├─ display: ghost (on no screen)
+   ├─ to show it: cd $REPO && rhx browser.display set --session display-case18 --to shown
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: .cache/browser.display-case18/ws-endpoint
+   ├─ log: .cache/browser.display-case18/chromium.log
+   │
+   ├─ tests will auto-discover and reuse this browser
+   │
+   └─ to stop: cd $REPO && rhx browser.stop --session display-case18
+"
+`;
+
+exports[`browser.display given: [case19] chromium answers on its cdp port, but with no ws endpoint when: [t0] browser.start --mode HEADFUL then: it exits 1 and names the absent ws endpoint 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: cdp port opened, but gave no ws endpoint
+   context: {"port":PORT,"session":"display-case19","mode":"HEADFUL","chromium":"still alive"}
+   log: .cache/browser.display-case19/chromium.log
+   log tail: (empty)
+   hint: a process on the cdp port answered without a ws endpoint; find it via: fuser -v PORT/tcp
+"
+`;
+
+exports[`browser.display given: [case20] a live browser with no display record (a start from a prior version) when: [t0] browser.display get then: it exits 2, names the cause, and points to --refresh 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: this browser has no display record
+   context: {"session":"display-case20","port":PORT,"cause":"a start from a prior version, which kept no record"}
+   hint: restart it, so it gets one: rhx browser.start --session display-case20 --mode HEADFUL --refresh
+"
+`;
+
+exports[`browser.display given: [case21] the cdp port is held by a browser this session did not record when: [t0] a start finds its port taken then: it exits 2 before any process starts; the holder lives on, untouched 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: cdp port held by a browser this session did not record
+   context: {"session":"display-case21","port":PORT}
+   hint: if this session runs from another dir, run it from there; its start output names it (to stop: cd <dir> && rhx browser.stop --session display-case21). else use a different --session; find the holder via: fuser -v PORT/tcp
+"
+`;
+
+exports[`browser.display given: [case22] Xvfb fails to start when: [t0] browser.start --mode HEADFUL then: it exits 1 with the Xvfb log tail, and leaves no process, record, or cookie 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: Xvfb did not start
+   context: {"xvfb":"exited at launch","log":".cache/browser.display-case22/xvfb.log"}
+   log tail:
+      Fatal server error: no screens found
+   hint: the log tail names the cause; check the Xvfb install (sudo apt-get install --reinstall xvfb), then rerun the start
+"
+`;
+
+exports[`browser.display given: [case22] Xvfb fails to start when: [t1] Xvfb stays alive but never names a display then: it exits 1 within its bound, names the hang, and stops the hung Xvfb 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: Xvfb did not start
+   context: {"xvfb":"alive, but wrote no display number","log":".cache/browser.display-case22/xvfb.log"}
+   log tail:
+      Xvfb: stuck before display
+   hint: Xvfb hung before it chose a display; it was stopped, so rerun the start: rhx browser.start --session display-case22 --mode HEADFUL
+"
+`;
+
+exports[`browser.display given: [case23] a HEADFUL start from a wayland session when: [t0] browser.start --mode HEADFUL, with WAYLAND_DISPLAY set then: chromium draws its window on the session Xvfb over X11, and sends no desktop toast 1`] = `
+"🦎 lets get some sun
+
+📽️ browser.start
+   ├─ session: display-case23
+   ├─ mode: HEADFUL
+   ├─ display: ghost (on no screen)
+   ├─ to show it: cd $REPO && rhx browser.display set --session display-case23 --to shown
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: .cache/browser.display-case23/ws-endpoint
+   ├─ log: .cache/browser.display-case23/chromium.log
+   │
+   ├─ tests will auto-discover and reuse this browser
+   │
+   └─ to stop: cd $REPO && rhx browser.stop --session display-case23
+"
+`;
+
+exports[`browser.display given: [case24] a shown start whose vnc viewer fails to connect when: [t0] browser.start --mode HEADFUL --display shown then: it exits 1, names the viewer failure, and says the start was undone 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: mirror did not start: the vnc viewer (xtigervncviewer) did not connect; the mirror needs tigervnc's viewer
+   context: {"session":"display-case24","log":".cache/browser.display-case24/viewer.log"}
+   log tail:
+      viewer: unable to open display
+   hint: the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: rhx browser.start --mode HEADFUL --session display-case24
+"
+`;
+
+exports[`browser.display given: [case25] a shown start whose chromium crashes, then stop when: [t0] chromium dies after a shown start then: stop takes down the mirror and the Xvfb; their screen holds no window 1`] = `
+"🦎 suns down
+
+📽️ browser.stop
+   ├─ session: display-case25
+   ├─ port: PORT
+   │
+   ├─ browser: no browser found
+   ├─ mirror: stopped
+   ├─ xvfb: stopped (:N)
+   └─ state: removed
+"
+`;
+
+exports[`browser.display given: [case26] a start on a live HEADFUL session when: [t0] browser.start --display shown, while a ghost is live then: it exits 2 and points to the switch that keeps the pages, not only to --refresh 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: browser already active
+   context: {"session":"display-case26"}
+   hint: switch it in place to keep its pages; else --refresh restarts it (pages lost), or use a different --session
+   │
+   └─ usage
+      ├─ cd $REPO && rhx browser.display set --session display-case26 --to shown   # on your screen
+      └─ cd $REPO && rhx browser.display set --session display-case26 --to ghost   # off every screen
+"
+`;
+
+exports[`browser.display given: [case27] a start interrupted mid-launch (ctrl-c, a timeout) when: [t0] a SIGTERM lands while the shown start waits on its mirror then: it says the start was interrupted and undone, and exits 130 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: the start was interrupted, so it was undone
+   context: {"session":"display-case27"}
+   hint: rerun it: rhx browser.start --mode HEADFUL --session display-case27
+"
+`;
+
+exports[`browser.display given: [case28] two session names that hash to one cdp port when: [t0] A runs, B is refused, then B is stopped then: B's stop leaves A's browser alone, and says so 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: this directory holds no record of the session; the browser on its port was left alone
+   context: {"session":"display-case28-N","port":PORT,"dir":"$REPO"}
+   hint: run it from the directory the session started in; its start output names it (to stop: cd <dir> && rhx browser.stop --session display-case28-N). if the port is another session's (two names that hash to one port), stop that session instead
+"
+`;
+
+exports[`browser.display given: [case30] the human turns a ghost shown, from a terminal with no X screen when: [t0] browser.display set --to shown, in a tty, DISPLAY unset then: it exits 2 with a hint for set (not a start flag); the session stays ghost 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: no screen to show the browser on
+   context: {"DISPLAY":"","WAYLAND_DISPLAY":"","needs":"an X screen (DISPLAY), which the viewer draws on"}
+   hint: on wayland, enable XWayland for DISPLAY; this terminal has no X screen, so the session stays a ghost; run it from a terminal with a screen on the host the session runs on. a host with no screen at all (a cloud or ci host) has no such terminal; an untested option is ssh -X from your desktop
+"
+`;
+
+exports[`browser.display given: [case31] the human turns a ghost shown, and x11vnc fails when: [t0] browser.display set --to shown, from their terminal then: it exits 1 with the x11vnc log; the session stays ghost, no mirror left 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: mirror did not start: x11vnc did not open its port
+   context: {"session":"display-case31","log":".cache/browser.display-case31/mirror.log"}
+   log tail:
+      x11vnc: listen on port failed
+   hint: the browser stays a ghost; fix the cause, then: cd $REPO && rhx browser.display set --session display-case31 --to shown
+"
+`;
+
+exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: a stop from another dir with no prefix exits 2 and leaves the browser alive 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: this directory holds no record of the session; the browser on its port was left alone
+   context: {"session":"display-case33","port":PORT,"dir":"/tmp"}
+   hint: run it from the directory the session started in; its start output names it (to stop: cd <dir> && rhx browser.stop --session display-case33). if the port is another session's (two names that hash to one port), stop that session instead
+"
+`;
+
+exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: any other skill from another dir names the wrong dir, never "start a browser first" 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: this directory holds no record of the session; a browser answers on its port
+   context: {"session":"display-case33","port":PORT,"dir":"/tmp"}
+   hint: run it from the directory the session started in; its start output names it (to stop: cd <dir> && rhx browser.stop --session display-case33). if the port is another session's (two names that hash to one port), use a different --session
+"
+`;
+
+exports[`browser.display given: [case33] the human runs a display command from a terminal of their own when: [t0] a ghost starts, then display runs from another dir then: with no prefix, it exits 2 and names the dir, never "prior version" and never --refresh 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: this directory holds no record of the session
+   context: {"session":"display-case33","port":PORT,"dir":"/tmp"}
+   hint: run it from the directory the session started in; its start output names it (to show it: cd <dir> && rhx browser.display set --session display-case33 --to shown)
+"
+`;
+
+exports[`browser.display given: [case35] a shown start that fails mid-launch (x11vnc cannot store its password) when: [t0] browser.start --display shown then: it exits 1 and names the cause, and no process, endpoint, or record outlives it 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: mirror did not start: x11vnc could not store the vnc password
+   context: {"session":"display-case35","log":".cache/browser.display-case35/mirror.log"}
+   log tail:
+      x11vnc: cannot write passwd file
+   hint: the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: rhx browser.start --mode HEADFUL --session display-case35
+"
+`;
+
+exports[`browser.display given: [case36] a stale session whose port another session now holds, then stopped when: [t0] B dies with its state left behind, A starts, then B is stopped then: B's stop says the holder is not its own, exits 0, and leaves A alive 1`] = `
+"🦎 suns down
+
+📽️ browser.stop
+   ├─ session: display-case36-N
+   ├─ port: PORT
+   │
+   ├─ browser: not this session's (another browser holds the port; left alone)
+   ├─ mirror: none
+   ├─ xvfb: already gone (:N)
+   └─ state: removed
+"
+`;
+
+exports[`browser.display given: [case39] a switch to shown interrupted mid-wait (ctrl-c, a timeout) when: [t0] a SIGTERM lands while set --to shown waits on its mirror then: no mirror outlives it; the session stays ghost, its browser alive; stop exits clean 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: the switch was interrupted, so the session stays a ghost
+   context: {"session":"display-case39","display":"ghost"}
+   hint: rerun it: cd $REPO && rhx browser.display set --session display-case39 --to shown
+"
+`;
+
+exports[`browser.display given: [case41] the Xvfb outlives its stop (a kill that cannot land) when: [t0] browser.stop runs, and its kill cannot land then: it exits 1 with no success line, names the survivor, and keeps the record for a rerun 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: a display process survived its stop
+   context: {"session":"display-case41","mirror":"none","xvfb":"still alive (:N, pid PID)"}
+   record: .cache/browser.display-case41/display.json (kept, so a rerun can find it)
+   hint: if a rerun fails too, kill those pids by hand; rerun it: cd $REPO && rhx browser.stop --session display-case41
+"
+`;
+
+exports[`browser.display given: [case42] a host without curl when: [t0] browser.start --mode HEADLESS then: it exits 2 and names curl, so its absence never reads as a dead browser 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: curl not found
+   context: {"absent":["curl"],"for":"a check of the browser's cdp port"}
+   hint: install it via: sudo apt-get install curl
+"
+`;
+
+exports[`browser.display given: [case43] the host denies chromium its sandbox (#25) when: [t0] browser.start --mode HEADFUL then: it names the sandbox as the cause and the host fix 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: chromium cdp port never opened
+   context: {"port":PORT,"session":"display-case43","mode":"HEADFUL","chromium":"exited at launch"}
+   log: .cache/browser.display-case43/chromium.log
+   log tail:
+      [1:1:FATAL:zygote_host_impl_linux.cc(128)] No usable sandbox!
+   hint: this host denies chromium's sandbox (unprivileged user namespaces are restricted); a host admin can allow them: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+"
+`;

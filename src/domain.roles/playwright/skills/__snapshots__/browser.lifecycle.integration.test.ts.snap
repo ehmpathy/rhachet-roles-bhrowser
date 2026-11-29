@@ -6,13 +6,15 @@ exports[`browser.lifecycle given: [case1] no browser active when: [t0] browser.s
 📽️ browser.start
    ├─ session: test-lifecycle
    ├─ mode: HEADLESS
+   ├─ display: none (HEADLESS draws no window)
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
    ├─ state: .cache/browser.test-lifecycle/ws-endpoint
+   ├─ log: .cache/browser.test-lifecycle/chromium.log
    │
-   ├─ tests will auto-discover and reuse this window
+   ├─ tests will auto-discover and reuse this browser
    │
-   └─ to stop: rhx browser.stop --session test-lifecycle
+   └─ to stop: cd $REPO && rhx browser.stop --session test-lifecycle
 "
 `;
 
@@ -36,6 +38,8 @@ exports[`browser.lifecycle given: [case1] no browser active when: [t2] browser.s
    ├─ port: PORT
    │
    ├─ browser: stopped
+   ├─ mirror: none
+   ├─ xvfb: none
    └─ state: removed
 "
 `;

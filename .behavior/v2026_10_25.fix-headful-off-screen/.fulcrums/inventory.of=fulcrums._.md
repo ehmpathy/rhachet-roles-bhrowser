@@ -1,0 +1,27 @@
+# fulcrums — fix-headful-off-screen
+
+axis: `case` (occurrence). 19 cases, each with an entry file.
+
+risk: one scale. **high** = the guess, if wrong, touches a credential or a prod write. **low** = it touches neither. rework cost lives in the rework cell, not here. each entry's `.risk` section holds the why.
+
+| case | title | rework | risk | status | confidence |
+|---|---|---|---|---|---|
+| F1-display-value-set-ghost-shown | `--display ghost\|shown`, ghost the HEADFUL default | clean | low | best-guessed | 90% |
+| F2-live-switch-mechanism | how a live chrome moves between ghost and shown | dirty | low | best-guessed: A (mirror) | 55% |
+| F3-mirror-tool | which tool draws a shown window | dirty | low | best-guessed: x11vnc bound to the owner + a viewer | 50% |
+| F4-switch-contract-browser-display | `rhx browser.display get\|set --to` | clean | low | best-guessed | 75% |
+| F5-display-state-record | `$SESSION_DIR/display.json` records what start and switch made | clean | low | best-guessed | 80% |
+| F15-dispute-i007-concerns-outside-the-wish-or-reserved | dispute 5.1 i007 concerns: a `describe` display line, own-child kills, write-only record fields (dream); the ghost audio mute (the commander's call) | clean | low | best-guessed | 85% |
+| F16-ignore-actor-dirs-here-and-reseed-to-rhachet | local unit and lint red from the enrolled actor's dirs: a local ignore now, the cause reseeded to rhachet | clean | low | best-guessed | 85% |
+| F17-dispute-5.3-i001-output-taste-and-walls | dispute 5.3 i001 points: stop's `none` lines, part names, hint shape, the untested ssh lead, acceptance (barred), the describe timeout | clean | low | best-guessed | 80% |
+| F18-dispute-5.3-i002-coverage-past-the-wish-and-repo-shapes | dispute 5.3 i002 points: mirror survivor tests, glyph pins, two start snaps, a real page on the ghost journey, skills across a switch, a help example; refute the help reword revert | clean | low | best-guessed | 80% |
+| F19-dispute-5.3-i003-word-choices-and-unreachable-paths | dispute 5.3 i003 points: the failloud handler pin, "your screen", the interrupt's class, Xvfb spellings; refute the path-redaction revert | clean | low | best-guessed | 80% |
+| F6-route-size-past-nano | the switch reshapes the route past nano | dirty | low | **reserved for the commander** | 70% |
+| F7-who-may-turn-shown | may a clone turn a session shown, or only the commander | clean | low | **reserved for the commander** | 60% |
+| F8-refute-blockers-that-read-absent-content | dispute two i005 experience-coverage blockers that cite present text as absent | clean | low | best-guessed | 95% |
+| F9-dispute-i001-concerns-that-contradict-wish-or-rule | dispute five 5.1 i001 peer concerns: ghost default, `💥` glyph, test-infra rename, 15s cdp bound, snaps read as absent | clean | low | best-guessed | 85% |
+| F10-dispute-i002-concerns-on-snaps-read-as-absent-and-tool-mandated-names | dispute two 5.1 i002 peer concerns: HEADFUL snaps read as absent, `CLAUDE.md` name | clean | low | best-guessed | 90% |
+| F11-dispute-i003-concerns-on-misread-files-and-surfaces-the-wish-does-not-touch | dispute 5.1 i003 concerns: two misread files, `browser.action` and `--help` output outside the wish, `💥` | clean | low | best-guessed | 90% |
+| F12-dispute-i004-concerns-reserved-elsewhere-or-dirty | dispute 5.1 i004 concerns: the start-shown guard (F7), mirror vs native (F2), install churn, proofs (5.3), the teardown/lib refactor (dream) | clean (refactor row: dirty) | low | best-guessed | 80% |
+| F13-dispute-i005-concerns-version-bound-reserved-or-dirty | dispute 5.1 i005 concerns: x11vnc's log phrase, the argv password, root `--no-sandbox`, scope split, proofs (5.3), lib return-1 and `stop_launch` reshape (dream); refute the `mirror.passwd` leak | clean (A/B rows: dirty) | low | best-guessed | 80% |
+| F14-dispute-i006-concerns-reserved-or-mid-review-moves | dispute 5.1 i006 concerns: the start-shown guard (F7), a mid-review lib split, a session lock, ledger/arg/name reshapes (dream), a slow-probe test | clean | low | best-guessed | 80% |

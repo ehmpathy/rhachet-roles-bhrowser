@@ -14,12 +14,44 @@ some tasks require human:
 
 headful mode lets human and robot collaborate.
 
-## .workflow
+## .ghost or shown
 
-### 1. start headful browser
+a headful browser is in one of two states:
+
+| state | where it renders | when |
+|---|---|---|
+| `ghost` (the default) | a per-session virtual display; on no screen; never takes focus | robot-only work |
+| `shown` | a window on the human's screen | the human must see or act |
+
+byhand work needs `shown`. start it shown, or show a live ghost with no restart and no lost page:
 
 ```bash
+# the human starts it shown
+rhx browser.start --session byhand --mode HEADFUL --display shown
+
+# or the human shows a ghost already open, from their own terminal
+rhx browser.display set --session byhand --to shown
+
+# send it back off their screen when done: the human closes the window, or anyone runs this
+rhx browser.display set --session byhand --to ghost
+```
+
+a window on the human's screen is their call. a clone starts ghost and asks the human to run `set --to shown` in a terminal of their own. the ask passes the start output's `to show it` line verbatim: it carries `cd <dir> &&`, since a session's state lives in the dir it started in, and the human's terminal is rarely there. `set --to shown` refuses a caller with no terminal; `start --display shown` does not check, so a clone must never run it.
+
+the ask is one command. when done, the human closes the window (that hides it) and tells the clone; the clone runs `set --to ghost`, so the record agrees.
+
+on a host with no screen (a grove), the human's terminal there has none either, so `set --to shown` cannot work: say so in the ask, never hand the human a command that cannot work (an untested option is ssh -X from their desktop).
+
+## .workflow
+
+### 1. start headful browser, then hand it to the human
+
+```bash
+# robot starts a ghost
 browser.start --session byhand --mode HEADFUL
+
+# robot asks the human to run, from their own terminal:
+#   cd <the dir it started in> && rhx browser.display set --session byhand --to shown
 ```
 
 ### 2. human navigates
@@ -66,11 +98,14 @@ browser.session set --session robot --from ./auth-state.json
 ### captcha handoff
 
 ```bash
-# robot opens page
+# robot opens page, as a ghost
 browser.start --session captcha --mode HEADFUL
 browser.action --session captcha --play goto-login.play.ts
 
-# human solves captcha, completes login
+# robot asks; human runs, from their own terminal:
+#   cd <the dir it started in> && rhx browser.display set --session captcha --to shown
+# human solves captcha, completes login, closes the window, and tells the robot; the robot hides it:
+browser.display set --session captcha --to ghost
 
 # robot continues with auth
 browser.action --session captcha --play scrape-data.play.ts
@@ -81,11 +116,12 @@ browser.stop --session captcha
 ### visual verification
 
 ```bash
-# robot does work
+# robot does work, as a ghost
 browser.start --session verify --mode HEADFUL
 browser.action --session verify --play fill-form.play.ts
 
-# human verifies form looks correct
+# robot asks; human shows it from their own terminal and verifies the form:
+#   cd <the dir it started in> && rhx browser.display set --session verify --to shown
 
 # robot submits
 browser.action --session verify --play submit-form.play.ts
@@ -94,8 +130,8 @@ browser.action --session verify --play submit-form.play.ts
 ### exploratory research
 
 ```bash
-# human explores site structure
-browser.start --session explore --mode HEADFUL
+# human explores site structure; the human starts it shown, from their own terminal
+rhx browser.start --session explore --mode HEADFUL --display shown
 
 # human navigates around
 

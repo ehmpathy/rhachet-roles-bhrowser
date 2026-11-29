@@ -254,6 +254,9 @@ jobs:
       - name: install poppler-utils (for pdf ocr)
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
 
+      - name: install display tools (for headful ghost + shown)
+        run: sudo apt-get install -y xvfb x11vnc tigervnc-viewer x11-utils xauth
+
       - name: build
         run: npm run build
 
@@ -331,6 +334,9 @@ jobs:
 
       - name: install poppler-utils (for pdf ocr)
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
+      - name: install display tools (for headful ghost + shown)
+        run: sudo apt-get install -y xvfb x11vnc tigervnc-viewer x11-utils xauth
 
       - name: build
         run: npm run build

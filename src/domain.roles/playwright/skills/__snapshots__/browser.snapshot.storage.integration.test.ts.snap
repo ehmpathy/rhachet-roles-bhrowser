@@ -52,3 +52,11 @@ exports[`browser.snapshot.storage given: [case4] --help when: [t0] skill is invo
       └─ --output PATH: output directory prefix
 "
 `;
+
+exports[`browser.snapshot.storage given: [case5] a tab on about:blank (an opaque origin) when: [t0] skill is invoked on that tab then: it exits 0 and writes empty stores, since an opaque origin holds none: stdout 1`] = `
+"🦎 toasty
+
+📽️ browser.snapshot storage
+   └─ .cache/browser.snapshot-storage-case5/snapshot.ISOTIME.tabN/snapshot.storage.json
+"
+`;

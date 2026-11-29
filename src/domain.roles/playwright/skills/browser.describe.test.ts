@@ -11,6 +11,9 @@ import { describeTabs } from './browser.describe';
  *        this test directly calls describeTabs with a browser
  *        that has had all its pages closed.
  */
+// a real chromium launch outruns jest's 5s default on a loaded host
+jest.setTimeout(30_000);
+
 describe('browser.describe', () => {
   given('[case1] browser with no pages', () => {
     when('[t0] describeTabs is called', () => {
