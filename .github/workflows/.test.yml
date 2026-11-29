@@ -257,6 +257,10 @@ jobs:
       - name: install display tools (for headful ghost + shown)
         run: sudo apt-get install -y xvfb x11vnc tigervnc-viewer x11-utils xauth
 
+      # ubuntu 24.04 apparmor denies unprivileged user namespaces, so a sandboxed (headful) chromium dies at launch
+      - name: allow chromium its sandbox (for headful)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: build
         run: npm run build
 
@@ -337,6 +341,10 @@ jobs:
 
       - name: install display tools (for headful ghost + shown)
         run: sudo apt-get install -y xvfb x11vnc tigervnc-viewer x11-utils xauth
+
+      # ubuntu 24.04 apparmor denies unprivileged user namespaces, so a sandboxed (headful) chromium dies at launch
+      - name: allow chromium its sandbox (for headful)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
       - name: build
         run: npm run build
