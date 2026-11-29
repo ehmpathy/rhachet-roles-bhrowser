@@ -1,6 +1,6 @@
 # fulcrums — fix-headful-off-screen
 
-axis: `case` (occurrence). 21 cases, each with an entry file.
+axis: `case` (occurrence). 23 cases, each with an entry file.
 
 risk: one scale. **high** = the guess, if wrong, touches a credential or a prod write. **low** = it touches neither. rework cost lives in the rework cell, not here. each entry's `.risk` section holds the why.
 
@@ -18,6 +18,8 @@ risk: one scale. **high** = the guess, if wrong, touches a credential or a prod 
 | F19-dispute-5.3-i003-word-choices-and-unreachable-paths | dispute 5.3 i003 points: the failloud handler pin, "your screen", the interrupt's class, Xvfb spellings; refute the path-redaction revert | clean | low | best-guessed | 80% |
 | F20-quote-resnap-so-ci-snapshots-can-fail | quote `$RESNAP` in the npm jest commands: unquoted, every ci run re-snaps, so no snapshot can fail | clean | low | best-guessed | 90% |
 | F21-dispute-5.3-i002-r2-dev-tools-and-locked-words | dispute 5.3 i002 points: openrouter and fetch-skill tests (dev tools), three help words the wish made false or a rule forbids, main's locked stop and usage text, case renumber, three hint and help shapes | clean | low | best-guessed | 80% |
+| F22-dispute-5.3-i003-r2-locked-words-taste-and-a-tally-misread | dispute 5.3 i003 points: three locked words for a human verdict, the cookie rewrite, gap #43, four output moods and shapes, three help and hint shapes; a recital tallied as a blocker | clean | low | best-guessed | 80% |
+| F23-acceptance-env-sources-keyrack-lenient | the acceptance env sources keyrack lenient, as integration does: strict demanded the review brain's key, which no test reads | clean | low | best-guessed | 85% |
 | F6-route-size-past-nano | the switch reshapes the route past nano | dirty | low | **reserved for the commander** | 70% |
 | F7-who-may-turn-shown | may a clone turn a session shown, or only the commander | clean | low | **reserved for the commander** | 60% |
 | F8-refute-blockers-that-read-absent-content | dispute two i005 experience-coverage blockers that cite present text as absent | clean | low | best-guessed | 95% |
