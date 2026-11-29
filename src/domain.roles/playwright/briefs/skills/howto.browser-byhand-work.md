@@ -47,7 +47,7 @@ the cdp port hashes the tree and the session, so a session name in one dir never
 
 ```bash
 # robot starts a ghost
-browser.start --session byhand --mode HEADFUL
+browser.start --session byhand --mode headfull
 
 # robot shows it on the human's screen, and tells them what to do there
 browser.display set --session byhand --as shown
@@ -88,7 +88,7 @@ browser.session get --session byhand --into ./auth-state.json
 browser.stop --session byhand
 
 # start headless with saved auth
-browser.start --session robot --mode HEADLESS
+browser.start --session robot --mode headless
 browser.session set --session robot --from ./auth-state.json
 ```
 
@@ -98,7 +98,7 @@ browser.session set --session robot --from ./auth-state.json
 
 ```bash
 # robot opens page, as a ghost
-browser.start --session captcha --mode HEADFUL
+browser.start --session captcha --mode headfull
 browser.action --session captcha --play goto-login.play.ts
 
 # robot shows it, and asks the human to solve the captcha and log in
@@ -116,7 +116,7 @@ browser.stop --session captcha
 
 ```bash
 # robot does work, as a ghost
-browser.start --session verify --mode HEADFUL
+browser.start --session verify --mode headfull
 browser.action --session verify --play fill-form.play.ts
 
 # robot shows it, and asks the human to verify the form
@@ -131,7 +131,7 @@ browser.action --session verify --play submit-form.play.ts
 
 ```bash
 # human explores site structure; the human starts it shown, in their own session
-rhx browser.start --session explore --mode HEADFUL --as shown
+rhx browser.start --session explore --mode headfull --as shown
 
 # human navigates around
 
@@ -172,7 +172,7 @@ headful browsers stay alive indefinitely:
 
 ```bash
 # no automatic timeout
-browser.start --session byhand --mode HEADFUL
+browser.start --session byhand --mode headfull
 
 # human can take as long as needed
 

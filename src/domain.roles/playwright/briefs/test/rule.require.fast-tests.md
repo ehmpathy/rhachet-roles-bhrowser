@@ -34,7 +34,7 @@ fast tests enable:
 ```typescript
 // ✓ one browser for suite
 beforeAll(() => {
-  rhx(`rhx browser.start --session ${session} --mode HEADLESS`);
+  rhx(`rhx browser.start --session ${session} --mode headless`);
 });
 
 afterAll(() => {
@@ -43,7 +43,7 @@ afterAll(() => {
 
 // 🚫 new browser per test
 beforeEach(() => {
-  rhx(`rhx browser.start --session ${session} --mode HEADLESS`);
+  rhx(`rhx browser.start --session ${session} --mode headless`);
 });
 ```
 
@@ -73,10 +73,10 @@ then('header shows user name', () => {
 
 ```typescript
 // ✓ headless for speed
-rhx(`rhx browser.start --session ${session} --mode HEADLESS`);
+rhx(`rhx browser.start --session ${session} --mode headless`);
 
 // headful only when needed
-// rhx(`rhx browser.start --session ${session} --mode HEADFUL`);
+// rhx(`rhx browser.start --session ${session} --mode headfull`);
 ```
 
 ### parallel execution

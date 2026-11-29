@@ -1,11 +1,11 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`browser.display given: [case1] a HEADFUL start with no --as, on a host with no screen when: [t0] browser.start --mode HEADFUL is invoked then: its output names the ghost state and the way to show it 1`] = `
+exports[`browser.display given: [case1] a headfull start with no --as, on a host with no screen when: [t0] browser.start --mode headfull is invoked then: its output names the ghost state and the way to show it 1`] = `
 "🦎 lets get some sun
 
 📽️ browser.start
    ├─ session: display-case1
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ display: ghost (off every screen)
    ├─ to show it: cd $REPO && rhx browser.display set --session display-case1 --as shown
    ├─ port: PORT
@@ -19,18 +19,18 @@ exports[`browser.display given: [case1] a HEADFUL start with no --as, on a host 
 "
 `;
 
-exports[`browser.display given: [case1] a HEADFUL start with no --as, on a host with no screen when: [t1] browser.display get is invoked then: it reports display: ghost 1`] = `
+exports[`browser.display given: [case1] a headfull start with no --as, on a host with no screen when: [t1] browser.display get is invoked then: it reports display: ghost 1`] = `
 "🦎 rock solid
 
 📽️ browser.display get
    ├─ session: display-case1
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ display: ghost (off every screen)
    └─ to show it: cd $REPO && rhx browser.display set --session display-case1 --as shown
 "
 `;
 
-exports[`browser.display given: [case1] a HEADFUL start with no --as, on a host with no screen when: [t2] browser.stop is invoked then: it stops the browser and the Xvfb this start made 1`] = `
+exports[`browser.display given: [case1] a headfull start with no --as, on a host with no screen when: [t2] browser.stop is invoked then: it stops the browser and the Xvfb this start made 1`] = `
 "🦎 suns down
 
 📽️ browser.stop
@@ -44,15 +44,15 @@ exports[`browser.display given: [case1] a HEADFUL start with no --as, on a host 
 "
 `;
 
-exports[`browser.display given: [case2] an invalid --as value when: [t0] HEADFUL with --as virtual then: it exits 2 with the valid set, before any process starts 1`] = `
+exports[`browser.display given: [case2] an invalid --as value when: [t0] headfull with --as virtual then: it exits 2 with the valid set, before any process starts 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: invalid --as
    context: {"flag":"--as","given":"virtual","valid":["ghost","shown"]}
    │
    └─ usage
-      ├─ rhx browser.start --session display-case2 --mode HEADFUL --as ghost   # off every screen (the default)
-      └─ rhx browser.start --session display-case2 --mode HEADFUL --as shown   # on your screen
+      ├─ rhx browser.start --session display-case2 --mode headfull --as ghost   # off every screen (the default)
+      └─ rhx browser.start --session display-case2 --mode headfull --as shown   # on your screen
 "
 `;
 
@@ -70,7 +70,7 @@ exports[`browser.display given: [case2] an invalid --as value when: [t10] browse
 
 ✋ ConstraintError: --display is not a flag this skill reads
    context: {"flag":"--display","valid":["--mode","--session","--refresh","--as"]}
-   hint: ghost|shown goes after --as, e.g. rhx browser.start --mode HEADFUL --as shown; run with --help to see each flag
+   hint: ghost|shown goes after --as, e.g. rhx browser.start --mode headfull --as shown; run with --help to see each flag
 "
 `;
 
@@ -137,13 +137,13 @@ exports[`browser.display given: [case2] an invalid --as value when: [t9] browser
 "
 `;
 
-exports[`browser.display given: [case3] HEADLESS with a valid --as when: [t0] browser.start --mode HEADLESS --as shown then: it validates, then ignores the flag: no Xvfb, no mirror 1`] = `
+exports[`browser.display given: [case3] headless with a valid --as when: [t0] browser.start --mode headless --as shown then: it validates, then ignores the flag: no Xvfb, no mirror 1`] = `
 "🦎 lets get some sun
 
 📽️ browser.start
    ├─ session: display-case3
-   ├─ mode: HEADLESS
-   ├─ display: none (HEADLESS draws no window)
+   ├─ mode: headless
+   ├─ display: none (headless draws no window)
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
    ├─ state: .cache/browser.display-case3/ws-endpoint
@@ -155,26 +155,26 @@ exports[`browser.display given: [case3] HEADLESS with a valid --as when: [t0] br
 "
 `;
 
-exports[`browser.display given: [case3] HEADLESS with a valid --as when: [t1] browser.display get then: it reports display: none 1`] = `
+exports[`browser.display given: [case3] headless with a valid --as when: [t1] browser.display get then: it reports display: none 1`] = `
 "🦎 rock solid
 
 📽️ browser.display get
    ├─ session: display-case3
-   ├─ mode: HEADLESS
-   └─ display: none (HEADLESS draws no window)
+   ├─ mode: headless
+   └─ display: none (headless draws no window)
 "
 `;
 
-exports[`browser.display given: [case3] HEADLESS with a valid --as when: [t2] browser.display set --as ghost then: it exits 2: a headless browser has no window 1`] = `
+exports[`browser.display given: [case3] headless with a valid --as when: [t2] browser.display set --as ghost then: it exits 2: a headless browser has no window 1`] = `
 "🦎 cold snap
 
-✋ ConstraintError: a HEADLESS browser has no window to show or hide
-   context: {"session":"display-case3","mode":"HEADLESS"}
-   hint: restart it headful via: rhx browser.start --session display-case3 --mode HEADFUL --refresh
+✋ ConstraintError: a headless browser has no window to show or hide
+   context: {"session":"display-case3","mode":"headless"}
+   hint: restart it headful via: rhx browser.start --session display-case3 --mode headfull --refresh
 "
 `;
 
-exports[`browser.display given: [case4] a host without Xvfb when: [t0] browser.start --mode HEADFUL then: it exits 2 with the install hint, before any process starts 1`] = `
+exports[`browser.display given: [case4] a host without Xvfb when: [t0] browser.start --mode headfull then: it exits 2 with the install hint, before any process starts 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: Xvfb not found
@@ -183,12 +183,12 @@ exports[`browser.display given: [case4] a host without Xvfb when: [t0] browser.s
 "
 `;
 
-exports[`browser.display given: [case5] --as shown on a host with no screen when: [t0] browser.start --mode HEADFUL --as shown then: it exits 2 with the ghost start to paste, before any process 1`] = `
+exports[`browser.display given: [case5] --as shown on a host with no screen when: [t0] browser.start --mode headfull --as shown then: it exits 2 with the ghost start to paste, before any process 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: no screen to show the browser on
    context: {"DISPLAY":"","WAYLAND_DISPLAY":"","needs":"an X screen (DISPLAY), which the viewer draws on"}
-   hint: this host has no X screen; start a ghost, which needs none: rhx browser.start --mode HEADFUL --session display-case5
+   hint: this host has no X screen; start a ghost, which needs none: rhx browser.start --mode headfull --session display-case5
 "
 `;
 
@@ -197,7 +197,7 @@ exports[`browser.display given: [case5] --as shown on a host with no screen when
 
 ✋ ConstraintError: no screen to show the browser on
    context: {"DISPLAY":"","WAYLAND_DISPLAY":"wayland-fake","needs":"an X screen (DISPLAY), which the viewer draws on"}
-   hint: on wayland, enable XWayland for DISPLAY; this host has no X screen; start a ghost, which needs none: rhx browser.start --mode HEADFUL --session display-case5
+   hint: on wayland, enable XWayland for DISPLAY; this host has no X screen; start a ghost, which needs none: rhx browser.start --mode headfull --session display-case5
 "
 `;
 
@@ -206,7 +206,7 @@ exports[`browser.display given: [case7] --refresh on a ghost session when: [t0] 
 
 📽️ browser.start
    ├─ session: display-case7
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ refresh: prior browser and its display stopped
    ├─ display: ghost (off every screen)
    ├─ to show it: cd $REPO && rhx browser.display set --session display-case7 --as shown
@@ -226,7 +226,7 @@ exports[`browser.display given: [case8] a clone with no tty turns a ghost sessio
 
 📽️ browser.display set
    ├─ session: display-case8
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ was: ghost
    ├─ display: shown (on your screen)
    └─ to hide it: cd $REPO && rhx browser.display set --session display-case8 --as ghost
@@ -238,7 +238,7 @@ exports[`browser.display given: [case8] a clone with no tty turns a ghost sessio
 
 📽️ browser.display set
    ├─ session: display-case8
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ was: shown
    ├─ display: ghost (off every screen)
    └─ to show it: cd $REPO && rhx browser.display set --session display-case8 --as shown
@@ -283,15 +283,15 @@ exports[`browser.display given: [case9] no browser for the session when: [t0] br
 
 ✋ ConstraintError: no browser found
    context: {"session":"display-case9-absent"}
-   hint: start a browser first via: rhx browser.start --session display-case9-absent --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session display-case9-absent --mode headfull
 "
 `;
 
-exports[`browser.display given: [case10] chromium dies at launch (#25) when: [t0] browser.start --mode HEADFUL then: it exits 1 with the log path and the log tail 1`] = `
+exports[`browser.display given: [case10] chromium dies at launch (#25) when: [t0] browser.start --mode headfull then: it exits 1 with the log path and the log tail 1`] = `
 "🦎 cold snap
 
 💥 MalfunctionError: chromium cdp port never opened
-   context: {"port":PORT,"session":"display-case10","mode":"HEADFUL","chromium":"exited at launch"}
+   context: {"port":PORT,"session":"display-case10","mode":"headfull","chromium":"exited at launch"}
    log: .cache/browser.display-case10/chromium.log
    log tail:
       chrome: libnss3.so: cannot open shared object file
@@ -299,11 +299,11 @@ exports[`browser.display given: [case10] chromium dies at launch (#25) when: [t0
 "
 `;
 
-exports[`browser.display given: [case10] chromium dies at launch (#25) when: [t1] browser.start --mode HEADLESS then: it exits 1 with the same cause, log path, and log tail as HEADFUL 1`] = `
+exports[`browser.display given: [case10] chromium dies at launch (#25) when: [t1] browser.start --mode headless then: it exits 1 with the same cause, log path, and log tail as headfull 1`] = `
 "🦎 cold snap
 
 💥 MalfunctionError: chromium cdp port never opened
-   context: {"port":PORT,"session":"display-case10","mode":"HEADLESS","chromium":"exited at launch"}
+   context: {"port":PORT,"session":"display-case10","mode":"headless","chromium":"exited at launch"}
    log: .cache/browser.display-case10/chromium.log
    log tail:
       chrome: libnss3.so: cannot open shared object file
@@ -311,11 +311,11 @@ exports[`browser.display given: [case10] chromium dies at launch (#25) when: [t1
 "
 `;
 
-exports[`browser.display given: [case11] chromium hangs and never opens its cdp port when: [t0] browser.start --mode HEADFUL then: it exits 1 within its bound and names the hang 1`] = `
+exports[`browser.display given: [case11] chromium hangs and never opens its cdp port when: [t0] browser.start --mode headfull then: it exits 1 within its bound and names the hang 1`] = `
 "🦎 cold snap
 
 💥 MalfunctionError: chromium cdp port never opened
-   context: {"port":PORT,"session":"display-case11","mode":"HEADFUL","chromium":"still alive"}
+   context: {"port":PORT,"session":"display-case11","mode":"headfull","chromium":"still alive"}
    log: .cache/browser.display-case11/chromium.log
    log tail:
       chrome: stuck before cdp
@@ -328,7 +328,7 @@ exports[`browser.display given: [case12] a live ghost turned shown, then ghost a
 
 📽️ browser.display set
    ├─ session: display-case12
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ was: ghost
    ├─ display: shown (on your screen)
    └─ to hide it: cd $REPO && rhx browser.display set --session display-case12 --as ghost
@@ -340,7 +340,7 @@ exports[`browser.display given: [case12] a live ghost turned shown, then ghost a
 
 📽️ browser.display get
    ├─ session: display-case12
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ display: shown (on your screen)
    └─ to hide it: cd $REPO && rhx browser.display set --session display-case12 --as ghost
 "
@@ -351,7 +351,7 @@ exports[`browser.display given: [case12] a live ghost turned shown, then ghost a
 
 📽️ browser.display set
    ├─ session: display-case12
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ unchanged: already shown
    ├─ display: shown (on your screen)
    └─ to hide it: cd $REPO && rhx browser.display set --session display-case12 --as ghost
@@ -363,7 +363,7 @@ exports[`browser.display given: [case12] a live ghost turned shown, then ghost a
 
 📽️ browser.display set
    ├─ session: display-case12
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ was: shown
    ├─ display: ghost (off every screen)
    └─ to show it: cd $REPO && rhx browser.display set --session display-case12 --as shown
@@ -384,12 +384,12 @@ exports[`browser.display given: [case12] a live ghost turned shown, then ghost a
 "
 `;
 
-exports[`browser.display given: [case13] a HEADFUL start with --as shown (the opt-in) when: [t0] browser.start --mode HEADFUL --as shown then: the browser shows on their screen, and can turn ghost later 1`] = `
+exports[`browser.display given: [case13] a headfull start with --as shown (the opt-in) when: [t0] browser.start --mode headfull --as shown then: the browser shows on their screen, and can turn ghost later 1`] = `
 "🦎 lets get some sun
 
 📽️ browser.start
    ├─ session: display-case13
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ display: shown (on your screen)
    ├─ to hide it: cd $REPO && rhx browser.display set --session display-case13 --as ghost
    ├─ port: PORT
@@ -412,7 +412,7 @@ exports[`browser.display given: [case14] a host without the mirror tools when: [
 "
 `;
 
-exports[`browser.display given: [case14] a host without the mirror tools when: [t1] browser.start --mode HEADFUL --as shown then: it exits 2 with the install hint, before any process starts 1`] = `
+exports[`browser.display given: [case14] a host without the mirror tools when: [t1] browser.start --mode headfull --as shown then: it exits 2 with the install hint, before any process starts 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: mirror tools not found
@@ -430,7 +430,7 @@ exports[`browser.display given: [case15] browser.display with --help, or with no
    └─ options
       ├─ --help: show this message
       ├─ --session NAME: browser session name (default: default)
-      ├─ get: report display: ghost | shown | none (HEADLESS), or browser: gone
+      ├─ get: report display: ghost | shown | none (headless), or browser: gone
       ├─ set --as shown: show the browser on your screen
       ├─ set --as ghost: take the browser off your screen
       └─ run it from the directory the session started in; from any other, it exits 2 and changes no process
@@ -464,7 +464,7 @@ exports[`browser.display given: [case16] chromium crashes in a ghost session whe
 
 ✋ ConstraintError: the browser is gone; there is no window to show or hide
    context: {"session":"display-case16","browser":"gone"}
-   hint: clean up, then start anew: cd $REPO && rhx browser.stop --session display-case16 && rhx browser.start --session display-case16 --mode HEADFUL
+   hint: clean up, then start anew: cd $REPO && rhx browser.stop --session display-case16 && rhx browser.start --session display-case16 --mode headfull
 "
 `;
 
@@ -487,7 +487,7 @@ exports[`browser.display given: [case18] --refresh on a shown session when: [t0]
 
 📽️ browser.start
    ├─ session: display-case18
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ refresh: prior browser and its display stopped
    ├─ display: ghost (off every screen)
    ├─ to show it: cd $REPO && rhx browser.display set --session display-case18 --as shown
@@ -502,11 +502,11 @@ exports[`browser.display given: [case18] --refresh on a shown session when: [t0]
 "
 `;
 
-exports[`browser.display given: [case19] chromium answers on its cdp port, but with no ws endpoint when: [t0] browser.start --mode HEADFUL then: it exits 1 and names the absent ws endpoint 1`] = `
+exports[`browser.display given: [case19] chromium answers on its cdp port, but with no ws endpoint when: [t0] browser.start --mode headfull then: it exits 1 and names the absent ws endpoint 1`] = `
 "🦎 cold snap
 
 💥 MalfunctionError: cdp port opened, but gave no ws endpoint
-   context: {"port":PORT,"session":"display-case19","mode":"HEADFUL","chromium":"still alive"}
+   context: {"port":PORT,"session":"display-case19","mode":"headfull","chromium":"still alive"}
    log: .cache/browser.display-case19/chromium.log
    log tail: (empty)
    hint: a process on the cdp port answered without a ws endpoint; find it via: fuser -v PORT/tcp
@@ -518,7 +518,7 @@ exports[`browser.display given: [case20] a live browser with no display record (
 
 ✋ ConstraintError: this browser has no display record
    context: {"session":"display-case20","port":PORT,"cause":"a start from a prior version, which kept no record"}
-   hint: restart it, so it gets one: rhx browser.start --session display-case20 --mode HEADFUL --refresh
+   hint: restart it, so it gets one: rhx browser.start --session display-case20 --mode headfull --refresh
 "
 `;
 
@@ -531,7 +531,7 @@ exports[`browser.display given: [case21] the cdp port is held by a browser this 
 "
 `;
 
-exports[`browser.display given: [case22] Xvfb fails to start when: [t0] browser.start --mode HEADFUL then: it exits 1 with the Xvfb log tail, and leaves no process, record, or cookie 1`] = `
+exports[`browser.display given: [case22] Xvfb fails to start when: [t0] browser.start --mode headfull then: it exits 1 with the Xvfb log tail, and leaves no process, record, or cookie 1`] = `
 "🦎 cold snap
 
 💥 MalfunctionError: Xvfb did not start
@@ -549,16 +549,16 @@ exports[`browser.display given: [case22] Xvfb fails to start when: [t1] Xvfb sta
    context: {"xvfb":"alive, but wrote no display number","log":".cache/browser.display-case22/xvfb.log"}
    log tail:
       Xvfb: stuck before display
-   hint: Xvfb hung before it chose a display; it was stopped, so rerun the start: cd $REPO && rhx browser.start --mode HEADFUL --session display-case22
+   hint: Xvfb hung before it chose a display; it was stopped, so rerun the start: cd $REPO && rhx browser.start --mode headfull --session display-case22
 "
 `;
 
-exports[`browser.display given: [case23] a HEADFUL start from a wayland session when: [t0] browser.start --mode HEADFUL, with WAYLAND_DISPLAY set then: chromium draws its window on the session Xvfb over X11, and sends no desktop toast 1`] = `
+exports[`browser.display given: [case23] a headfull start from a wayland session when: [t0] browser.start --mode headfull, with WAYLAND_DISPLAY set then: chromium draws its window on the session Xvfb over X11, and sends no desktop toast 1`] = `
 "🦎 lets get some sun
 
 📽️ browser.start
    ├─ session: display-case23
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ display: ghost (off every screen)
    ├─ to show it: cd $REPO && rhx browser.display set --session display-case23 --as shown
    ├─ port: PORT
@@ -572,14 +572,14 @@ exports[`browser.display given: [case23] a HEADFUL start from a wayland session 
 "
 `;
 
-exports[`browser.display given: [case24] a shown start whose vnc viewer fails to connect when: [t0] browser.start --mode HEADFUL --as shown then: it exits 1, names the viewer failure, and says the start was undone 1`] = `
+exports[`browser.display given: [case24] a shown start whose vnc viewer fails to connect when: [t0] browser.start --mode headfull --as shown then: it exits 1, names the viewer failure, and says the start was undone 1`] = `
 "🦎 cold snap
 
 💥 MalfunctionError: mirror did not start: the vnc viewer (xtigervncviewer) did not connect; the mirror needs tigervnc's viewer
    context: {"session":"display-case24","log":".cache/browser.display-case24/viewer.log"}
    log tail:
       viewer: unable to open display
-   hint: the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: cd $REPO && rhx browser.start --mode HEADFUL --session display-case24
+   hint: the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: cd $REPO && rhx browser.start --mode headfull --session display-case24
 "
 `;
 
@@ -597,7 +597,7 @@ exports[`browser.display given: [case25] a shown start whose chromium crashes, t
 "
 `;
 
-exports[`browser.display given: [case26] a start on a live HEADFUL session when: [t0] browser.start --as shown, while a ghost is live then: it exits 2 and points to the switch that keeps the pages, not only to --refresh 1`] = `
+exports[`browser.display given: [case26] a start on a live headfull session when: [t0] browser.start --as shown, while a ghost is live then: it exits 2 and points to the switch that keeps the pages, not only to --refresh 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: browser already active
@@ -615,7 +615,7 @@ exports[`browser.display given: [case27] a start interrupted mid-launch (ctrl-c,
 
 ✋ ConstraintError: the start was interrupted, so it was undone
    context: {"session":"display-case27"}
-   hint: rerun it: cd $REPO && rhx browser.start --mode HEADFUL --session display-case27
+   hint: rerun it: cd $REPO && rhx browser.start --mode headfull --session display-case27
 "
 `;
 
@@ -667,7 +667,7 @@ exports[`browser.display given: [case33] the human runs a display command from a
 
 ✋ ConstraintError: no browser found
    context: {"session":"display-case33"}
-   hint: start a browser first via: rhx browser.start --session display-case33 --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session display-case33 --mode headfull
 "
 `;
 
@@ -676,7 +676,7 @@ exports[`browser.display given: [case33] the human runs a display command from a
 
 ✋ ConstraintError: no browser found
    context: {"session":"display-case33"}
-   hint: start a browser first via: rhx browser.start --session display-case33 --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session display-case33 --mode headfull
 "
 `;
 
@@ -685,7 +685,7 @@ exports[`browser.display given: [case33] the human runs a display command from a
 
 ✋ ConstraintError: no browser found
    context: {"session":"display-case33"}
-   hint: start a browser first via: rhx browser.start --session display-case33 --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session display-case33 --mode headfull
 "
 `;
 
@@ -694,7 +694,7 @@ exports[`browser.display given: [case33] the human runs a display command from a
 
 ✋ ConstraintError: no browser found
    context: {"session":"display-case33"}
-   hint: start a browser first via: rhx browser.start --session display-case33 --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session display-case33 --mode headfull
 "
 `;
 
@@ -703,7 +703,7 @@ exports[`browser.display given: [case33] the human runs a display command from a
 
 ✋ ConstraintError: no browser found
    context: {"session":"display-case33"}
-   hint: start a browser first via: rhx browser.start --session display-case33 --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session display-case33 --mode headfull
 "
 `;
 
@@ -714,7 +714,7 @@ exports[`browser.display given: [case35] a shown start that fails mid-launch (x1
    context: {"session":"display-case35","log":".cache/browser.display-case35/mirror.log"}
    log tail:
       x11vnc: cannot write passwd file
-   hint: the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: cd $REPO && rhx browser.start --mode HEADFUL --session display-case35
+   hint: the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: cd $REPO && rhx browser.start --mode headfull --session display-case35
 "
 `;
 
@@ -751,7 +751,7 @@ exports[`browser.display given: [case41] the Xvfb outlives its stop (a kill that
 "
 `;
 
-exports[`browser.display given: [case42] a host without curl when: [t0] browser.start --mode HEADLESS then: it exits 2 and names curl, so its absence never reads as a dead browser 1`] = `
+exports[`browser.display given: [case42] a host without curl when: [t0] browser.start --mode headless then: it exits 2 and names curl, so its absence never reads as a dead browser 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: curl not found
@@ -760,11 +760,11 @@ exports[`browser.display given: [case42] a host without curl when: [t0] browser.
 "
 `;
 
-exports[`browser.display given: [case43] the host denies chromium its sandbox (#25) when: [t0] browser.start --mode HEADFUL then: it names the sandbox as the cause and the host fix 1`] = `
+exports[`browser.display given: [case43] the host denies chromium its sandbox (#25) when: [t0] browser.start --mode headfull then: it names the sandbox as the cause and the host fix 1`] = `
 "🦎 cold snap
 
 💥 MalfunctionError: chromium cdp port never opened
-   context: {"port":PORT,"session":"display-case43","mode":"HEADFUL","chromium":"exited at launch"}
+   context: {"port":PORT,"session":"display-case43","mode":"headfull","chromium":"exited at launch"}
    log: .cache/browser.display-case43/chromium.log
    log tail:
       [1:1:FATAL:zygote_host_impl_linux.cc(128)] No usable sandbox!
@@ -772,7 +772,7 @@ exports[`browser.display given: [case43] the host denies chromium its sandbox (#
 "
 `;
 
-exports[`browser.display given: [case44] a host with Xvfb but without xauth when: [t0] browser.start --mode HEADFUL then: it exits 2 and names xauth, never Xvfb, before any process starts 1`] = `
+exports[`browser.display given: [case44] a host with Xvfb but without xauth when: [t0] browser.start --mode headfull then: it exits 2 and names xauth, never Xvfb, before any process starts 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: xauth not found
@@ -781,7 +781,7 @@ exports[`browser.display given: [case44] a host with Xvfb but without xauth when
 "
 `;
 
-exports[`browser.display given: [case44] a host with Xvfb but without xauth when: [t1] browser.start --mode HEADFUL, with Xvfb absent too then: it exits 2 and names both tools, with one install line for both 1`] = `
+exports[`browser.display given: [case44] a host with Xvfb but without xauth when: [t1] browser.start --mode headfull, with Xvfb absent too then: it exits 2 and names both tools, with one install line for both 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: Xvfb and xauth not found

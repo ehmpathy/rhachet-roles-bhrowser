@@ -8,11 +8,11 @@
 #         - tests can reconnect without cold start
 #
 # usage:
-#   rhx browser.start --mode HEADFUL                   # ghost: off every screen
-#   rhx browser.start --mode HEADFUL --as shown        # on your screen
-#   rhx browser.start --mode HEADLESS
-#   rhx browser.start --mode HEADFUL --session test1   # named session
-#   rhx browser.start --mode HEADFUL --refresh         # kills prior browser first
+#   rhx browser.start --mode headfull                   # ghost: off every screen
+#   rhx browser.start --mode headfull --as shown        # on your screen
+#   rhx browser.start --mode headless
+#   rhx browser.start --mode headfull --session test1   # named session
+#   rhx browser.start --mode headfull --refresh         # kills prior browser first
 #
 # output:
 #   writes wsEndpoint to .cache/browser.$session/ws-endpoint for auto-discovery
@@ -23,7 +23,7 @@
 #   - browser stays open until killed
 #   - tests auto-discover via state file
 #   - requires explicit --mode
-#   - a HEADFUL browser renders on a per-session Xvfb (ghost) unless
+#   - a headfull browser renders on a per-session Xvfb (ghost) unless
 #     --as shown, which adds a mirror window on your screen
 #   - --as is validated for every mode, before any process starts
 ######################################################################
@@ -37,10 +37,10 @@ if browser_has_help_flag "$@"; then
   browser_emit_help \
     "browser.start" \
     "start a persistent browser for automation" \
-    "browser.start --mode HEADFUL|HEADLESS [--as ghost|shown] [--session NAME] [--refresh]" \
+    "browser.start --mode headfull|headless [--as ghost|shown] [--session NAME] [--refresh]" \
     "--help: show this message" \
-    "--mode: HEADFUL (a real window) or HEADLESS (no window) (required)" \
-    "--as: ghost (off every screen, the default) or shown (on your screen; a clone starts ghost, then shows it via browser.display when it needs you); HEADLESS ignores it" \
+    "--mode: headfull (a real window) or headless (no window) (required)" \
+    "--as: ghost (off every screen, the default) or shown (on your screen; a clone starts ghost, then shows it via browser.display when it needs you); headless ignores it" \
     "--session NAME: browser session name (default: default)" \
     "--refresh: kill the extant browser before a new one starts"
 fi
@@ -53,28 +53,28 @@ if [[ -z "$MODE" ]]; then
   echo "🦎 cold snap" >&2
   echo "" >&2
   echo "✋ ConstraintError: --mode required" >&2
-  echo "   context: {\"valid\":[\"HEADFUL\",\"HEADLESS\"]}" >&2
+  echo "   context: {\"valid\":[\"headfull\",\"headless\"]}" >&2
   echo "   │" >&2
   echo "   └─ usage" >&2
-  echo "      ├─ rhx browser.start --mode HEADFUL" >&2
-  echo "      └─ rhx browser.start --mode HEADLESS" >&2
+  echo "      ├─ rhx browser.start --mode headfull" >&2
+  echo "      └─ rhx browser.start --mode headless" >&2
   exit 2
 fi
 
 # named transformer: check if mode is valid
 is_mode_valid() {
-  [[ "$MODE" == "HEADFUL" || "$MODE" == "HEADLESS" ]]
+  [[ "$MODE" == "headfull" || "$MODE" == "headless" ]]
 }
 
 if ! is_mode_valid; then
   echo "🦎 cold snap" >&2
   echo "" >&2
   echo "✋ ConstraintError: invalid mode" >&2
-  echo "   context: {\"given\":\"$MODE\",\"valid\":[\"HEADFUL\",\"HEADLESS\"]}" >&2
+  echo "   context: {\"given\":\"$MODE\",\"valid\":[\"headfull\",\"headless\"]}" >&2
   echo "   │" >&2
   echo "   └─ usage" >&2
-  echo "      ├─ rhx browser.start --mode HEADFUL" >&2
-  echo "      └─ rhx browser.start --mode HEADLESS" >&2
+  echo "      ├─ rhx browser.start --mode headfull" >&2
+  echo "      └─ rhx browser.start --mode headless" >&2
   exit 2
 fi
 
@@ -83,18 +83,18 @@ if ! is_display_value_valid "$DISPLAY_CHOICE"; then
   browser_display_fail_invalid "$DISPLAY_CHOICE"
 fi
 
-# HEADLESS draws no window, so it ignores a valid --as
-if [[ "$MODE" == "HEADLESS" ]]; then
+# headless draws no window, so it ignores a valid --as
+if [[ "$MODE" == "headless" ]]; then
   DISPLAY_CHOICE="none"
 fi
 
 # check each display precondition before any process starts
-if [[ "$MODE" == "HEADFUL" ]]; then
+if [[ "$MODE" == "headfull" ]]; then
   browser_display_require_xvfb
 fi
 if [[ "$DISPLAY_CHOICE" == "shown" ]]; then
   browser_display_require_host_screen \
-    hint="this host has no X screen; start a ghost, which needs none: rhx browser.start --mode HEADFUL --session $SESSION"
+    hint="this host has no X screen; start a ghost, which needs none: rhx browser.start --mode headfull --session $SESSION"
   browser_display_require_mirror_tools
 fi
 
@@ -115,7 +115,7 @@ has_stale_state_file() {
 }
 
 # emit the refusal of a start that finds its session already live
-# .note = a live HEADFUL session switches in place, one copy-paste call per state;
+# .note = a live headfull session switches in place, one copy-paste call per state;
 #         --refresh would lose its pages
 emit_already_active() {
   browser_display_read_record
@@ -123,7 +123,7 @@ emit_already_active() {
   echo "" >&2
   echo "✋ ConstraintError: browser already active" >&2
   echo "   context: {\"session\":\"$SESSION\"}" >&2
-  if [[ "$RECORD_MODE" != "HEADFUL" ]]; then
+  if [[ "$RECORD_MODE" != "headfull" ]]; then
     echo "   hint: use --refresh to kill and restart, or use a different --session" >&2
     return 0
   fi
@@ -348,7 +348,7 @@ HEADLESS_FLAGS=(
 # .why = --ozone-platform=x11 pins chrome to X11, so a wayland session cannot pull it onto the host
 #        --disable-notifications stops desktop toasts, which reach the host over dbus
 #        --disable-dev-shm-usage: a container grove's small /dev/shm would crash tabs after launch
-HEADFUL_FLAGS=(
+HEADFULL_FLAGS=(
   --ozone-platform=x11
   --disable-notifications
   --disable-dev-shm-usage
@@ -356,25 +356,25 @@ HEADFUL_FLAGS=(
   --window-size="$BROWSER_VIRTUAL_SCREEN_WIDTH,$BROWSER_VIRTUAL_SCREEN_HEIGHT"
 )
 
-# start the virtual display for a HEADFUL browser
-if [[ "$MODE" == "HEADFUL" ]]; then
+# start the virtual display for a headfull browser
+if [[ "$MODE" == "headfull" ]]; then
   browser_display_start_xvfb
 fi
 
 # launch chromium directly (not via playwright) so it stays alive after skill exits; sets CHROMIUM_PID
 # .note = chromium output goes to chromium.log, so a launch failure can name its cause
 # .note = the prior log is removed here, so a failure tail never shows a prior run's lines
-# .note = a HEADFUL chromium draws on the session's Xvfb, never on the host screen; it gets no
+# .note = a headfull chromium draws on the session's Xvfb, never on the host screen; it gets no
 #         session bus either, so no dbus path (a toast, an xdg-open handoff) reaches the host desktop
 launch_chromium() {
   rm -f "$CHROMIUM_LOG_FILE"
-  if [[ "$MODE" == "HEADLESS" ]]; then
+  if [[ "$MODE" == "headless" ]]; then
     nohup "$CHROMIUM_BIN" --headless "${HEADLESS_FLAGS[@]}" "${CHROME_FLAGS[@]}" > "$CHROMIUM_LOG_FILE" 2>&1 &
     CHROMIUM_PID=$!
     return 0
   fi
   nohup env -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS DISPLAY="$XVFB_DISPLAY" XAUTHORITY="$XVFB_AUTH_FILE" \
-    "$CHROMIUM_BIN" "${HEADFUL_FLAGS[@]}" "${CHROME_FLAGS[@]}" > "$CHROMIUM_LOG_FILE" 2>&1 &
+    "$CHROMIUM_BIN" "${HEADFULL_FLAGS[@]}" "${CHROME_FLAGS[@]}" > "$CHROMIUM_LOG_FILE" 2>&1 &
   CHROMIUM_PID=$!
 }
 
@@ -424,7 +424,7 @@ get_chromium_launch_state() {
 
 # named transformer: check if chromium's log says the host denied its sandbox
 # .why = a host that restricts unprivileged user namespaces (ubuntu 23.10+ apparmor) kills a
-#        sandboxed (HEADFUL) chromium at launch; the fix is a host config, never a lib install
+#        sandboxed (headfull) chromium at launch; the fix is a host config, never a lib install
 is_sandbox_denied_in_log() {
   [[ -f "$CHROMIUM_LOG_FILE" ]] && grep -q 'No usable sandbox' "$CHROMIUM_LOG_FILE"
 }
@@ -496,7 +496,7 @@ echo "$WS_ENDPOINT" > "$WSENDPOINT_FILE"
 # .note = a mirror failure exits 1, and the EXIT trap undoes the whole start: no browser outlives it
 if [[ "$DISPLAY_CHOICE" == "shown" ]]; then
   browser_display_start_mirror xvfb_display="$XVFB_DISPLAY" cdp_port="$CDP_PORT" \
-    hint="the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: $(get_display_cmd_prefix)rhx browser.start --mode HEADFUL --session $SESSION"
+    hint="the start was undone, so no browser runs; fix the cause and rerun, or start a ghost: $(get_display_cmd_prefix)rhx browser.start --mode headfull --session $SESSION"
   browser_display_write_record mode="$MODE" display="shown" chromium_pid="$CHROMIUM_PID" \
     xvfb_display="$XVFB_DISPLAY" xvfb_pid="$XVFB_PID" \
     x11vnc_pid="$MIRROR_X11VNC_PID" viewer_pid="$MIRROR_VIEWER_PID" mirror_port="$MIRROR_PORT"

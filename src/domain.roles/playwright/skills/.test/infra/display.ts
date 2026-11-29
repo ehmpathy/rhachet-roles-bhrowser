@@ -18,7 +18,7 @@ const WAIT_BOUND_MS_DEFAULT = 5_000;
 
 // the display record a session's start writes
 export interface DisplayRecord {
-  mode: 'HEADFUL' | 'HEADLESS';
+  mode: 'headfull' | 'headless';
   display: 'ghost' | 'shown' | 'none';
   chromiumPid: number | null;
   xvfb: { display: string; pid: number; auth: string } | null;

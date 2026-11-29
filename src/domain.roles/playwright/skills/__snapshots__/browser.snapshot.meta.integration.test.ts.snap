@@ -29,7 +29,7 @@ exports[`browser.snapshot.meta given: [case3] without browser when: [t0] skill i
 
 ✋ ConstraintError: no browser found
    context: {"session":"snapshot-meta-no-browser"}
-   hint: start a browser first via: rhx browser.start --session snapshot-meta-no-browser --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session snapshot-meta-no-browser --mode headfull
 "
 `;
 

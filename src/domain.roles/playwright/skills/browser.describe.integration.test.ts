@@ -13,7 +13,7 @@ describe('browser.describe', () => {
 
     beforeAll(() => {
       stopBrowser(session);
-      skillFull(`browser.start --mode HEADLESS --session ${session}`);
+      skillFull(`browser.start --mode headless --session ${session}`);
     });
 
     afterAll(() => {
@@ -60,8 +60,8 @@ describe('browser.describe', () => {
     beforeAll(() => {
       stopBrowser(session1);
       stopBrowser(session2);
-      skillFull(`browser.start --mode HEADLESS --session ${session1}`);
-      skillFull(`browser.start --mode HEADLESS --session ${session2}`);
+      skillFull(`browser.start --mode headless --session ${session1}`);
+      skillFull(`browser.start --mode headless --session ${session2}`);
     });
 
     afterAll(() => {

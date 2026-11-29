@@ -115,10 +115,10 @@ describe('browser.journey (acceptance)', () => {
         fakeHost.stop();
       });
 
-      when('[t0] a clone runs browser.start --mode HEADFUL, no --as', () => {
+      when('[t0] a clone runs browser.start --mode headfull, no --as', () => {
         then('it starts as a ghost, and names the way to show it', () => {
           const result = distSkill(
-            `browser.start --mode HEADFUL --session ${session}`,
+            `browser.start --mode headfull --session ${session}`,
           );
           expect(result.exitCode).toEqual(0);
           expect(result.stdout).toContain('display: ghost (off every screen)');

@@ -29,7 +29,7 @@ describe('browser.action', () => {
 
   beforeAll(() => {
     stopBrowser(session);
-    rhx(`rhx browser.start --session ${session} --mode HEADLESS`);
+    rhx(`rhx browser.start --session ${session} --mode headless`);
   });
 
   afterAll(() => {

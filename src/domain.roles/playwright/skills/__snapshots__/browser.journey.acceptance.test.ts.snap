@@ -1,11 +1,11 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`browser.journey (acceptance) given: [case1] a clone starts a ghost, shows it to the human, hides it, then stops it when: [t0] a clone runs browser.start --mode HEADFUL, no --as then: it starts as a ghost, and names the way to show it 1`] = `
+exports[`browser.journey (acceptance) given: [case1] a clone starts a ghost, shows it to the human, hides it, then stops it when: [t0] a clone runs browser.start --mode headfull, no --as then: it starts as a ghost, and names the way to show it 1`] = `
 "🦎 lets get some sun
 
 📽️ browser.start
    ├─ session: accept-journey
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ display: ghost (off every screen)
    ├─ to show it: cd $REPO && rhx browser.display set --session accept-journey --as shown
    ├─ port: PORT
@@ -24,7 +24,7 @@ exports[`browser.journey (acceptance) given: [case1] a clone starts a ghost, sho
 
 📽️ browser.display set
    ├─ session: accept-journey
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ was: ghost
    ├─ display: shown (on your screen)
    └─ to hide it: cd $REPO && rhx browser.display set --session accept-journey --as ghost
@@ -36,7 +36,7 @@ exports[`browser.journey (acceptance) given: [case1] a clone starts a ghost, sho
 
 📽️ browser.display get
    ├─ session: accept-journey
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ display: shown (on your screen)
    └─ to hide it: cd $REPO && rhx browser.display set --session accept-journey --as ghost
 "
@@ -47,7 +47,7 @@ exports[`browser.journey (acceptance) given: [case1] a clone starts a ghost, sho
 
 📽️ browser.display set
    ├─ session: accept-journey
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ was: shown
    ├─ display: ghost (off every screen)
    └─ to show it: cd $REPO && rhx browser.display set --session accept-journey --as shown

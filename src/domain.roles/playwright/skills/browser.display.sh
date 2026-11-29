@@ -35,7 +35,7 @@ if browser_has_help_flag "$@"; then
     "browser.display get [--session NAME] | set --as ghost|shown [--session NAME]" \
     "--help: show this message" \
     "--session NAME: browser session name (default: default)" \
-    "get: report display: ghost | shown | none (HEADLESS), or browser: gone" \
+    "get: report display: ghost | shown | none (headless), or browser: gone" \
     "set --as shown: show the browser on your screen" \
     "set --as ghost: take the browser off your screen" \
     "run it from the directory the session started in; from any other, it exits 2 and changes no process"
@@ -84,7 +84,7 @@ if [[ ! -f "$DISPLAY_RECORD_FILE" ]] && is_browser_alive_on_port "$CDP_PORT"; th
   echo "" >&2
   echo "✋ ConstraintError: this browser has no display record" >&2
   echo "   context: {\"session\":\"$SESSION\",\"port\":$CDP_PORT,\"cause\":\"a start from a prior version, which kept no record\"}" >&2
-  echo "   hint: restart it, so it gets one: rhx browser.start --session $SESSION --mode HEADFUL --refresh" >&2
+  echo "   hint: restart it, so it gets one: rhx browser.start --session $SESSION --mode headfull --refresh" >&2
   exit 2
 fi
 
@@ -111,7 +111,7 @@ if ! is_session_browser_alive; then
   echo "" >&2
   echo "✋ ConstraintError: the browser is gone; there is no window to show or hide" >&2
   echo "   context: {\"session\":\"$SESSION\",\"browser\":\"gone\"}" >&2
-  echo "   hint: clean up, then start anew: $(get_display_cmd_prefix)rhx browser.stop --session $SESSION && rhx browser.start --session $SESSION --mode HEADFUL" >&2
+  echo "   hint: clean up, then start anew: $(get_display_cmd_prefix)rhx browser.stop --session $SESSION && rhx browser.start --session $SESSION --mode headfull" >&2
   exit 2
 fi
 
@@ -160,13 +160,13 @@ fail_interrupted_switch() {
 # named orchestrator: handle display set
 #######################################
 handle_display_set() {
-  # a HEADLESS browser has no window to show or hide
-  if [[ "$RECORD_MODE" != "HEADFUL" ]]; then
+  # a headless browser has no window to show or hide
+  if [[ "$RECORD_MODE" != "headfull" ]]; then
     echo "🦎 cold snap" >&2
     echo "" >&2
-    echo "✋ ConstraintError: a HEADLESS browser has no window to show or hide" >&2
+    echo "✋ ConstraintError: a headless browser has no window to show or hide" >&2
     echo "   context: {\"session\":\"$SESSION\",\"mode\":\"$RECORD_MODE\"}" >&2
-    echo "   hint: restart it headful via: rhx browser.start --session $SESSION --mode HEADFUL --refresh" >&2
+    echo "   hint: restart it headful via: rhx browser.start --session $SESSION --mode headfull --refresh" >&2
     exit 2
   fi
 

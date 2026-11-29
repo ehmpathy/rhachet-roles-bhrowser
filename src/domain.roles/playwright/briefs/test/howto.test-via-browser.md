@@ -16,7 +16,7 @@ describe('feature.name', () => {
   // start browser once for all tests
   beforeAll(() => {
     browserTestUtils.stopBrowser({ session });  // clean prior state
-    browserTestUtils.rhx({ cmd: `rhx browser.start --session ${session} --mode HEADLESS` });
+    browserTestUtils.rhx({ cmd: `rhx browser.start --session ${session} --mode headless` });
   });
 
   afterAll(() => {
@@ -265,7 +265,7 @@ describe('login journey', () => {
   given('[case1] user with valid credentials', () => {
     when('[t0] login flow is completed', () => {
       // start → navigate → fill → submit → verify
-      browserTestUtils.rhx({ cmd: `rhx browser.start --session ${session} --mode HEADLESS` });
+      browserTestUtils.rhx({ cmd: `rhx browser.start --session ${session} --mode headless` });
       browserTestUtils.rhx({ cmd: `rhx browser.action --session ${session} --play ./goto-login.play.ts` });
       browserTestUtils.rhx({ cmd: `rhx browser.action --session ${session} --play ./fill-login.play.ts` });
       browserTestUtils.rhx({ cmd: `rhx browser.action --session ${session} --play ./submit-login.play.ts` });

@@ -82,7 +82,7 @@ exports[`browser.session given: [case5] set from @storage with no browser when: 
 
 ✋ ConstraintError: no browser found
    context: {"session":"test-session"}
-   hint: start a browser first via: rhx browser.start --session test-session --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session test-session --mode headfull
 "
 `;
 

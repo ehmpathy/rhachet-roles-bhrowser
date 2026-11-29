@@ -20,7 +20,7 @@ describe('browser.stop', () => {
 
     beforeAll(() => {
       stopBrowser(session);
-      skillFull(`browser.start --mode HEADLESS --session ${session}`);
+      skillFull(`browser.start --mode headless --session ${session}`);
     });
 
     afterAll(() => {
@@ -91,7 +91,7 @@ describe('browser.stop', () => {
 
     beforeAll(() => {
       stopBrowser(session);
-      skillFull(`browser.start --mode HEADLESS --session ${session}`);
+      skillFull(`browser.start --mode headless --session ${session}`);
     });
 
     afterAll(() => {
@@ -142,7 +142,7 @@ describe('browser.stop', () => {
       //         prior-version start's leftover endpoint would, so the port's holder is not this session's
       const prior = useBeforeAll(async () => {
         stopBrowser(session);
-        skillFull(`browser.start --mode HEADLESS --session ${session}`);
+        skillFull(`browser.start --mode headless --session ${session}`);
         const endpoint = fs.readFileSync(wsEndpointFile, 'utf-8').trim();
         const record = fs.readFileSync(recordFile, 'utf-8');
         return { endpoint, record };

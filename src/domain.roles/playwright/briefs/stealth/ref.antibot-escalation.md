@@ -37,7 +37,7 @@ when stealth plugin fails:
 
 ```bash
 # start headful browser: a ghost, off every screen, on its own virtual display
-browser.start --session $SESSION --mode HEADFUL
+browser.start --session $SESSION --mode headfull
 
 # real viewport, real mouse movements, real window (on the virtual display)
 # no human screen needed, so it runs on a grove or in ci too
@@ -55,7 +55,7 @@ for sites that require human verification:
 
 ```bash
 # 1. start a headful session, as a ghost
-browser.start --session captcha-session --mode HEADFUL
+browser.start --session captcha-session --mode headfull
 
 #    then show it on the human's screen, and ask them to solve the captcha
 browser.display set --session captcha-session --as shown
@@ -70,7 +70,7 @@ browser.session get --session captcha-session --into ./auth-state.json
 browser.stop --session captcha-session
 
 # 5. start headless with saved auth
-browser.start --session headless-work --mode HEADLESS
+browser.start --session headless-work --mode headless
 browser.session set --session headless-work --from ./auth-state.json
 
 # human solved once, headless reuses auth

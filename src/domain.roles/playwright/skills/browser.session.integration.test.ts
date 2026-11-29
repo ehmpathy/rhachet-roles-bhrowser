@@ -242,7 +242,7 @@ describe('browser.session', () => {
       // .note = rhx throws on a non-zero exit; rm -rf exits 0 on an absent file, so only a real failure throws
       rhx(`rm -rf "${storageStateFile}"`);
       // start browser
-      rhx(`rhx browser.start --session ${session} --mode HEADLESS`);
+      rhx(`rhx browser.start --session ${session} --mode headless`);
       // seed exactly one known cookie, so the export has a known count to prove
       setSeedCookiePlaybook({ playbookPath: seedPlaybookPath });
       const seeded = skillFull(

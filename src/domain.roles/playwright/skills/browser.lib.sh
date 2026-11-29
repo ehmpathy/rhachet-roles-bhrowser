@@ -203,7 +203,7 @@ browser_fail_no_browser() {
   echo "" >&2
   echo "✋ ConstraintError: no browser found" >&2
   echo "   context: {\"session\":\"$SESSION\"}" >&2
-  echo "   hint: start a browser first via: rhx browser.start --session $SESSION --mode HEADFUL" >&2
+  echo "   hint: start a browser first via: rhx browser.start --session $SESSION --mode headfull" >&2
   exit 2
 }
 
@@ -344,14 +344,14 @@ browser_get_start_args() {
   DISPLAY_CHOICE="ghost"
   while [[ $# -gt 0 ]]; do
     case $1 in
-      --mode) browser_require_flag_value "$1" "${2:-}"; MODE="$2"; shift 2 ;;
+      --mode) browser_require_flag_value "$1" "${2:-}"; MODE="$(get_mode_canonical "$2")"; shift 2 ;;
       --session) browser_require_flag_value "$1" "${2:-}"; SESSION="$2"; shift 2 ;;
       --refresh) REFRESH="true"; shift ;;
       --as) browser_require_flag_value "$1" "${2:-}"; DISPLAY_CHOICE="$2"; shift 2 ;;
       # .note = the retired --display is refused by name, so a shown start never turns into a silent ghost
       --display)
         browser_fail_unknown_flag "$1" '["--mode","--session","--refresh","--as"]' \
-          "ghost|shown goes after --as, e.g. rhx browser.start --mode HEADFUL --as shown; run with --help to see each flag"
+          "ghost|shown goes after --as, e.g. rhx browser.start --mode headfull --as shown; run with --help to see each flag"
         ;;
       # .note = an unknown arg passes: rhx forwards its own flags, as every parser here allows
       *) shift ;;

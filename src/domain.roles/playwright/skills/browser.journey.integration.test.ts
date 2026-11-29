@@ -63,7 +63,7 @@ export const action = async (input: { page: Page; browser: Browser }) => {
 
     when('[t0] browser.start launches browser', () => {
       const result = useThen('start succeeds', () =>
-        skillFull(`browser.start --session ${session} --mode HEADLESS`),
+        skillFull(`browser.start --session ${session} --mode headless`),
       );
 
       then('exit code is 0', () => {
@@ -186,7 +186,7 @@ export const action = async (input: { page: Page; browser: Browser }) => {
 
     when('[t0] browser.start launches browser', () => {
       const result = useThen('start succeeds', () =>
-        skillFull(`browser.start --session ${session} --mode HEADLESS`),
+        skillFull(`browser.start --session ${session} --mode headless`),
       );
 
       then('exit code is 0', () => {
@@ -278,7 +278,7 @@ export const action = async (input: { page: Page; browser: Browser }) => {
         // .note = the seed fixes the saved cookie count; see setSeedCookiePlaybook for the race it removes
         const result = useThen('start and seed succeed', () => {
           const started = skillFull(
-            `browser.start --session ${session} --mode HEADLESS`,
+            `browser.start --session ${session} --mode headless`,
           );
           const seeded = skillFull(
             `browser.action --session ${session} --play ${seedPlaybookPath}`,
@@ -355,7 +355,7 @@ export const action = async (input: { page: Page; browser: Browser }) => {
 
     when('[t3] browser.start launches new browser', () => {
       const result = useThen('start succeeds', () =>
-        skillFull(`browser.start --session ${session} --mode HEADLESS`),
+        skillFull(`browser.start --session ${session} --mode headless`),
       );
 
       then('exit code is 0', () => {
@@ -438,8 +438,8 @@ export const action = async (input: { page: Page; browser: Browser }) => {
     });
   });
 
-  given('[case4] a clone works a HEADFUL ghost, start to stop', () => {
-    // .note = the ghost is the HEADFUL default, so this is the path a clone walks between start and stop
+  given('[case4] a clone works a headfull ghost, start to stop', () => {
+    // .note = the ghost is the headfull default, so this is the path a clone walks between start and stop
     const sessionGhost = 'test-journey-ghost';
     const sessionGhostState = path.join(
       CACHE_ROOT,
@@ -461,9 +461,9 @@ export const action = async (input: { page: Page; browser: Browser }) => {
       stopBrowser(sessionGhost);
     });
 
-    when('[t0] browser.start launches a HEADFUL browser, no --as', () => {
+    when('[t0] browser.start launches a headfull browser, no --as', () => {
       const result = useThen('start succeeds', () =>
-        skillFull(`browser.start --session ${sessionGhost} --mode HEADFUL`),
+        skillFull(`browser.start --session ${sessionGhost} --mode headfull`),
       );
 
       then('it starts as a ghost', () => {

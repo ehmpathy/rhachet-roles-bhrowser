@@ -21,7 +21,7 @@ describe('browser.snapshot', () => {
   // start browser once for all tests
   beforeAll(() => {
     stopBrowser(session);
-    rhx(`rhx browser.start --session ${session} --mode HEADLESS`);
+    rhx(`rhx browser.start --session ${session} --mode headless`);
   });
 
   afterAll(() => {

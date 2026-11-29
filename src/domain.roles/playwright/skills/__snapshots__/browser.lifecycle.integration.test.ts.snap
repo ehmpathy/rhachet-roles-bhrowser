@@ -5,8 +5,8 @@ exports[`browser.lifecycle given: [case1] no browser active when: [t0] browser.s
 
 📽️ browser.start
    ├─ session: test-lifecycle
-   ├─ mode: HEADLESS
-   ├─ display: none (HEADLESS draws no window)
+   ├─ mode: headless
+   ├─ display: none (headless draws no window)
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
    ├─ state: .cache/browser.test-lifecycle/ws-endpoint
@@ -58,7 +58,7 @@ exports[`browser.lifecycle given: [case3] browser not active when: [t0] browser.
 
 ✋ ConstraintError: no browser found
    context: {"session":"test-lifecycle"}
-   hint: start a browser first via: rhx browser.start --session test-lifecycle --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session test-lifecycle --mode headfull
 "
 `;
 
@@ -66,10 +66,10 @@ exports[`browser.lifecycle given: [case4] start requires explicit mode when: [t0
 "🦎 cold snap
 
 ✋ ConstraintError: --mode required
-   context: {"valid":["HEADFUL","HEADLESS"]}
+   context: {"valid":["headfull","headless"]}
    │
    └─ usage
-      ├─ rhx browser.start --mode HEADFUL
-      └─ rhx browser.start --mode HEADLESS
+      ├─ rhx browser.start --mode headfull
+      └─ rhx browser.start --mode headless
 "
 `;

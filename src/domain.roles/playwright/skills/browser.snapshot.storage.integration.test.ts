@@ -16,7 +16,7 @@ describe('browser.snapshot.storage', () => {
 
     beforeAll(() => {
       stopBrowser(session);
-      skillFull(`browser.start --mode HEADLESS --session ${session}`);
+      skillFull(`browser.start --mode headless --session ${session}`);
     });
 
     afterAll(() => {
@@ -93,7 +93,7 @@ export const action = async (input: { page: Page }) => {
 };
 `.trim(),
       );
-      skillFull(`browser.start --mode HEADLESS --session ${session}`);
+      skillFull(`browser.start --mode headless --session ${session}`);
       skillFull(`browser.action --session ${session} --play ${playbookPath}`);
     });
 

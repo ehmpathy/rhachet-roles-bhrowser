@@ -29,7 +29,7 @@ describe('browser.lifecycle', () => {
 
     when('[t0] browser.start is called in headless mode', () => {
       const result = useThen('browser starts successfully', () =>
-        skillFull(`browser.start --session ${session} --mode HEADLESS`),
+        skillFull(`browser.start --session ${session} --mode headless`),
       );
 
       then('exit code is 0', () => {
@@ -118,7 +118,7 @@ describe('browser.lifecycle', () => {
   given('[case2] browser already active', () => {
     beforeAll(() => {
       stopBrowser(session);
-      rhx(`rhx browser.start --session ${session} --mode HEADLESS`);
+      rhx(`rhx browser.start --session ${session} --mode headless`);
     });
 
     afterAll(() => {
@@ -127,7 +127,7 @@ describe('browser.lifecycle', () => {
 
     when('[t0] browser.start is called again', () => {
       const result = useThen('start returns constraint error', () =>
-        skillNoThrow(`browser.start --session ${session} --mode HEADLESS`),
+        skillNoThrow(`browser.start --session ${session} --mode headless`),
       );
 
       then('exit code is 2 (constraint)', () => {
@@ -199,7 +199,7 @@ describe('browser.lifecycle', () => {
       });
 
       then('output indicates mode required', () => {
-        expect(result.combined).toMatch(/--mode.*required|HEADFUL|HEADLESS/i);
+        expect(result.combined).toMatch(/--mode.*required|headfull|headless/i);
       });
 
       then('output matches snapshot', () => {

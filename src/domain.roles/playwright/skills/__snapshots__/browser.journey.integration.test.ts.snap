@@ -5,8 +5,8 @@ exports[`browser.journey given: [case1] happy path workflow when: [t0] browser.s
 
 📽️ browser.start
    ├─ session: test-journey
-   ├─ mode: HEADLESS
-   ├─ display: none (HEADLESS draws no window)
+   ├─ mode: headless
+   ├─ display: none (headless draws no window)
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
    ├─ state: .cache/browser.test-journey/ws-endpoint
@@ -131,12 +131,12 @@ exports[`browser.journey given: [case3] session management workflow when: [t5] b
 "
 `;
 
-exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t0] browser.start launches a HEADFUL browser, no --as then: it starts as a ghost 1`] = `
+exports[`browser.journey given: [case4] a clone works a headfull ghost, start to stop when: [t0] browser.start launches a headfull browser, no --as then: it starts as a ghost 1`] = `
 "🦎 lets get some sun
 
 📽️ browser.start
    ├─ session: test-journey-ghost
-   ├─ mode: HEADFUL
+   ├─ mode: headfull
    ├─ display: ghost (off every screen)
    ├─ to show it: cd $REPO && rhx browser.display set --session test-journey-ghost --as shown
    ├─ port: PORT
@@ -150,7 +150,7 @@ exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to 
 "
 `;
 
-exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t1] browser.describe lists its tabs then: it lists one tab 1`] = `
+exports[`browser.journey given: [case4] a clone works a headfull ghost, start to stop when: [t1] browser.describe lists its tabs then: it lists one tab 1`] = `
 "🦎 rock solid
 
 📽️ browser.describe
@@ -162,7 +162,7 @@ exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to 
 "
 `;
 
-exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t2] browser.action runs a playbook on the ghost then: the playbook ran, and left exactly its one cookie 1`] = `
+exports[`browser.journey given: [case4] a clone works a headfull ghost, start to stop when: [t2] browser.action runs a playbook on the ghost then: the playbook ran, and left exactly its one cookie 1`] = `
 "🦎 run playbook
    ├─ file: .cache/test-playbooks/seed-cookie.play.ts
    ├─ tab: 0
@@ -174,7 +174,7 @@ exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to 
 "
 `;
 
-exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t3] browser.snapshot captures the ghost then: it writes each artifact file (a render proof lives in display case12 and case37) 1`] = `
+exports[`browser.journey given: [case4] a clone works a headfull ghost, start to stop when: [t3] browser.snapshot captures the ghost then: it writes each artifact file (a render proof lives in display case12 and case37) 1`] = `
 "🦎 toasty
 
 📽️ browser.snapshot
@@ -200,7 +200,7 @@ exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to 
 "
 `;
 
-exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t4] browser.session set saves the ghost state then: the file holds the seeded cookie, and none but google's own beside it 1`] = `
+exports[`browser.journey given: [case4] a clone works a headfull ghost, start to stop when: [t4] browser.session set saves the ghost state then: the file holds the seeded cookie, and none but google's own beside it 1`] = `
 "🦎 toasty
 
 📽️ browser.session set
@@ -212,7 +212,7 @@ exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to 
 "
 `;
 
-exports[`browser.journey given: [case4] a clone works a HEADFUL ghost, start to stop when: [t5] browser.stop terminates the ghost then: it stops the browser and the Xvfb the start made 1`] = `
+exports[`browser.journey given: [case4] a clone works a headfull ghost, start to stop when: [t5] browser.stop terminates the ghost then: it stops the browser and the Xvfb the start made 1`] = `
 "🦎 suns down
 
 📽️ browser.stop

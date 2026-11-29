@@ -18,4 +18,6 @@ the `--mode` values are lowercase `headfull` and `headless`: same length, same `
 
 | where | what |
 |---|---|
-| — | queued: the mode rename follows the `--as` rename |
+| `get_mode_canonical` (`browser.display.lib.sh`) | casts any accepted form to `headfull` or `headless`; the `--mode` parse and the record read both use it |
+| help, hints, refusals, briefs, tests, snapshots | `headfull` / `headless` throughout |
+| `browser.start` case7 | the prior `HEADLESS` form still parses |

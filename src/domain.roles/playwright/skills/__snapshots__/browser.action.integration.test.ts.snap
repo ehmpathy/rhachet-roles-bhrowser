@@ -74,7 +74,7 @@ exports[`browser.action given: [case6] without browser when: [t0] browser.action
 
 ✋ ConstraintError: no browser found
    context: {"session":"action-no-browser"}
-   hint: start a browser first via: rhx browser.start --session action-no-browser --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session action-no-browser --mode headfull
 "
 `;
 

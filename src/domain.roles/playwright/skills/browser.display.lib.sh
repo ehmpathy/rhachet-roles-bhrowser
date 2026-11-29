@@ -45,6 +45,19 @@ browser_display_init() {
   CHROMIUM_LOG_FILE="$SESSION_DIR/chromium.log"
 }
 
+# named transformer: get the canonical mode for a --mode value (the given value, as given, if it names none)
+# .note = headfull and headless are canonical; HEADFUL, HEADLESS, and headful still parse, so no
+#         extant call or display record breaks. it lives here, beside the record read that needs it;
+#         browser.start sources this lib before it parses --mode
+get_mode_canonical() {
+  local given="$1"
+  case "${given,,}" in
+    headfull | headful) echo "headfull" ;;
+    headless) echo "headless" ;;
+    *) echo "$given" ;;
+  esac
+}
+
 # named transformer: check if a --as value is in the closed set
 is_display_value_valid() {
   local value="$1"
@@ -62,7 +75,7 @@ browser_display_fail_invalid() {
   local given="$1"
   local caller="${2:-start}"
   local flag="--as"
-  local call="rhx browser.start --session $SESSION --mode HEADFUL --as"
+  local call="rhx browser.start --session $SESSION --mode headfull --as"
   local ghost_gloss="off every screen (the default)"
   if [[ "$caller" == "set" ]]; then
     call="rhx browser.display set --session $SESSION --as"
@@ -284,7 +297,7 @@ browser_display_start_xvfb() {
   if [[ "$xvfb_state" == "exited at launch" ]]; then
     echo "   hint: the log tail names the cause; check the Xvfb install (sudo apt-get install --reinstall xvfb), then rerun the start" >&2
   else
-    echo "   hint: Xvfb hung before it chose a display; it was stopped, so rerun the start: $(get_display_cmd_prefix)rhx browser.start --mode HEADFUL --session $SESSION" >&2
+    echo "   hint: Xvfb hung before it chose a display; it was stopped, so rerun the start: $(get_display_cmd_prefix)rhx browser.start --mode headfull --session $SESSION" >&2
   fi
   exit 1
 }
@@ -332,7 +345,7 @@ browser_display_emit_state_lines() {
       echo "   $glyph_last to hide it: $(get_display_cmd_prefix)rhx browser.display set --session $SESSION --as ghost"
       ;;
     *)
-      echo "   $glyph_last display: none (HEADLESS draws no window)"
+      echo "   $glyph_last display: none (headless draws no window)"
       ;;
   esac
 }
@@ -484,13 +497,15 @@ browser_display_read_record() {
   ' "$DISPLAY_RECORD_FILE")
   IFS=$'\x1f' read -r RECORD_MODE RECORD_CHROMIUM_PID RECORD_XVFB_DISPLAY RECORD_XVFB_PID \
     RECORD_X11VNC_PID RECORD_VIEWER_PID <<< "$fields" || true
+  # a record from a prior start may say HEADFUL; read it as the canonical headfull
+  RECORD_MODE="$(get_mode_canonical "$RECORD_MODE")"
 }
 
 # named transformer: the live display state, read from the processes themselves
 # .note = shown needs both halves of the mirror: a viewer closed by hand, or an x11vnc that
 #         died under an open viewer (a frozen frame), reads as ghost
 get_display_state_live() {
-  if [[ "$RECORD_MODE" != "HEADFUL" ]]; then
+  if [[ "$RECORD_MODE" != "headfull" ]]; then
     echo "none"
     return 0
   fi

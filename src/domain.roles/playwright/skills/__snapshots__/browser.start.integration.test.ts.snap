@@ -1,14 +1,14 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`browser.start given: [case1] --mode HEADLESS when: [t0] skill is invoked then: it starts browser and writes wsEndpoint file: stderr 1`] = `""`;
+exports[`browser.start given: [case1] --mode headless when: [t0] skill is invoked then: it starts browser and writes wsEndpoint file: stderr 1`] = `""`;
 
-exports[`browser.start given: [case1] --mode HEADLESS when: [t0] skill is invoked then: it starts browser and writes wsEndpoint file: stdout 1`] = `
+exports[`browser.start given: [case1] --mode headless when: [t0] skill is invoked then: it starts browser and writes wsEndpoint file: stdout 1`] = `
 "🦎 lets get some sun
 
 📽️ browser.start
    ├─ session: start-case1
-   ├─ mode: HEADLESS
-   ├─ display: none (HEADLESS draws no window)
+   ├─ mode: headless
+   ├─ display: none (headless draws no window)
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
    ├─ state: .cache/browser.start-case1/ws-endpoint
@@ -24,11 +24,11 @@ exports[`browser.start given: [case2] without --mode when: [t0] skill is invoked
 "🦎 cold snap
 
 ✋ ConstraintError: --mode required
-   context: {"valid":["HEADFUL","HEADLESS"]}
+   context: {"valid":["headfull","headless"]}
    │
    └─ usage
-      ├─ rhx browser.start --mode HEADFUL
-      └─ rhx browser.start --mode HEADLESS
+      ├─ rhx browser.start --mode headfull
+      └─ rhx browser.start --mode headless
 "
 `;
 
@@ -38,11 +38,11 @@ exports[`browser.start given: [case3] with invalid --mode when: [t0] skill is in
 "🦎 cold snap
 
 ✋ ConstraintError: invalid mode
-   context: {"given":"INVALID","valid":["HEADFUL","HEADLESS"]}
+   context: {"given":"INVALID","valid":["headfull","headless"]}
    │
    └─ usage
-      ├─ rhx browser.start --mode HEADFUL
-      └─ rhx browser.start --mode HEADLESS
+      ├─ rhx browser.start --mode headfull
+      └─ rhx browser.start --mode headless
 "
 `;
 
@@ -55,9 +55,9 @@ exports[`browser.start given: [case4] --refresh kills extant browser when: [t0] 
 
 📽️ browser.start
    ├─ session: start-case4
-   ├─ mode: HEADLESS
+   ├─ mode: headless
    ├─ refresh: prior browser and its display stopped
-   ├─ display: none (HEADLESS draws no window)
+   ├─ display: none (headless draws no window)
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
    ├─ state: .cache/browser.start-case4/ws-endpoint
@@ -76,11 +76,11 @@ exports[`browser.start given: [case5] --help when: [t0] browser.start is called 
 
 📽️ browser.start --help
    ├─ purpose: start a persistent browser for automation
-   ├─ usage: browser.start --mode HEADFUL|HEADLESS [--as ghost|shown] [--session NAME] [--refresh]
+   ├─ usage: browser.start --mode headfull|headless [--as ghost|shown] [--session NAME] [--refresh]
    └─ options
       ├─ --help: show this message
-      ├─ --mode: HEADFUL (a real window) or HEADLESS (no window) (required)
-      ├─ --as: ghost (off every screen, the default) or shown (on your screen; a clone starts ghost, then shows it via browser.display when it needs you); HEADLESS ignores it
+      ├─ --mode: headfull (a real window) or headless (no window) (required)
+      ├─ --as: ghost (off every screen, the default) or shown (on your screen; a clone starts ghost, then shows it via browser.display when it needs you); headless ignores it
       ├─ --session NAME: browser session name (default: default)
       └─ --refresh: kill the extant browser before a new one starts
 "
@@ -93,9 +93,9 @@ exports[`browser.start given: [case6] --refresh on a clean session when: [t0] br
 
 📽️ browser.start
    ├─ session: start-case6
-   ├─ mode: HEADLESS
+   ├─ mode: headless
    ├─ refresh: no prior browser
-   ├─ display: none (HEADLESS draws no window)
+   ├─ display: none (headless draws no window)
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
    ├─ state: .cache/browser.start-case6/ws-endpoint
