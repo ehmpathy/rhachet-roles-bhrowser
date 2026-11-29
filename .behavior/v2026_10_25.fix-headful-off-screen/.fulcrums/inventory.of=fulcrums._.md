@@ -1,6 +1,6 @@
 # fulcrums — fix-headful-off-screen
 
-axis: `case` (occurrence). 19 cases, each with an entry file.
+axis: `case` (occurrence). 20 cases, each with an entry file.
 
 risk: one scale. **high** = the guess, if wrong, touches a credential or a prod write. **low** = it touches neither. rework cost lives in the rework cell, not here. each entry's `.risk` section holds the why.
 
@@ -16,6 +16,7 @@ risk: one scale. **high** = the guess, if wrong, touches a credential or a prod 
 | F17-dispute-5.3-i001-output-taste-and-walls | dispute 5.3 i001 points: stop's `none` lines, part names, hint shape, the untested ssh lead, acceptance (barred), the describe timeout | clean | low | best-guessed | 80% |
 | F18-dispute-5.3-i002-coverage-past-the-wish-and-repo-shapes | dispute 5.3 i002 points: mirror survivor tests, glyph pins, two start snaps, a real page on the ghost journey, skills across a switch, a help example; refute the help reword revert | clean | low | best-guessed | 80% |
 | F19-dispute-5.3-i003-word-choices-and-unreachable-paths | dispute 5.3 i003 points: the failloud handler pin, "your screen", the interrupt's class, Xvfb spellings; refute the path-redaction revert | clean | low | best-guessed | 80% |
+| F20-quote-resnap-so-ci-snapshots-can-fail | quote `$RESNAP` in the npm jest commands: unquoted, every ci run re-snaps, so no snapshot can fail | clean | low | best-guessed | 90% |
 | F6-route-size-past-nano | the switch reshapes the route past nano | dirty | low | **reserved for the commander** | 70% |
 | F7-who-may-turn-shown | may a clone turn a session shown, or only the commander | clean | low | **reserved for the commander** | 60% |
 | F8-refute-blockers-that-read-absent-content | dispute two i005 experience-coverage blockers that cite present text as absent | clean | low | best-guessed | 95% |
