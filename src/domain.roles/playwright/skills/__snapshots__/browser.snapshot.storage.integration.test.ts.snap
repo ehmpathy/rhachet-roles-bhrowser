@@ -29,7 +29,7 @@ exports[`browser.snapshot.storage given: [case3] without browser when: [t0] skil
 
 ✋ ConstraintError: no browser found
    context: {"session":"snapshot-storage-no-browser"}
-   hint: start a browser first via: rhx browser.start --session snapshot-storage-no-browser --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session snapshot-storage-no-browser --mode headfull
 "
 `;
 
@@ -50,5 +50,13 @@ exports[`browser.snapshot.storage given: [case4] --help when: [t0] skill is invo
       ├─ --url 'pattern': verify tab URL contains pattern
       ├─ --session NAME: browser session name (default: default)
       └─ --output PATH: output directory prefix
+"
+`;
+
+exports[`browser.snapshot.storage given: [case5] a tab on about:blank (an opaque origin) when: [t0] skill is invoked on that tab then: it exits 0 and writes empty stores, since an opaque origin holds none: stdout 1`] = `
+"🦎 toasty
+
+📽️ browser.snapshot storage
+   └─ .cache/browser.snapshot-storage-case5/snapshot.ISOTIME.tabN/snapshot.storage.json
 "
 `;

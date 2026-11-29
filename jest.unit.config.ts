@@ -31,6 +31,8 @@ const config: Config = {
     '!**/*.acceptance.test.ts',
     '!**/*.integration.test.ts',
     '!**/.yalc/**',
+    '!**/.agent/.actors/**', // an enrolled actor's brain dir; not repo source
+    '!**/.claude/**', // the actor's claude dir; its plugins carry tests of their own
   ],
   setupFilesAfterEnv: ['./jest.unit.env.ts'],
 

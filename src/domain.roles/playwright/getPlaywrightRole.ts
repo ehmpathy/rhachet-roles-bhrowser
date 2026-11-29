@@ -20,13 +20,7 @@ export const ROLE_PLAYWRIGHT: Role = Role.build({
   },
   hooks: {
     onBrain: {
-      onBoot: [
-        {
-          command:
-            './node_modules/.bin/rhachet roles boot --repo bhrowser --role playwright',
-          timeout: 'PT60S',
-        },
-      ],
+      onBoot: [],
     },
   },
 });

@@ -5,14 +5,16 @@ exports[`browser.lifecycle given: [case1] no browser active when: [t0] browser.s
 
 📽️ browser.start
    ├─ session: test-lifecycle
-   ├─ mode: HEADLESS
+   ├─ mode: headless
+   ├─ display: none (headless draws no window)
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
    ├─ state: .cache/browser.test-lifecycle/ws-endpoint
+   ├─ log: .cache/browser.test-lifecycle/chromium.log
    │
-   ├─ tests will auto-discover and reuse this window
+   ├─ tests will auto-discover and reuse this browser
    │
-   └─ to stop: rhx browser.stop --session test-lifecycle
+   └─ to stop: cd $REPO && rhx browser.stop --session test-lifecycle
 "
 `;
 
@@ -36,6 +38,8 @@ exports[`browser.lifecycle given: [case1] no browser active when: [t2] browser.s
    ├─ port: PORT
    │
    ├─ browser: stopped
+   ├─ mirror: none
+   ├─ xvfb: none
    └─ state: removed
 "
 `;
@@ -54,7 +58,7 @@ exports[`browser.lifecycle given: [case3] browser not active when: [t0] browser.
 
 ✋ ConstraintError: no browser found
    context: {"session":"test-lifecycle"}
-   hint: start a browser first via: rhx browser.start --session test-lifecycle --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session test-lifecycle --mode headfull
 "
 `;
 
@@ -62,10 +66,10 @@ exports[`browser.lifecycle given: [case4] start requires explicit mode when: [t0
 "🦎 cold snap
 
 ✋ ConstraintError: --mode required
-   context: {"valid":["HEADFUL","HEADLESS"]}
+   context: {"valid":["headfull","headless"]}
    │
    └─ usage
-      ├─ rhx browser.start --mode HEADFUL
-      └─ rhx browser.start --mode HEADLESS
+      ├─ rhx browser.start --mode headfull
+      └─ rhx browser.start --mode headless
 "
 `;

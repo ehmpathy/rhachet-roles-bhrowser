@@ -13,7 +13,7 @@ describe('browser.snapshot.network', () => {
 
     beforeAll(() => {
       stopBrowser(session);
-      skillFull(`browser.start --mode HEADLESS --session ${session}`);
+      skillFull(`browser.start --mode headless --session ${session}`);
     });
 
     afterAll(() => {

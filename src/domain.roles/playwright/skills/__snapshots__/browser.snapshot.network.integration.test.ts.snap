@@ -29,7 +29,7 @@ exports[`browser.snapshot.network given: [case3] without browser when: [t0] skil
 
 ✋ ConstraintError: no browser found
    context: {"session":"snapshot-network-no-browser"}
-   hint: start a browser first via: rhx browser.start --session snapshot-network-no-browser --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session snapshot-network-no-browser --mode headfull
 "
 `;
 

@@ -69,7 +69,7 @@ get_tree_prefix() {
   echo "   │  ├─"
 }
 
-# named transformer: format items as tree list
+# named orchestrator: emit items as a tree list, one line per item
 format_as_tree_list() {
   local items=("$@")
   local count=${#items[@]}
@@ -218,7 +218,7 @@ run_noncritical_subskill() {
   if is_malfunction_exit "$exit_code"; then
     echo "🦎 cold snap" >&2
     echo "" >&2
-    echo "✋ MalfunctionError: browser.snapshot.$skill failed" >&2
+    echo "💥 MalfunctionError: browser.snapshot.$skill failed" >&2
     echo "   hint: check sub-skill output above for details" >&2
     exit 1
   fi

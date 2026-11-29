@@ -15,19 +15,25 @@ persist authentication across browser sessions via playwright's `storageState`.
 ### save session after authentication
 
 ```typescript
-// after login completes
+// after login completes: write to a fixed, owner-only path via temp file + rename,
+// so no cwd change moves the file and no interrupted write leaves half a json
+const authStatePath = path.join(os.homedir(), '.cache', 'auth-state.json');
 const storageState = await context.storageState();
-await fs.writeFile('./auth-state.json', JSON.stringify(storageState, null, 2));
+await fs.writeFile(`${authStatePath}.tmp`, JSON.stringify(storageState, null, 2), { mode: 0o600 });
+await fs.rename(`${authStatePath}.tmp`, authStatePath);
 ```
+
+the file holds live credentials in plaintext; move it to secure storage (see `### secure storage` below).
 
 ### restore session in new browser
 
 ```typescript
 // new browser instance, same auth
 const context = await browser.newContext({
-  storageState: './auth-state.json',
+  storageState: authStatePath,
 });
-// all cookies, localStorage, sessionStorage restored
+// cookies and localStorage restored; sessionStorage is never in storageState,
+// so auth kept only in sessionStorage must be re-established
 ```
 
 ## .storage state contents
@@ -60,9 +66,12 @@ const context = await browser.newContext({
 ## .workflow: captcha handoff
 
 ```bash
-# 1. human session (headful)
-browser.start --session human --mode HEADFUL
-# human navigates to login, solves captcha, authenticates
+# 1. human session (headful): the robot starts a ghost
+browser.start --session human --mode headfull
+# robot shows it on the human's screen, and asks them to log in
+browser.display set --session human --as shown
+# human navigates to login, solves captcha, authenticates, and tells the robot
+browser.display set --session human --as ghost
 
 # 2. export auth state
 browser.session get --session human --into ./auth-state.json
@@ -71,7 +80,7 @@ browser.session get --session human --into ./auth-state.json
 browser.stop --session human
 
 # 4. robot session (headless)
-browser.start --session robot --mode HEADLESS
+browser.start --session robot --mode headless
 browser.session set --session robot --from ./auth-state.json
 
 # 5. robot works with human's auth

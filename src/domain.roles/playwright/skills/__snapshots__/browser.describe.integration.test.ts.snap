@@ -19,7 +19,7 @@ exports[`browser.describe given: [case2] without browser when: [t0] skill is inv
 
 ✋ ConstraintError: no browser found
    context: {"session":"describe-case2"}
-   hint: start a browser first via: rhx browser.start --session describe-case2 --mode HEADFUL
+   hint: start a browser first via: rhx browser.start --session describe-case2 --mode headfull
 "
 `;
 

@@ -21,7 +21,7 @@ automation must survive disconnection and recover state.
 
 ```bash
 # browser stores ws-endpoint on start
-browser.start --session $SESSION --mode HEADLESS
+browser.start --session $SESSION --mode headless
 # writes to: .cache/browser.$SESSION/ws-endpoint
 
 # reconnect via stored endpoint
@@ -135,7 +135,7 @@ const setActionWithReconnect = async (
 
 ```bash
 # each task gets own session
-browser.start --session task-001 --mode HEADLESS
+browser.start --session task-001 --mode headless
 browser.action --session task-001 --play task.play.ts
 browser.stop --session task-001
 

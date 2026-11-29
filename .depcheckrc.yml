@@ -1,3 +1,7 @@
+ignorePatterns:
+  # an enrolled actor's dirs; not repo source
+  - .agent/.actors
+  - .claude
 ignores:
   - depcheck
   - declapract
@@ -26,5 +30,6 @@ ignores:
   - rhachet-roles-rhachet
   - rhachet-brains-xai
   - rhachet-brains-fireworksai
+  - rhachet-brains-openrouter
   - playwright
   - test-fns

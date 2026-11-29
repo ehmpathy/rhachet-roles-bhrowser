@@ -39,8 +39,10 @@ if (
  * .what = source credentials from keyrack for test env
  * .why =
  *   - auto-inject keys into process.env
- *   - fail fast with helpful error if keyrack locked or keys absent
+ * .note = lenient, as the integration env: the keyrack extends every enrolled role's keys
+ *         (e.g. the review brain's OPENROUTER_API_KEY), which no acceptance test reads;
+ *         a test that needs a key fails fast on its own, with a ConstraintError and hint
  */
 const keyrackYmlPath = join(process.cwd(), '.agent/keyrack.yml');
 if (existsSync(keyrackYmlPath))
-  keyrack.source({ env: 'test', owner: 'ehmpath', mode: 'strict' });
+  keyrack.source({ env: 'test', owner: 'ehmpath', mode: 'lenient' });

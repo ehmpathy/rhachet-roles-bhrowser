@@ -83,9 +83,21 @@ const extractStorageState = async (page: Page): Promise<StorageState> => {
         );
       }
 
+      // transformer: fold a store into {key: value}, or {} where the document holds no store
+      // .note = a document with an opaque origin (about:blank, data:) has no storage, so the
+      //         access itself throws SecurityError; empty is the truth there. any other error throws
+      function asStorageObjectOfDocument(input) {
+        try {
+          return asStorageObject({ store: input.getStore() });
+        } catch (error) {
+          if (error && error.name === 'SecurityError') return {};
+          throw error;
+        }
+      }
+
       return {
-        localStorage: asStorageObject({ store: localStorage }),
-        sessionStorage: asStorageObject({ store: sessionStorage }),
+        localStorage: asStorageObjectOfDocument({ getStore: function() { return localStorage; } }),
+        sessionStorage: asStorageObjectOfDocument({ getStore: function() { return sessionStorage; } }),
       };
     })()
   `) as Promise<StorageState>; // .note = cast required: page.evaluate returns unknown; shape validated by browser code above

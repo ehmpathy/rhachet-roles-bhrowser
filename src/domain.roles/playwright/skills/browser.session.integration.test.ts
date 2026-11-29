@@ -1,6 +1,9 @@
-import { given, then, useThen, when } from 'test-fns';
+import { given, then, useBeforeAll, useThen, when } from 'test-fns';
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { asActionResult } from './.test/infra/asActionResult';
+import { asCookieKeysBesideGoogle } from './.test/infra/asCookieKeysBesideGoogle';
+import { asOutputWithCookieCountBesideGoogle } from './.test/infra/asOutputWithCookieCountBesideGoogle';
 import {
   asStableSnapshot,
   CACHE_ROOT,
@@ -10,6 +13,7 @@ import {
   skillNoThrow,
   stopBrowser,
 } from './.test/infra/browser';
+import { setSeedCookiePlaybook } from './.test/infra/setSeedCookiePlaybook';
 
 /**
  * .what = integration tests for browser.session skill
@@ -230,13 +234,21 @@ describe('browser.session', () => {
   });
 
   given('[case4] set from @storage with active browser', () => {
-    beforeAll(() => {
-      // clean up any prior state
+    const seedPlaybookPath = `${CACHE_ROOT}/test-playbooks/seed-cookie.play.ts`;
+
+    const scene = useBeforeAll(async () => {
+      // clean up any prior run
       stopBrowser(session);
-      // .note = rhxNoThrow never throws; rm -rf is idempotent (no error if file absent)
-      rhxNoThrow(`rm -rf ${storageStateFile}`);
+      // .note = rhx throws on a non-zero exit; rm -rf exits 0 on an absent file, so only a real failure throws
+      rhx(`rm -rf "${storageStateFile}"`);
       // start browser
-      rhx(`rhx browser.start --session ${session} --mode HEADLESS`);
+      rhx(`rhx browser.start --session ${session} --mode headless`);
+      // seed exactly one known cookie, so the export has a known count to prove
+      setSeedCookiePlaybook({ playbookPath: seedPlaybookPath });
+      const seeded = skillFull(
+        `browser.action --session ${session} --play ${seedPlaybookPath}`,
+      );
+      return { seeded };
     });
 
     afterAll(() => {
@@ -248,9 +260,31 @@ describe('browser.session', () => {
         skillFull(`browser.session set --session ${session} --from @storage`),
       );
 
+      then('the seed playbook left exactly its one cookie', () => {
+        expect(asActionResult({ stdout: scene.seeded.stdout })).toEqual({
+          cookies: 1,
+        });
+      });
+
       then('exit code is 0', () => {
         expect(result.exitCode).toBe(0);
       });
+
+      then(
+        "it exports the seeded cookie, and none but google's own beside it",
+        () => {
+          const content = JSON.parse(readFileSync(storageStateFile, 'utf-8'));
+          expect(
+            asOutputWithCookieCountBesideGoogle({
+              output: result.stdout,
+              cookies: content.cookies,
+            }),
+          ).toContain('cookies: 1\n');
+          expect(
+            asCookieKeysBesideGoogle({ cookies: content.cookies }),
+          ).toEqual([['seed', 'example.com']]);
+        },
+      );
 
       then('output contains turtle vibe', () => {
         expect(result.stdout).toContain('🦎');
@@ -265,7 +299,13 @@ describe('browser.session', () => {
       });
 
       then('output matches snapshot', () => {
-        expect(asStableSnapshot(result.stdout)).toMatchSnapshot();
+        const content = JSON.parse(readFileSync(storageStateFile, 'utf-8'));
+        expect(
+          asOutputWithCookieCountBesideGoogle({
+            output: asStableSnapshot(result.stdout),
+            cookies: content.cookies,
+          }),
+        ).toMatchSnapshot();
       });
     });
   });

@@ -10,6 +10,8 @@ exports[`browser.stop given: [case1] with active browser when: [t0] skill is inv
    ├─ port: PORT
    │
    ├─ browser: stopped
+   ├─ mirror: none
+   ├─ xvfb: none
    └─ state: removed
 "
 `;
@@ -24,6 +26,8 @@ exports[`browser.stop given: [case2] without browser (idempotent) when: [t0] ski
    ├─ port: PORT
    │
    ├─ browser: no browser found
+   ├─ mirror: none
+   ├─ xvfb: none
    └─ state: no state file
 "
 `;
@@ -38,6 +42,48 @@ exports[`browser.stop given: [case3] --help when: [t0] browser.stop is called wi
    ├─ usage: browser.stop [--session NAME]
    └─ options
       ├─ --help: show this message
-      └─ --session NAME: browser session name (default: default)
+      ├─ --session NAME: browser session name (default: default)
+      └─ run it from the directory the session started in; from any other, it exits 2 and leaves the browser alone
+"
+`;
+
+exports[`browser.stop given: [case4] the browser outlives its kill when: [t0] skill is invoked then: it exits 1 before any success line, and keeps the state for a rerun: stderr 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: the browser survived its stop
+   context: {"session":"stop-case4","port":PORT}
+   hint: if a rerun fails too, find the holder via fuser -v PORT/tcp; rerun it: cd $REPO && rhx browser.stop --session stop-case4
+"
+`;
+
+exports[`browser.stop given: [case4] the browser outlives its kill when: [t0] skill is invoked then: it exits 1 before any success line, and keeps the state for a rerun: stdout 1`] = `""`;
+
+exports[`browser.stop given: [case4] the browser outlives its kill when: [t1] skill is rerun with a kill that works then: it stops the browser, as the hint says: stdout 1`] = `
+"🦎 suns down
+
+📽️ browser.stop
+   ├─ session: stop-case4
+   ├─ port: PORT
+   │
+   ├─ browser: stopped
+   ├─ mirror: none
+   ├─ xvfb: none
+   └─ state: removed
+"
+`;
+
+exports[`browser.stop given: [case5] a stale endpoint with no record, and a browser on its port this session never started when: [t0] skill is invoked then: it leaves the browser alive, says so, and never reports it stopped: stderr 1`] = `""`;
+
+exports[`browser.stop given: [case5] a stale endpoint with no record, and a browser on its port this session never started when: [t0] skill is invoked then: it leaves the browser alive, says so, and never reports it stopped: stdout 1`] = `
+"🦎 suns down
+
+📽️ browser.stop
+   ├─ session: stop-case5
+   ├─ port: PORT
+   │
+   ├─ browser: not this session's (another browser holds the port; left alone)
+   ├─ mirror: none
+   ├─ xvfb: none
+   └─ state: removed
 "
 `;

@@ -1,7 +1,10 @@
 import { given, then, when } from 'test-fns';
 
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import {
   asStableSnapshot,
+  CACHE_ROOT,
   skillFull,
   skillNoThrow,
   stopBrowser,
@@ -13,7 +16,7 @@ describe('browser.snapshot.storage', () => {
 
     beforeAll(() => {
       stopBrowser(session);
-      skillFull(`browser.start --mode HEADLESS --session ${session}`);
+      skillFull(`browser.start --mode headless --session ${session}`);
     });
 
     afterAll(() => {
@@ -66,6 +69,60 @@ describe('browser.snapshot.storage', () => {
         expect(asStableSnapshot(result.stderr)).toMatchSnapshot('stderr');
         expect(result.combined).toMatch(/no browser found/i);
       });
+    });
+  });
+
+  given('[case5] a tab on about:blank (an opaque origin)', () => {
+    const session = 'snapshot-storage-case5';
+    const playbookPath = path.join(
+      CACHE_ROOT,
+      'test-playbooks',
+      'goto-blank.play.ts',
+    );
+
+    beforeAll(() => {
+      stopBrowser(session);
+      mkdirSync(path.dirname(playbookPath), { recursive: true });
+      writeFileSync(
+        playbookPath,
+        `
+import type { Page } from 'playwright';
+export const action = async (input: { page: Page }) => {
+  await input.page.goto('about:blank');
+  return { url: input.page.url() };
+};
+`.trim(),
+      );
+      skillFull(`browser.start --mode headless --session ${session}`);
+      skillFull(`browser.action --session ${session} --play ${playbookPath}`);
+    });
+
+    afterAll(() => {
+      stopBrowser(session);
+    });
+
+    when('[t0] skill is invoked on that tab', () => {
+      then(
+        'it exits 0 and writes empty stores, since an opaque origin holds none',
+        () => {
+          // .note = a read of localStorage on an opaque origin throws SecurityError; the skill reads it as empty
+          const result = skillNoThrow(
+            `browser.snapshot storage --tab 0 --url 'about:blank' --session ${session}`,
+          );
+          expect(result.exitCode).toBe(0);
+          expect(result.stderr).toEqual('');
+          expect(asStableSnapshot(result.stdout)).toMatchSnapshot('stdout');
+          // .decode = the last tree line names the written file
+          const outputFile = result.stdout.match(
+            /└─ (\S+snapshot\.storage\.json)/,
+          )?.[1];
+          expect(outputFile).toBeDefined();
+          expect(JSON.parse(readFileSync(outputFile!, 'utf-8'))).toEqual({
+            localStorage: {},
+            sessionStorage: {},
+          });
+        },
+      );
     });
   });
 
