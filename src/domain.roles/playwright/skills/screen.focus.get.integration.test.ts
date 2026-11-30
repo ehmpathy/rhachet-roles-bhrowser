@@ -417,17 +417,23 @@ describe('screen.focus.get', () => {
   });
 
   given('[case8] a live process launched toward a screen', () => {
-    const sleeper = useBeforeAll(async () =>
-      spawn('sleep', ['30'], {
-        env: { ...process.env, DISPLAY: ':42', WAYLAND_DISPLAY: '' },
-        stdio: 'ignore',
+    // .note = the process rides inside an object: useBeforeAll wraps what it returns, and a
+    //         bare ChildProcess loses its methods through that wrap
+    const sleeper = useBeforeAll(
+      async (): Promise<{ child: ChildProcess }> => ({
+        child: spawn('sleep', ['30'], {
+          env: { ...process.env, DISPLAY: ':42', WAYLAND_DISPLAY: '' },
+          stdio: 'ignore',
+        }),
       }),
     );
-    afterAll(() => sleeper.kill('SIGTERM'));
+    afterAll(() => sleeper.child.kill('SIGTERM'));
 
     when('[t0] the read runs with --pid', () => {
       then('it names the screen that process was launched toward', () => {
-        const result = skillNoThrow(`screen.focus.get --pid ${sleeper.pid}`);
+        const result = skillNoThrow(
+          `screen.focus.get --pid ${sleeper.child.pid}`,
+        );
         expect(result.exitCode).toBe(0);
         expect(result.stdout).toContain('DISPLAY: :42');
         expect(result.stdout).toContain('WAYLAND_DISPLAY: (unset)');
