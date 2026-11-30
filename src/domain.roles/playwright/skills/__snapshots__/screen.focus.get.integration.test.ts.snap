@@ -1,0 +1,57 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`screen.focus.get given: [case10] a request for help when: [t0] the read runs with --help then: it shows usage, each flag, and the proof recipe: stdout 1`] = `
+"🦎 lets get some sun...
+
+📽️ screen.focus.get --help
+   ├─ purpose: get which window has focus on a host screen, and how many windows it draws
+   ├─ usage: screen.focus.get [--display :N] [--names] | --pid PID
+   └─ options
+      ├─ --help: show this message
+      ├─ --display :N: the X screen to read (default: $DISPLAY)
+      ├─ --names: show window names, not their hashes (private: never paste them)
+      ├─ --pid PID: the screen and bus a process was launched toward
+      └─ a proof of no focus theft: run it, run the headful start, run it again; equal reads = no theft. e.g. rhx screen.focus.get; rhx browser.start --mode headfull; rhx screen.focus.get
+"
+`;
+
+exports[`screen.focus.get given: [case1] an X screen that draws no window when: [t0] the read runs against it then: it names no active window and zero viewable windows: stdout 1`] = `
+"🦎 heres the view
+
+📽️ screen.focus.get
+   └─ x11: :N
+      ├─ active: none
+      └─ viewable windows: 0
+"
+`;
+
+exports[`screen.focus.get given: [case2] an X screen that draws one named window when: [t0] the read runs with no flag then: it counts the window and shows its name only as a hash: stdout 1`] = `
+"🦎 heres the view
+
+📽️ screen.focus.get
+   └─ x11: :N
+      ├─ active: none
+      └─ viewable windows: 1
+         └─ 0xID name#HASH
+"
+`;
+
+exports[`screen.focus.get given: [case3] a wayland compositor with two windows, one activated when: [t0] the read runs with no flag then: it names the activated window and counts both, names hashed: stdout 1`] = `
+"🦎 heres the view
+
+📽️ screen.focus.get
+   └─ wayland: wayland-fake
+      ├─ activated: name#HASH
+      └─ toplevel windows: 2
+         ├─ name#HASH [activated]
+         └─ name#HASH []
+"
+`;
+
+exports[`screen.focus.get given: [case4] a wayland compositor that offers neither window-list protocol when: [t0] the read runs then: it exits 2 and names the absent protocols: stderr 1`] = `
+"
+✋ ConstraintError: the compositor offers no window-list protocol this read speaks
+   cause: absent: ext_foreign_toplevel_list_v1, zcosmic_toplevel_info_v1
+   hint: this read speaks ext_foreign_toplevel_list_v1 + zcosmic_toplevel_info_v1 (cosmic); on X, pass --display
+"
+`;
