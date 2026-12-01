@@ -41,8 +41,8 @@ exports[`browser.action given: [case4] playbook with error when: [t0] browser.ac
    ├─ error: UnexpectedCodePathError: intentional test error
    ├─ context: {"hint":"test playbook designed to fail"}
    └─ stack:     at action ($REPO/error-playbook.play.ts:6:9)
-          at executeAction ($REPO/browser.action.ts:75:24)
-          at runBrowserAction ($REPO/browser.action.ts:105:11)
+          at executeAction ($REPO/browser.action.ts:76:24)
+          at runBrowserAction ($REPO/browser.action.ts:108:11)
 "
 `;
 

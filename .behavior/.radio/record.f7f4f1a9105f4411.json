@@ -1,0 +1,19 @@
+{
+  "key": "f7f4f1a9105f4411",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "rhachet"
+  },
+  "exid": null,
+  "title": "fix: require cycles in weave/enweaveOne* (and stale helpful-errors, domain-objects pins)",
+  "description": "## what\n\nrhachet@1.55.0 ships require cycles that dpdm reports in any consumer that walks node_modules (the declapract `test:lint:cycles` check, `.dpdmrc.yaml exclude: []`):\n\n- `dist/domain.operations/weave/enweaveOneStitcher.js` <-> `enweaveOneChoice.js`, `enweaveOneCycle.js`, `enweaveOneFanout.js`, `enweaveOneRoute.js`\n\nit also pins older deps whose own cycles reach consumers only through rhachet:\n\n- `helpful-errors@1.5.3`: `HelpfulError.js` <-> `withHelpfulError.js`\n- `domain-objects@0.31.9`: `DomainObject.js` <-> `hydrate/hydrateNestedDomainObjects.js` (+ `inherit/isOfDomainObject.js`)\n\n## why\n\neach `rhachet-roles-*` package imports `Role` / `RoleRegistry` from rhachet, so dpdm walks into it. consumers must add a `.dpdmrc.yaml` exclude for rhachet (seen in rhachet-roles-bhrowser and rhachet-roles-ghlitch) to keep lint green.\n\n## the shape of the fix\n\n- break the enweaveOne* cycle: lift the shared dispatch into its own module, or inject the per-kind weavers into enweaveOneStitcher\n- bump helpful-errors and domain-objects to versions without the cycle (consumers already pin helpful-errors@1.7.5 and domain-objects@0.34.0, both clean)\n- then consumers drop their `\\.pnpm/rhachet@` exclude",
+  "status": null,
+  "via": "gh.issues",
+  "auth": null,
+  "idem": null,
+  "heldSeq": 1,
+  "recordStatus": "DROPPED",
+  "reason": "dropped: duplicate of ehmpathy/rhachet#729 (open), which already asks to break the weave/enweaveOne* require cycle; cite #729 instead",
+  "deliveredExid": null
+}
