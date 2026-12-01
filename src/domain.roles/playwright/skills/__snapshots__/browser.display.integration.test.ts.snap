@@ -65,16 +65,16 @@ exports[`browser.display given: [case2] an invalid --as value when: [t2] --as wi
 "
 `;
 
-exports[`browser.display given: [case2] an invalid --as value when: [t10] browser.start --display shown (the retired flag) then: it exits 2 and names --as, before any process; never a silent ghost 1`] = `
+exports[`browser.display given: [case2] an invalid --as value when: [t3] browser.display get --session with no value then: it exits 2 and names --session, not an unbound variable 1`] = `
 "🦎 cold snap
 
-✋ ConstraintError: --display is not a flag this skill reads
-   context: {"flag":"--display","valid":["--mode","--session","--refresh","--as"]}
-   hint: ghost|shown goes after --as, e.g. rhx browser.start --mode headfull --as shown; run with --help to see each flag
+✋ ConstraintError: --session needs a value
+   context: {"flag":"--session"}
+   hint: pass a value after it, e.g. --session <value>; run with --help to see what it takes
 "
 `;
 
-exports[`browser.display given: [case2] an invalid --as value when: [t3] browser.display get --session with no value then: it exits 2 and names --session, not an unbound variable 1`] = `
+exports[`browser.display given: [case2] an invalid --as value when: [t4] browser.describe --session with no value then: it exits 2 and names --session, not an unbound variable 1`] = `
 "🦎 cold snap
 
 ✋ ConstraintError: --session needs a value
@@ -89,15 +89,6 @@ exports[`browser.display given: [case2] an invalid --as value when: [t5] browser
 ✋ ConstraintError: --play needs a value
    context: {"flag":"--play"}
    hint: pass a value after it, e.g. --play <value>; run with --help to see what it takes
-"
-`;
-
-exports[`browser.display given: [case2] an invalid --as value when: [t4] browser.describe --session with no value then: it exits 2 and names --session, not an unbound variable 1`] = `
-"🦎 cold snap
-
-✋ ConstraintError: --session needs a value
-   context: {"flag":"--session"}
-   hint: pass a value after it, e.g. --session <value>; run with --help to see what it takes
 "
 `;
 
@@ -134,6 +125,15 @@ exports[`browser.display given: [case2] an invalid --as value when: [t9] browser
 ✋ ConstraintError: --session needs a value
    context: {"flag":"--session"}
    hint: pass a value after it, e.g. --session <value>; run with --help to see what it takes
+"
+`;
+
+exports[`browser.display given: [case2] an invalid --as value when: [t10] browser.start --display shown (the retired flag) then: it exits 2 and names --as, before any process; never a silent ghost 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --display is not a flag this skill reads
+   context: {"flag":"--display","valid":["--mode","--session","--refresh","--as"]}
+   hint: ghost|shown goes after --as, e.g. rhx browser.start --mode headfull --as shown; run with --help to see each flag
 "
 `;
 

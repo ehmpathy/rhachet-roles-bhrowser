@@ -5,6 +5,7 @@
 import { BadRequestError } from 'helpful-errors';
 
 import {
+  asPlaybookModuleUrl,
   type ConnectedBrowser,
   connectToBrowser,
   getCliArg,
@@ -91,8 +92,10 @@ const runBrowserAction = async (args: {
   session: string;
 }): Promise<void> => {
   try {
-    // dynamic import of playbook module
-    const playbookModule = await import(args.playbook);
+    // dynamic import of playbook module, as a file url anchored at the caller's cwd
+    const playbookModule = await import(
+      asPlaybookModuleUrl({ playbook: args.playbook, cwd: process.cwd() })
+    );
     if (typeof playbookModule.action !== 'function') {
       BadRequestError.throw('playbook must export an action function', {
         playbook: args.playbook,

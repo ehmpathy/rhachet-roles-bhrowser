@@ -2,6 +2,10 @@ ignorePatterns:
   # an enrolled actor's dirs; not repo source
   - .agent/.actors
   - .claude
+  - .agent/.cache
+  - .temp
+  - .agent/repo=*
+  - "!.agent/repo=.this"
 ignores:
   - depcheck
   - declapract
@@ -33,3 +37,10 @@ ignores:
   - rhachet-brains-openrouter
   - playwright
   - test-fns
+  - "@/*"
+  - "@/.*"
+  - rhachet*
+  - declastruct-aws
+  - declastruct-unix-network
+  - type-fns
+  - yaml

@@ -6,6 +6,7 @@ import * as fs from 'fs';
 import { BadRequestError, UnexpectedCodePathError } from 'helpful-errors';
 import * as path from 'path';
 import { chromium, type Page } from 'playwright';
+import * as url from 'url';
 
 // type alias: connected browser instance
 export type ConnectedBrowser = Awaited<
@@ -400,6 +401,17 @@ export const getCliArg = (input: {
   if (flagIndex < 0) return undefined;
   return input.args[flagIndex + 1];
 };
+
+/**
+ * .what = cast a playbook path into a module url that `import()` loads as a file
+ * .why = `import()` reads a path that does not start with `./` (e.g. `.temp/x.play.ts`) as a
+ *        package name; anchor it at the caller's cwd (where browser.action.sh checked the file
+ *        exists), so the load never depends on the caller's tsconfig `baseUrl`
+ */
+export const asPlaybookModuleUrl = (input: {
+  playbook: string;
+  cwd: string;
+}): string => url.pathToFileURL(path.resolve(input.cwd, input.playbook)).href;
 
 /**
  * .what = check if CLI flag is present in argv array

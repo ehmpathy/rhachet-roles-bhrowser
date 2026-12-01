@@ -90,8 +90,8 @@ exports[`browser.journey given: [case2] blocked state workflow when: [t2] browse
    ├─ error: UnexpectedCodePathError: simulated playbook failure
    ├─ context: {"hint":"test playbook designed to fail"}
    └─ stack:     at action ($REPO/fail.play.ts:4:9)
-          at executeAction ($REPO/browser.action.ts:75:24)
-          at runBrowserAction ($REPO/browser.action.ts:105:11)
+          at executeAction ($REPO/browser.action.ts:76:24)
+          at runBrowserAction ($REPO/browser.action.ts:108:11)
 "
 `;
 
