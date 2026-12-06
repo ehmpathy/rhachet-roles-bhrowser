@@ -1,0 +1,150 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`browser journey from a clean box given: [case1] a fresh pnpm consumer with bhrowser/playwright enrolled, no playwright or tsx dep, no chromium when: [t0] the clone runs browser.start then: the nudge matches its snapshot 1`] = `
+"
+🪨 run solid skill repo=bhrowser/role=playwright/skill=browser.start
+   └─ ✋ blocked by constraints
+
+🦎 cold snap
+
+✋ ConstraintError: chromium absent
+   context: {"revision":"1223","path":"$TEMP/chromium-1223/chrome-linux64/chrome"}
+   hint: provision chromium for this role once, then retry:
+     rhx browser.install
+     rhx browser.start --mode HEADLESS
+"
+`;
+
+exports[`browser journey from a clean box given: [case1] a fresh pnpm consumer with bhrowser/playwright enrolled, no playwright or tsx dep, no chromium when: [t1] the clone runs browser.install then: the install output matches its snapshot 1`] = `
+"
+🪨 run solid skill repo=bhrowser/role=playwright/skill=browser.install
+
+🦎 lets warm up 🔥
+
+📽️ browser.install
+   ├─ chromium: absent (revision 1223)
+   │  [installer stream]
+   └─ path: $TEMP/chromium-1223/chrome-linux64/chrome
+
+🦎 toasty
+"
+`;
+
+exports[`browser journey from a clean box given: [case1] a fresh pnpm consumer with bhrowser/playwright enrolled, no playwright or tsx dep, no chromium when: [t2] the clone runs browser.start again then: the start output matches its snapshot 1`] = `
+"
+🪨 run solid skill repo=bhrowser/role=playwright/skill=browser.start
+
+🦎 lets get some sun
+
+📽️ browser.start
+   ├─ tree: $TREE
+   ├─ session: default
+   ├─ mode: HEADLESS
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: $TREE/.cache/browser.default/ws-endpoint
+   │
+   ├─ every browser skill in this tree finds this window via --session
+   │
+   └─ to stop: rhx browser.stop --session default
+"
+`;
+
+exports[`browser journey from a clean box given: [case1] a fresh pnpm consumer with bhrowser/playwright enrolled, no playwright or tsx dep, no chromium when: [t3] the clone runs a playbook by its relative path then: the playbook output matches its snapshot 1`] = `
+"
+🪨 run solid skill repo=bhrowser/role=playwright/skill=browser.action
+
+🦎 run playbook
+   ├─ file: $TEMP/.play/temporary/open-source.play.ts
+   ├─ tab: 0
+   │
+   ├─ url before: chrome://new-tab-page/
+   ├─ url after: data:text/html,www.nature.com/articles/s41586-demo
+   ├─ result: {"opened":"article + consent popup"}
+   └─ done
+"
+`;
+
+exports[`browser journey from a clean box given: [case1] a fresh pnpm consumer with bhrowser/playwright enrolled, no playwright or tsx dep, no chromium when: [t4] the clone snapshots the article by a url fragment then: the snapshot output matches its snapshot 1`] = `
+"
+🪨 run solid skill repo=bhrowser/role=playwright/skill=browser.snapshot
+
+🦎 toasty
+
+📽️ browser.snapshot html
+   └─ $TEMP/.cache/browser.default/snapshot.ISOTIME.tabN/snapshot.html
+"
+`;
+
+exports[`browser journey from a clean box given: [case1] a fresh pnpm consumer with bhrowser/playwright enrolled, no playwright or tsx dep, no chromium when: [t4] the clone snapshots the article by a url fragment then: the tab list matches its snapshot 1`] = `
+"
+🪨 run solid skill repo=bhrowser/role=playwright/skill=browser.describe
+
+🦎 rock solid
+
+📽️ browser.describe
+   ├─ tree: $TREE
+   ├─ session: default
+   ├─ port: PORT
+   ├─ tabs: 2
+   │
+   ├─ [N] (no title)
+   │  data:text/html,cookie-consent
+   └─ [N] (no title)
+      data:text/html,www.nature.com/articles/s41586-demo
+"
+`;
+
+exports[`browser journey from a clean box given: [case1] a fresh pnpm consumer with bhrowser/playwright enrolled, no playwright or tsx dep, no chromium when: [t5] the clone slips onto the consent tab then: the refusal matches its snapshot 1`] = `
+"
+🪨 run solid skill repo=bhrowser/role=playwright/skill=browser.snapshot
+   └─ ✋ blocked by constraints
+
+🦎 cold snap
+
+✋ ConstraintError: tab url does not contain --url
+   ├─ tab: $CONSENT
+   ├─ --url: nature.com/articles
+   ├─ actual: data:text/html,cookie-consent
+   ├─ candidates
+   │  └─ tab $ARTICLE: data:text/html,www.nature.com/articles/s41586-demo
+   └─ hint: the pattern lives on tab $ARTICLE:
+        rhx browser.snapshot html --tab $ARTICLE --url 'nature.com/articles'
+"
+`;
+
+exports[`browser journey from a clean box given: [case1] a fresh pnpm consumer with bhrowser/playwright enrolled, no playwright or tsx dep, no chromium when: [t6] the clone stops, then starts again then: the restart output matches its snapshot 1`] = `
+"
+🪨 run solid skill repo=bhrowser/role=playwright/skill=browser.start
+
+🦎 lets get some sun
+
+📽️ browser.start
+   ├─ tree: $TREE
+   ├─ session: default
+   ├─ mode: HEADLESS
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: $TREE/.cache/browser.default/ws-endpoint
+   │
+   ├─ every browser skill in this tree finds this window via --session
+   │
+   └─ to stop: rhx browser.stop --session default
+"
+`;
+
+exports[`browser journey from a clean box given: [case1] a fresh pnpm consumer with bhrowser/playwright enrolled, no playwright or tsx dep, no chromium when: [t6] the clone stops, then starts again then: the stop output matches its snapshot 1`] = `
+"
+🪨 run solid skill repo=bhrowser/role=playwright/skill=browser.stop
+
+🦎 suns down
+
+📽️ browser.stop
+   ├─ tree: $TREE
+   ├─ session: default
+   ├─ port: PORT
+   │
+   ├─ browser: stopped
+   └─ state: removed
+"
+`;

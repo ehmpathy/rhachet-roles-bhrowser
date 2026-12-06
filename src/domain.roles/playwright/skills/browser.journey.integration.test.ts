@@ -25,6 +25,31 @@ import {
  *        - blocked state (action fails → snapshot captures error state)
  *        - session handoff (headful auth → session save → headless resume)
  */
+
+// a known cookie pair the session workflow seeds, so each step pins an exact count
+const JOURNEY_COOKIES = [
+  {
+    name: 'wave_session',
+    value: 'pipeline42',
+    domain: 'example.com',
+    path: '/',
+    expires: -1,
+    httpOnly: true,
+    secure: true,
+    sameSite: 'Lax',
+  },
+  {
+    name: 'board_pref',
+    value: 'longboard',
+    domain: 'example.com',
+    path: '/',
+    expires: -1,
+    httpOnly: false,
+    secure: true,
+    sameSite: 'Strict',
+  },
+];
+
 describe('browser.journey', () => {
   const session = 'test-journey';
 
@@ -215,6 +240,16 @@ export const action = async (input: { page: Page; browser: Browser }) => {
         expect(result.stderr).toContain('UnexpectedCodePathError');
       });
 
+      then('stderr heads the playbook failure as a malfunction', () => {
+        // .note = the header names the qualified class; the thrown class, message and hint
+        //         stay the playbook's own
+        expect(result.stderr).toContain(
+          '💥 MalfunctionError: simulated playbook failure',
+        );
+        expect(result.stderr).toContain('thrown: UnexpectedCodePathError');
+        expect(result.stderr).toContain('hint: test playbook designed to fail');
+      });
+
       then('output matches snapshot', () => {
         expect(asStableSnapshot(result.combined)).toMatchSnapshot();
       });
@@ -261,15 +296,40 @@ export const action = async (input: { page: Page; browser: Browser }) => {
       stopBrowser(session);
     });
 
-    when('[t0] browser.start launches browser', () => {
-      const result = useThen('start succeeds', () =>
-        skillFull(`browser.start --session ${session} --mode HEADLESS`),
-      );
+    when(
+      '[t0] browser.start launches browser, a known cookie pair seeded',
+      () => {
+        const result = useThen('start succeeds', () => {
+          const started = skillFull(
+            `browser.start --session ${session} --mode HEADLESS`,
+          );
 
-      then('exit code is 0', () => {
-        expect(result.exitCode).toBe(0);
-      });
-    });
+          // seed known cookies: clear what chromium's own traffic set, then add a known pair,
+          // so every later step reads an exact count
+          const seedPlaybook = path.join(sessionDir, 'seed-cookies.play.ts');
+          writeFileSync(
+            seedPlaybook,
+            `
+import type { Page } from 'playwright';
+
+export const action = async (input: { page: Page }) => {
+  await input.page.context().clearCookies();
+  await input.page.context().addCookies(${JSON.stringify(JOURNEY_COOKIES)});
+  return { seeded: true };
+};
+`,
+          );
+          skillFull(
+            `browser.action --session ${session} --play ${seedPlaybook} --tab 0`,
+          );
+          return started;
+        });
+
+        then('exit code is 0', () => {
+          expect(result.exitCode).toBe(0);
+        });
+      },
+    );
 
     when('[t1] browser.session set saves state to file', () => {
       const result = useThen('session set succeeds', () =>
@@ -287,6 +347,20 @@ export const action = async (input: { page: Page; browser: Browser }) => {
       then('state file contains valid JSON', () => {
         const content = readFileSync(sessionState, 'utf-8');
         expect(() => JSON.parse(content)).not.toThrow();
+      });
+
+      then('the file holds exactly the seeded cookies', () => {
+        const saved: { cookies: { name: string; value: string }[] } =
+          JSON.parse(readFileSync(sessionState, 'utf-8'));
+        expect(
+          saved.cookies
+            .map((cookie) => `${cookie.name}=${cookie.value}`)
+            .sort(),
+        ).toEqual(['board_pref=longboard', 'wave_session=pipeline42']);
+      });
+
+      then('output shows the seeded cookie count', () => {
+        expect(result.stdout).toMatch(/cookies:\s*2\b/);
       });
 
       then('output matches snapshot', () => {
@@ -334,6 +408,10 @@ export const action = async (input: { page: Page; browser: Browser }) => {
         expect(result.stdout).toContain('session');
       });
 
+      then('output shows the restored cookie count', () => {
+        expect(result.stdout).toMatch(/cookies:\s*2\b/);
+      });
+
       then('output matches snapshot', () => {
         expect(asStableSnapshot(result.stdout)).toMatchSnapshot();
       });
@@ -350,6 +428,10 @@ export const action = async (input: { page: Page; browser: Browser }) => {
 
       then('output contains session info', () => {
         expect(result.stdout).toContain('session');
+      });
+
+      then('output shows the current cookie count', () => {
+        expect(result.stdout).toMatch(/cookies:\s*2\b/);
       });
 
       then('output matches snapshot', () => {

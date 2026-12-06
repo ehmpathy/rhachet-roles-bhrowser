@@ -2,7 +2,7 @@
 
 exports[`browser.action given: [case1] valid playbook when: [t0] browser.action is called with --play then: output matches snapshot 1`] = `
 "🦎 run playbook
-   ├─ file: .cache/test-playbooks/goto-example.play.ts
+   ├─ file: $REPO/.cache/test-playbooks/goto-example.play.ts
    ├─ tab: 0
    │
    ├─ url before: chrome://new-tab-page/
@@ -16,14 +16,29 @@ exports[`browser.action given: [case2] playbook not found when: [t0] browser.act
 "🦎 cold snap
 
 ✋ ConstraintError: playbook not found
-   context: {"path":".cache/test-playbooks/nonexistent.play.ts"}
+   context: {"play":".cache/test-playbooks/nonexistent.play.ts","path":"$REPO/.cache/test-playbooks/nonexistent.play.ts","cwd":"$CWD"}
    hint: verify the playbook file exists at the specified path
+"
+`;
+
+exports[`browser.action given: [case2b] a playbook that exports no action function when: [t0] browser.action is called then: output matches snapshot 1`] = `
+"🦎 run playbook
+   ├─ file: $REPO/.cache/test-playbooks/no-action-export.play.ts
+   ├─ tab: 0
+   │
+   └─ ✗ halted; the error follows
+
+🦎 cold snap
+
+✋ ConstraintError: playbook must export an action function
+   context: {"playbook":"$REPO/.cache/test-playbooks/no-action-export.play.ts","exports":["act"]}
+   hint: export const action = async ({ page, browser }) => { ... }
 "
 `;
 
 exports[`browser.action given: [case3] tab selection via --tab when: [t0] browser.action called with --tab 0 then: output matches snapshot 1`] = `
 "🦎 run playbook
-   ├─ file: .cache/test-playbooks/simple-action.play.ts
+   ├─ file: $REPO/.cache/test-playbooks/simple-action.play.ts
    ├─ tab: 0
    │
    ├─ url before: about:blank
@@ -35,14 +50,38 @@ exports[`browser.action given: [case3] tab selection via --tab when: [t0] browse
 
 exports[`browser.action given: [case4] playbook with error when: [t0] browser.action is called then: output matches snapshot 1`] = `
 "🦎 run playbook
-   ├─ file: .cache/test-playbooks/error-playbook.play.ts
+   ├─ file: $REPO/.cache/test-playbooks/error-playbook.play.ts
    ├─ tab: 0
    │
-   ├─ error: UnexpectedCodePathError: intentional test error
-   ├─ context: {"hint":"test playbook designed to fail"}
-   └─ stack:     at action ($REPO/error-playbook.play.ts:6:9)
-          at executeAction ($REPO/browser.action.ts:75:24)
-          at runBrowserAction ($REPO/browser.action.ts:105:11)
+   └─ ✗ halted; the error follows
+
+🦎 cold snap
+
+💥 MalfunctionError: intentional test error
+   thrown: UnexpectedCodePathError
+   hint: test playbook designed to fail
+   stack: at action ($REPO/.cache/test-playbooks/error-playbook.play.ts:6:9)
+          at executeAction ($REPO/browser.action.ts:LINE)
+          at runBrowserAction ($REPO/browser.action.ts:LINE)
+"
+`;
+
+exports[`browser.action given: [case4b] a playbook whose action throws a plain error at run time when: [t0] browser.action is called then: output matches snapshot 1`] = `
+"🦎 run playbook
+   ├─ file: $REPO/.cache/test-playbooks/selector-miss-playbook.play.ts
+   ├─ tab: 0
+   │
+   └─ ✗ halted; the error follows
+
+🦎 cold snap
+
+✋ ConstraintError: playbook threw at run time
+   context: {"play":"$REPO/.cache/test-playbooks/selector-miss-playbook.play.ts","thrown":"TimeoutError: page.click: Timeout 200ms exceeded. | waiting for locator('#no-such-surfboard')"}
+   hint: the defect is in the playbook or the page it drove, not in bhrowser. fix it, then retry:
+     rhx browser.action --play $REPO/.cache/test-playbooks/selector-miss-playbook.play.ts --session test-action
+   stack: at action ($REPO/.cache/test-playbooks/selector-miss-playbook.play.ts:5:20)
+          at executeAction ($REPO/browser.action.ts:LINE)
+          at runBrowserAction ($REPO/browser.action.ts:LINE)
 "
 `;
 
@@ -54,7 +93,7 @@ exports[`browser.action given: [case5] --play argument absent when: [t0] browser
    │
    ├─ usage
    │  ├─ rhx browser.action --play .play/permanent/my-playbook.play.ts
-   │  └─ rhx browser.action --play .play/permanent/my-playbook.play.ts --tab 2
+   │  └─ rhx browser.action --play .play/permanent/my-playbook.play.ts --tab 2 --url 'example.com/cart'
    │
    └─ playbook format (.play.ts)
       ├─
@@ -73,8 +112,9 @@ exports[`browser.action given: [case6] without browser when: [t0] browser.action
 "🦎 cold snap
 
 ✋ ConstraintError: no browser found
-   context: {"session":"action-no-browser"}
-   hint: start a browser first via: rhx browser.start --session action-no-browser --mode HEADFUL
+   context: {"tree":"$TREE","session":"action-no-browser"}
+   hint: browsers live per git tree; start one in this tree first, then retry:
+     rhx browser.start --session action-no-browser --mode HEADLESS
 "
 `;
 
@@ -83,11 +123,140 @@ exports[`browser.action given: [case7] --help when: [t0] browser.action is calle
 
 📽️ browser.action --help
    ├─ purpose: execute browser automation playbook
-   ├─ usage: browser.action --play <playbook.play.ts> [--tab N] [--session NAME]
+   ├─ usage: browser.action --play <playbook.play.ts> [--tab N --url PATTERN] [--session NAME]
+   ├─ example: rhx browser.action --play .play/temporary/open-source.play.ts --tab 0 --url 'nature.com/articles'
    └─ options
       ├─ --help: show this message
       ├─ --play PATH: playbook file to execute (required)
       ├─ --tab N: tab index to operate on (default: 0)
+      ├─ --url PATTERN: a fragment of the tab url, proves the tab (required with 2+ tabs)
       └─ --session NAME: browser session name (default: default)
+"
+`;
+
+exports[`browser.action given: [case9] a playbook that cannot be loaded when: [t0] browser.action is called then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: playbook could not be loaded
+   context: {"play":"$REPO/.cache/test-playbooks/syntax-defect.play.ts","cause":"TransformError: $REPO/.cache/test-playbooks/syntax-defect.play.ts:3:24: ERROR: Expected \\"}\\" but found \\";\\""}
+   hint: the defect is in the playbook file, not in bhrowser. fix it, then retry:
+     rhx browser.action --play $REPO/.cache/test-playbooks/syntax-defect.play.ts --session test-action
+"
+`;
+
+exports[`browser.action given: [case10] a playbook outside any repo that has playwright when: [t0] the playbook value-imports playwright then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: playbook could not be loaded
+   context: {"play":"$TEMP/value-import.play.ts","cause":"Error: Cannot find module 'playwright'"}
+   hint: swap the value import for \`import type { Page, Browser } from 'playwright'\` (page + browser arrive as args), then retry:
+     rhx browser.action --play $TEMP/value-import.play.ts --session test-action
+"
+`;
+
+exports[`browser.action given: [case11] two tabs open when: [t0] the playbook names no --url then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --url required — 2 tabs open
+   ├─ why: tab order is not open order; --url proves which tab the playbook drives
+   ├─ candidates
+   │  ├─ tab N: chrome://new-tab-page/
+   │  └─ tab N: data:text/html,surf-wave-report
+   └─ hint: retry with the tab you mean:
+        rhx browser.action --play .cache/test-playbooks/read-tab-url.play.ts --tab N --url 'chrome://new-tab-page/' --session test-action-multi
+        rhx browser.action --play .cache/test-playbooks/read-tab-url.play.ts --tab N --url 'data:text/html,surf-wave-report' --session test-action-multi
+"
+`;
+
+exports[`browser.action given: [case11] two tabs open when: [t2] --url names a fragment another tab holds then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: tab url does not contain --url
+   ├─ tab: N
+   ├─ --url: surf-wave-report
+   ├─ actual: chrome://new-tab-page/
+   ├─ candidates
+   │  └─ tab N: data:text/html,surf-wave-report
+   └─ hint: the pattern lives on tab N:
+        rhx browser.action --play .cache/test-playbooks/read-tab-url.play.ts --tab N --url 'surf-wave-report' --session test-action-multi
+"
+`;
+
+exports[`browser.action given: [case11] two tabs open when: [t3] the tab moved between the proof and the act (a stale pin) then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: tab moved since its --url was verified
+   context: {"tabIndex":N,"expected":"data:text/html,surf-tab-that-moved","actual":"data:text/html,surf-wave-report","session":"test-action-multi"}
+   hint: the tab list changed; list the tabs, then retry with the index it shows for your url:
+     rhx browser.describe --session test-action-multi
+"
+`;
+
+exports[`browser.action given: [case11] two tabs open when: [t4] --tab is not a whole number then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --tab must be a whole number
+   ├─ --tab: 1.5
+   └─ hint: pass a tab index from browser.describe (0, 1, ...; -1 is the last)
+"
+`;
+
+exports[`browser.action given: [case11] two tabs open when: [t5] browser.snapshot.console.ts gets a stale pin then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: tab moved since its --url was verified
+   context: {"tabIndex":N,"expected":"data:text/html,surf-tab-that-moved","actual":"data:text/html,surf-wave-report","session":"test-action-multi"}
+   hint: the tab list changed; list the tabs, then retry with the index it shows for your url:
+     rhx browser.describe --session test-action-multi
+"
+`;
+
+exports[`browser.action given: [case11] two tabs open when: [t5] browser.snapshot.html.ts gets a stale pin then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: tab moved since its --url was verified
+   context: {"tabIndex":N,"expected":"data:text/html,surf-tab-that-moved","actual":"data:text/html,surf-wave-report","session":"test-action-multi"}
+   hint: the tab list changed; list the tabs, then retry with the index it shows for your url:
+     rhx browser.describe --session test-action-multi
+"
+`;
+
+exports[`browser.action given: [case11] two tabs open when: [t5] browser.snapshot.meta.ts gets a stale pin then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: tab moved since its --url was verified
+   context: {"tabIndex":N,"expected":"data:text/html,surf-tab-that-moved","actual":"data:text/html,surf-wave-report","session":"test-action-multi"}
+   hint: the tab list changed; list the tabs, then retry with the index it shows for your url:
+     rhx browser.describe --session test-action-multi
+"
+`;
+
+exports[`browser.action given: [case11] two tabs open when: [t5] browser.snapshot.network.ts gets a stale pin then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: tab moved since its --url was verified
+   context: {"tabIndex":N,"expected":"data:text/html,surf-tab-that-moved","actual":"data:text/html,surf-wave-report","session":"test-action-multi"}
+   hint: the tab list changed; list the tabs, then retry with the index it shows for your url:
+     rhx browser.describe --session test-action-multi
+"
+`;
+
+exports[`browser.action given: [case11] two tabs open when: [t5] browser.snapshot.screen.ts gets a stale pin then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: tab moved since its --url was verified
+   context: {"tabIndex":N,"expected":"data:text/html,surf-tab-that-moved","actual":"data:text/html,surf-wave-report","session":"test-action-multi"}
+   hint: the tab list changed; list the tabs, then retry with the index it shows for your url:
+     rhx browser.describe --session test-action-multi
+"
+`;
+
+exports[`browser.action given: [case11] two tabs open when: [t5] browser.snapshot.storage.ts gets a stale pin then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: tab moved since its --url was verified
+   context: {"tabIndex":N,"expected":"data:text/html,surf-tab-that-moved","actual":"data:text/html,surf-wave-report","session":"test-action-multi"}
+   hint: the tab list changed; list the tabs, then retry with the index it shows for your url:
+     rhx browser.describe --session test-action-multi
 "
 `;

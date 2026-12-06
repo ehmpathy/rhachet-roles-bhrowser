@@ -22,6 +22,8 @@ headful mode lets human and robot collaborate.
 browser.start --session byhand --mode HEADFUL
 ```
 
+first run on a fresh box? `browser.start` names the cure: `rhx browser.install` provisions chromium once.
+
 ### 2. human navigates
 
 human uses the visible browser window to:

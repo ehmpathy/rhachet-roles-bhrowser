@@ -2,6 +2,7 @@ import { given, then, when } from 'test-fns';
 
 import {
   asStableSnapshot,
+  skillAt,
   skillFull,
   skillNoThrow,
   stopBrowser,
@@ -49,6 +50,22 @@ describe('browser.describe', () => {
         expect(asStableSnapshot(result.stdout)).toMatchSnapshot('stdout');
         expect(asStableSnapshot(result.stderr)).toMatchSnapshot('stderr');
         expect(result.stderr).toContain('no browser found');
+      });
+    });
+
+    when('[t1] skill is invoked on a box with a display', () => {
+      then('the hint names a HEADFUL start', () => {
+        const result = skillAt({
+          cmd: `browser.describe --session ${session}`,
+          cwd: process.cwd(),
+          env: { DISPLAY: ':0' },
+        });
+
+        expect(result.exitCode).toBe(2);
+        expect(result.stderr).toContain(
+          `rhx browser.start --session ${session} --mode HEADFUL`,
+        );
+        expect(asStableSnapshot(result.stderr)).toMatchSnapshot('stderr');
       });
     });
   });

@@ -6,7 +6,7 @@ exports[`browser.snapshot.screen given: [case1] with active browser when: [t0] s
 "🦎 toasty
 
 📽️ browser.snapshot screen
-   └─ .cache/browser.snapshot-screen-case1/snapshot.ISOTIME.tabN/snapshot.png
+   └─ $REPO/.cache/browser.snapshot-screen-case1/snapshot.ISOTIME.tabN/snapshot.png
 "
 `;
 
@@ -28,8 +28,9 @@ exports[`browser.snapshot.screen given: [case3] without browser when: [t0] skill
 "🦎 cold snap
 
 ✋ ConstraintError: no browser found
-   context: {"session":"snapshot-screen-no-browser"}
-   hint: start a browser first via: rhx browser.start --session snapshot-screen-no-browser --mode HEADFUL
+   context: {"tree":"$TREE","session":"snapshot-screen-no-browser"}
+   hint: browsers live per git tree; start one in this tree first, then retry:
+     rhx browser.start --session snapshot-screen-no-browser --mode HEADLESS
 "
 `;
 
@@ -43,11 +44,13 @@ exports[`browser.snapshot.screen given: [case4] --help when: [t0] skill is invok
 📽️ browser.snapshot screen --help
    ├─ purpose: capture screenshot of browser tab
    ├─ usage: browser.snapshot screen --focused | --tab N --url 'pattern' [--await STATE]
+   ├─ example: rhx browser.snapshot screen --tab 0 --url 'nature.com/articles'
    └─ options
       ├─ --help: show this message
       ├─ --focused: snapshot the focused tab
       ├─ --tab N: tab index (0-based, negative from end)
-      ├─ --url 'pattern': verify tab URL contains pattern
+      ├─ --url PATTERN: a fragment of the tab url, proves the tab
+      ├─ --url, ambiguous: a fragment two tabs share fails; pass a path or the full url
       ├─ --await STATE: wait for page state (domcontentloaded, load, networkidle)
       ├─ --session NAME: browser session name (default: default)
       └─ --output PATH: output directory prefix

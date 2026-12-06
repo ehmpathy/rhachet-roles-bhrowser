@@ -2,145 +2,141 @@
 
 ## .what
 
-playbooks are TypeScript files that define reusable browser actions.
+a playbook is a TypeScript file that exports one `action`. `browser.action --play <file>` loads it
+and runs it against the session's browser.
 
 ## .why
 
 playbooks enable:
 - reuse across code and robo
-- version control
-- code review
+- version control and code review
 - composition into larger workflows
 - test in isolation
 
 ad-hoc commands are disposable; playbooks are durable.
 
-## .format
+## .the contract
+
+`browser.action` calls `action({ page, browser })` and prints what it returns:
 
 ```typescript
 // login.play.ts
-import type { Page } from 'playwright';
-import { BadRequestError } from 'helpful-errors';
-
-interface Context {
-  loginUrl: string;
-  credentials: { email: string; password: string };
-}
+import type { Browser, Page } from 'playwright';
 
 /**
- * .what = navigate to login page and authenticate with credentials
- * .why = enables authenticated access for subsequent playbook actions
+ * .what = log in to the surf shop with the shop's test account
+ * .why = later playbooks need an authenticated session
  */
-export default async (page: Page, ctx: Context) => {
+export const action = async (input: { page: Page; browser: Browser }) => {
   // navigate to login page
-  await page.goto(ctx.loginUrl);
+  await input.page.goto('https://surf.example/login');
 
-  // fill credentials
-  await page.fill('#email', ctx.credentials.email);
-  await page.fill('#password', ctx.credentials.password);
+  // fill credentials, read at run time
+  await input.page.fill('#email', process.env.SURF_SHOP_EMAIL ?? '');
+  await input.page.fill('#password', process.env.SURF_SHOP_PASSWORD ?? '');
 
   // submit and wait for redirect
-  await page.click('#submit');
-  await page.waitForURL('**/dashboard');
+  await input.page.click('#submit');
+  await input.page.waitForURL('**/dashboard');
 
-  return { success: true, url: page.url() };
+  return { url: input.page.url() };
 };
 ```
 
-## .invoke from skill
+| rule | why |
+|------|-----|
+| export a named `action` | a default export, or any other name, fails with exit 2 |
+| take one input, `{ page, browser }` | that is all `browser.action` passes; there is no data arg |
+| return a plain object | it prints as the result |
+| `import type` from `playwright` only | node looks up a playbook's imports from the consumer's repo; the role ships playwright, the consumer may not |
+
+## .invoke from the skill
 
 ```bash
-browser.action --session $SESSION --play ./playbooks/login.play.ts
+rhx browser.action --session $SESSION --play .play/login.play.ts
 ```
 
-## .invoke from code
+a relative `--play` path is read from the cwd.
+
+## .data a playbook needs
+
+`browser.action` passes no data. a playbook holds its own values, or reads them at run time:
+
+- constants in the file, for a fixed target (`https://surf.example/login`)
+- `process.env`, for secrets and per-run values — set them on the call:
+  `SURF_SHOP_EMAIL=... rhx browser.action --play .play/login.play.ts`
+- a json file beside the playbook, read with `fs`
+
+## .reuse from code
+
+export the logic as its own function with a data input; let `action` call it with the run-time
+values. code calls the inner function directly:
 
 ```typescript
-import login from './playbooks/login.play';
+// login.play.ts
+import type { Browser, Page } from 'playwright';
 
-const page = await browser.newPage();
-const result = await login(page, {
-  loginUrl: 'https://example.com/login',
-  credentials: { email: 'user@example.com', password: 'secret' },
-});
-```
-
-## .signature shape
-
-```typescript
 /**
- * .what = one-line description of what this action does
- * .why = one-line description of why this action exists
+ * .what = log in with the given credentials
+ * .why = callable from code with any account; `action` binds the env account
  */
-export default async (page: Page, ctx: Context) => {
-  // action logic via page
-  // context data via ctx
-  return { /* result */ };
+export const logIn = async (input: {
+  page: Page;
+  credentials: { email: string; password: string };
+}) => {
+  await input.page.goto('https://surf.example/login');
+  await input.page.fill('#email', input.credentials.email);
+  await input.page.fill('#password', input.credentials.password);
+  await input.page.click('#submit');
+  await input.page.waitForURL('**/dashboard');
+  return { url: input.page.url() };
 };
+
+/**
+ * .what = read the shop account from the env
+ * .why = one place names the env keys
+ */
+export const getEnvCredentials = () => ({
+  email: process.env.SURF_SHOP_EMAIL ?? '',
+  password: process.env.SURF_SHOP_PASSWORD ?? '',
+});
+
+/**
+ * .what = log in with the env account
+ * .why = the entry `browser.action` runs
+ */
+export const action = async (input: { page: Page; browser: Browser }) =>
+  logIn({ page: input.page, credentials: getEnvCredentials() });
 ```
 
-## .return shape
+## .failures
 
-playbooks must return an object:
+throw a plain `Error` with a message that names the cure. `browser.action` reports it as a
+playbook defect (exit 2), with the playwright call log and a copy-paste retry:
 
 ```typescript
-import { UnexpectedCodePathError, BadRequestError } from 'helpful-errors';
-
-// success
-return { success: true, data: extractedData };
-
-// unexpected error (runtime issue, server must fix)
-throw new UnexpectedCodePathError('action failed: network timeout', {
-  url: page.url(),
-  hint: 'check network connectivity or retry',
-});
-
-// bad request (user must fix)
-throw new BadRequestError('action failed: element not found', {
-  selector: '#submit-button',
-  hint: 'verify page loaded correctly before action',
-});
+// no value import needed; the message carries the context
+throw new Error(
+  `#submit absent on ${input.page.url()}; snapshot the page, then fix the selector`,
+);
 ```
+
+a repo that declares `helpful-errors` itself may throw its classes; a playbook that must run in any
+repo should not import it.
 
 ## .patterns
 
 ### navigation
 
 ```typescript
-interface Context { url: string }
-
 /**
- * .what = navigate to target url and wait for network to settle
- * .why = ensures page is fully loaded before subsequent actions
+ * .what = open the surf report and wait for the network to settle
+ * .why = later actions need the page fully loaded
  */
-export default async (page: Page, ctx: Context) => {
-  // navigate and wait for network to settle
-  await page.goto(ctx.url);
-  await page.waitForLoadState('networkidle');
-
-  return { url: page.url() };
-};
-```
-
-### form fill
-
-```typescript
-interface Context { name: string; email: string }
-
-/**
- * .what = fill and submit a form with provided data
- * .why = encapsulates form interaction for reusable submission flows
- */
-export default async (page: Page, ctx: Context) => {
-  // fill form fields
-  await page.fill('#name', ctx.name);
-  await page.fill('#email', ctx.email);
-
-  // submit and wait for success
-  await page.click('#submit');
-  await page.waitForSelector('.success');
-
-  return { submitted: true };
+export const action = async (input: { page: Page; browser: Browser }) => {
+  await input.page.goto('https://surf.example/report');
+  await input.page.waitForLoadState('networkidle');
+  return { url: input.page.url() };
 };
 ```
 
@@ -148,115 +144,46 @@ export default async (page: Page, ctx: Context) => {
 
 ```typescript
 /**
- * .what = extract item data from element
- * .why = encapsulates dom traversal logic for readability
+ * .what = read every board's name and price from the rental list
+ * .why = typed rows for the caller, one run
+ * .note = the $$eval callback runs in the browser, so it holds its own logic
  */
-const asItemFromElement = (input: { el: Element }) => ({
-  name: input.el.querySelector('.name')?.textContent ?? null,
-  price: input.el.querySelector('.price')?.textContent ?? null,
-});
-
-/**
- * .what = extract all items from element array
- * .why = named transformer for element-to-item conversion
- */
-const asItemsFromElements = (input: { els: Element[] }) =>
-  input.els.map((el) => asItemFromElement({ el }));
-
-interface Context { url: string }
-
-/**
- * .what = extract structured data from page elements
- * .why = enables data scrape patterns with typed return values
- */
-export default async (page: Page, ctx: Context) => {
-  // navigate to target page
-  await page.goto(ctx.url);
-
-  // extract item data from elements
-  const items = await page.$$eval('.item', (els) => asItemsFromElements({ els }));
-
-  return { items };
+export const action = async (input: { page: Page; browser: Browser }) => {
+  await input.page.goto('https://surf.example/rentals');
+  const boards = await input.page.$$eval('.board', (els) =>
+    els.map((el) => ({
+      name: el.querySelector('.name')?.textContent ?? null,
+      price: el.querySelector('.price')?.textContent ?? null,
+    })),
+  );
+  return { boards };
 };
 ```
 
 ### multi-step flow
 
 ```typescript
-interface Context {
-  displayName: string;
-  credentials: { email: string; password: string };
-}
+import { getEnvCredentials, logIn } from './login.play';
 
 /**
- * .what = execute multi-step workflow with login and preference update
- * .why = demonstrates composition of atomic actions into larger flows
+ * .what = log in, then set the display name
+ * .why = composes the login step with a preference update
  */
-export default async (page: Page, ctx: Context) => {
-  // step 1: login
-  await page.goto('https://example.com/login');
-  await page.fill('#email', ctx.credentials.email);
-  await page.fill('#password', ctx.credentials.password);
-  await page.click('#submit');
-  await page.waitForURL('**/dashboard');
+export const action = async (input: { page: Page; browser: Browser }) => {
+  // step 1: log in, via the reusable step
+  await logIn({ page: input.page, credentials: getEnvCredentials() });
 
-  // step 2: navigate to target
-  await page.click('[data-nav="preferences"]');
-  await page.waitForSelector('#preferences-form');
+  // step 2: open preferences
+  await input.page.click('[data-nav="preferences"]');
+  await input.page.waitForSelector('#preferences-form');
 
-  // step 3: update preference
-  await page.fill('#display-name', ctx.displayName);
-  await page.click('#save');
-  await page.waitForSelector('.toast-success');
+  // step 3: update the display name
+  await input.page.fill('#display-name', process.env.SURF_DISPLAY_NAME ?? '');
+  await input.page.click('#save');
+  await input.page.waitForSelector('.toast-success');
 
   return { updated: true };
 };
-```
-
-## .credentials via context
-
-inject credentials via context, not process.env:
-
-```typescript
-import { BadRequestError } from 'helpful-errors';
-
-interface Context {
-  loginUrl: string;
-  credentials: { email: string; password: string };
-}
-
-/**
- * .what = authenticate with injected credentials
- * .why = context injection enables testability and flexibility
- */
-export default async (page: Page, ctx: Context) => {
-  // navigate to login page
-  await page.goto(ctx.loginUrl);
-
-  // fill credentials from context
-  await page.fill('#email', ctx.credentials.email);
-  await page.fill('#password', ctx.credentials.password);
-
-  // submit and wait for redirect
-  await page.click('#submit');
-  await page.waitForURL('**/dashboard');
-
-  return { authenticated: true };
-};
-```
-
-caller provides credentials at invocation:
-
-```typescript
-import login from './playbooks/login.play';
-
-// credentials loaded from secure source at call site
-const credentials = await getCredentials({ env: 'prod' });
-
-await login(page, {
-  loginUrl: 'https://example.com/login',
-  credentials,
-});
 ```
 
 ## .see also

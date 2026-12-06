@@ -1,0 +1,145 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`browser skill flags given: [case] a --session name that walks out of the cache when: [t0] browser.describe is invoked with it then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: invalid --session name
+   context: {"session":"surf/../../escape"}
+   hint: a session name holds letters, digits, dot, dash, underscore only; e.g. --session research-1
+"
+`;
+
+exports[`browser skill flags given: [case] browser.action with --play given no value when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --play needs a value
+   hint: pass a value after --play; list the flags this skill takes:
+     rhx browser.action --help
+"
+`;
+
+exports[`browser skill flags given: [case] browser.action with an unknown flag when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: unknown flag --sesion
+   hint: list the flags this skill takes:
+     rhx browser.action --help
+"
+`;
+
+exports[`browser skill flags given: [case] browser.describe with --session given no value when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --session needs a value
+   hint: pass a value after --session; list the flags this skill takes:
+     rhx browser.describe --help
+"
+`;
+
+exports[`browser skill flags given: [case] browser.describe with an unknown flag when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: unknown flag --sesion
+   hint: list the flags this skill takes:
+     rhx browser.describe --help
+"
+`;
+
+exports[`browser skill flags given: [case] browser.install with an unknown flag when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: unknown flag --with-os-depz
+   hint: list the flags this skill takes:
+     rhx browser.install --help
+"
+`;
+
+exports[`browser skill flags given: [case] browser.session with --from given no value when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --from needs a value
+   hint: pass a value after --from; list the flags this skill takes:
+     rhx browser.session --help
+"
+`;
+
+exports[`browser skill flags given: [case] browser.session with an unknown flag when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: unknown flag --sesion
+   hint: list the flags this skill takes:
+     rhx browser.session --help
+"
+`;
+
+exports[`browser skill flags given: [case] browser.snapshot with --url given no value when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --url needs a value
+   hint: pass a value after --url; list the flags this skill takes:
+     rhx browser.snapshot --help
+"
+`;
+
+exports[`browser skill flags given: [case] browser.snapshot with an --await typo when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --await must be domcontentloaded, load, or networkidle
+   ├─ --await: lod
+   └─ hint: retry with one of the three, e.g. --await load
+"
+`;
+
+exports[`browser skill flags given: [case] browser.snapshot with an unknown flag when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: unknown flag --sesion
+   hint: list the flags this skill takes:
+     rhx browser.snapshot --help
+"
+`;
+
+exports[`browser skill flags given: [case] browser.snapshot.meta with an unknown flag when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: unknown flag --sesion
+   hint: list the flags this skill takes:
+     rhx browser.snapshot.meta --help
+"
+`;
+
+exports[`browser skill flags given: [case] browser.snapshot.screen with an --await typo when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --await must be domcontentloaded, load, or networkidle
+   ├─ --await: lod
+   └─ hint: retry with one of the three, e.g. --await load
+"
+`;
+
+exports[`browser skill flags given: [case] browser.start with --mode given no value when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --mode needs a value
+   hint: pass a value after --mode; list the flags this skill takes:
+     rhx browser.start --help
+"
+`;
+
+exports[`browser skill flags given: [case] browser.start with an unknown flag when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: unknown flag --sesion
+   hint: list the flags this skill takes:
+     rhx browser.start --help
+"
+`;
+
+exports[`browser skill flags given: [case] browser.stop with an unknown flag when: [t0] the skill is invoked then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: unknown flag --sesion
+   hint: list the flags this skill takes:
+     rhx browser.stop --help
+"
+`;

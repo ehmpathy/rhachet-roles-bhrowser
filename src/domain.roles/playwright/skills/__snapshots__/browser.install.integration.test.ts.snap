@@ -1,0 +1,129 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`browser.install given: [case1] chromium already present in the default cache when: [t0] browser.install is called then: output matches snapshot 1`] = `
+"🦎 basked
+
+📽️ browser.install
+   ├─ chromium: present (revision 1223)
+   └─ path: $HOME/.cache/ms-playwright/chromium-1223/chrome-linux64/chrome
+"
+`;
+
+exports[`browser.install given: [case2] a clean box with no chromium in its cache when: [t0] browser.start is called before install then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: chromium absent
+   context: {"revision":"1223","path":"$BROWSERS_PATH/chromium-1223/chrome-linux64/chrome"}
+   hint: provision chromium for this role once, then retry:
+     rhx browser.install
+     rhx browser.start --mode HEADLESS --session install-clean-box
+"
+`;
+
+exports[`browser.install given: [case2] a clean box with no chromium in its cache when: [t1] browser.install is called then: output matches snapshot, with the installer stream folded 1`] = `
+"🦎 lets warm up 🔥
+
+📽️ browser.install
+   ├─ chromium: absent (revision 1223)
+   │  [installer stream]
+   └─ path: $BROWSERS_PATH/chromium-1223/chrome-linux64/chrome
+
+🦎 toasty
+"
+`;
+
+exports[`browser.install given: [case3] a chromium cache that cannot be written when: [t0] browser.install is called then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: chromium cache not writable
+   context: {"revision":"1223","cache":"/proc/bhrowser-forbidden"}
+   hint: free space or fix the cache dir's permission, or point the cache at a writable dir, then retry:
+     PLAYWRIGHT_BROWSERS_PATH=/a/writable/dir rhx browser.install
+     # pass the same PLAYWRIGHT_BROWSERS_PATH to each browser.start, so it finds this chromium
+"
+`;
+
+exports[`browser.install given: [case3b] a box that cannot reach the chromium download host when: [t0] browser.install is called then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: chromium download failed
+   context: {"revision":"1223","cache":"$BROWSERS_PATH","cause":"Error: connect ECONNREFUSED 127.0.0.1:1","tail":"Error: Download failure, code=1"}
+   hint: the box could not fetch chromium. fix network / proxy access first, then retry:
+     rhx browser.install
+"
+`;
+
+exports[`browser.install given: [case3c] --with-os-deps on a box where the human lacks root when: [t0] browser.install --with-os-deps is called then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: chromium os deps need root
+   context: {"revision":"1223","tail":"Error: Installation process exited with code: 1"}
+   hint: the os libraries install via the system package manager. run as a human with sudo, then retry (a clone without sudo: hand this to your human):
+     rhx browser.install --with-os-deps
+"
+`;
+
+exports[`browser.install given: [case3d] a partial chromium: the binary landed, the full extract did not when: [t0] browser.start is called then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: chromium absent
+   context: {"revision":"1223","path":"$BROWSERS_PATH/chromium-1223/chrome-linux64/chrome"}
+   hint: provision chromium for this role once, then retry:
+     rhx browser.install
+     rhx browser.start --mode HEADLESS --session install-partial
+"
+`;
+
+exports[`browser.install given: [case3e] --with-os-deps where root is in hand but the package manager fails when: [t0] browser.install --with-os-deps is called then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: chromium os deps install failed
+   context: {"revision":"1223","cause":"E: Unable to fetch some archives, maybe run apt-get update","tail":"Error: Installation process exited with code: 100"}
+   hint: the system package manager failed (see cause). fix its network / sources, then retry:
+     rhx browser.install --with-os-deps
+"
+`;
+
+exports[`browser.install given: [case3f] the installer exits clean yet leaves no chromium binary when: [t0] browser.install is called then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: chromium absent after install
+   context: {"revision":"1223","path":"$BROWSERS_PATH/chromium-1223/chrome-linux64/chrome","tail":"fake installer: exited clean, wrote no binary"}
+   hint: the installer exited clean yet left no binary where the role's playwright reads it. list what landed, then report it to ehmpathy/rhachet-roles-bhrowser with this output:
+     ls -la $BROWSERS_PATH
+"
+`;
+
+exports[`browser.install given: [case4] chromium present, but an os library absent when: [t0] browser.start is called then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: chromium cannot launch — os libraries absent
+   context: {"chromium":"$BROWSERS_PATH/chromium-1223/chrome-linux64/chrome","absent":"libnss3.so"}
+   hint: install chromium's os dependencies (asks for sudo), then retry:
+     rhx browser.install --with-os-deps
+     rhx browser.start --mode HEADLESS --session install-os-libs
+"
+`;
+
+exports[`browser.install given: [case5] chromium dies at launch for another cause when: [t0] browser.start is called then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: chromium did not open its cdp port
+   context: {"port":PORT,"tree":"$TREE","session":"install-launch-death","tail":"fake chromium: intentional launch failure"}
+   hint: read the launch log for the cause: $TREE/.cache/browser.install-launch-death/chromium.launch.log
+"
+`;
+
+exports[`browser.install given: [case6] --help when: [t0] browser.install is called with --help then: output matches snapshot 1`] = `
+"🦎 lets get some sun...
+
+📽️ browser.install --help
+   ├─ purpose: provision chromium for the role's pinned playwright
+   ├─ usage: browser.install [--with-os-deps]
+   ├─ example: rhx browser.install
+   └─ options
+      ├─ --help: show this message
+      ├─ --with-os-deps: also install chromium's os libraries (asks for sudo)
+      └─ PLAYWRIGHT_BROWSERS_PATH: env var to move the chromium cache
+"
+`;

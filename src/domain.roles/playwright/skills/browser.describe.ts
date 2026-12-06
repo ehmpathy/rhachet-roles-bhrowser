@@ -1,9 +1,11 @@
 /**
  * .what = describe tabs open in the persistent browser
- * .why = enables CLI invocation with proper error handle via npx tsx
+ * .why = enables CLI invocation with proper error handle via tsx
  */
 import type { Page } from 'playwright';
 
+import { getFocusedPageIndex } from './browser.tabs';
+import { asCdpPortFromWsEndpoint } from './lib/asCdpPortFromWsEndpoint';
 import {
   type ConnectedBrowser,
   connectToBrowser,
@@ -12,44 +14,6 @@ import {
   handleProcessBoundaryError,
   isExpectedContextError,
 } from './lib/shared';
-
-/**
- * .what = check if page has document focus
- * .why = identifies which tab user is active on
- */
-const checkPageFocus = async (input: { page: Page }): Promise<boolean> => {
-  try {
-    return await input.page.evaluate(() => document.hasFocus());
-  } catch (err) {
-    if (!isExpectedContextError({ error: err })) throw err;
-    return false;
-  }
-};
-
-/**
- * .what = find index of first item that satisfies async predicate
- * .why = enables async search through pages array
- */
-const findIndexByAsyncPredicate = async <T>(input: {
-  items: T[];
-  predicate: (item: T) => Promise<boolean>;
-}): Promise<number> => {
-  for (const [index, item] of input.items.entries()) {
-    const satisfied = await input.predicate(item);
-    if (satisfied) return index;
-  }
-  return -1;
-};
-
-/**
- * .what = find index of focused page in pages array
- * .why = identifies which tab has document focus
- */
-const findFocusedIndex = async (input: { pages: Page[] }): Promise<number> =>
-  findIndexByAsyncPredicate({
-    items: input.pages,
-    predicate: async (page) => checkPageFocus({ page }),
-  });
 
 /**
  * .what = get page info with fallback for context errors
@@ -97,17 +61,33 @@ const getFocusedMarker = (input: {
 }): string => (input.index === input.focusedIndex ? ' ← focused' : '');
 
 /**
+ * .what = emit the namespace lines (tree, session, port)
+ * .why = communicator encapsulates console.log I/O shared by both headers
+ */
+const emitNamespaceLines = (input: {
+  tree: string;
+  session: string;
+  port: string | null;
+}): void => {
+  console.log('   ├─ tree: ' + input.tree);
+  console.log('   ├─ session: ' + input.session);
+  console.log('   ├─ port: ' + (input.port ?? 'unknown'));
+};
+
+/**
  * .what = emit describe header output
  * .why = communicator encapsulates console.log I/O for describe header
  */
 const emitDescribeHeader = (input: {
+  tree: string;
   session: string;
+  port: string | null;
   tabCount: number;
 }): void => {
   console.log('🦎 rock solid');
   console.log('');
   console.log('📽️ browser.describe');
-  console.log('   ├─ session: ' + input.session);
+  emitNamespaceLines(input);
   console.log('   ├─ tabs: ' + input.tabCount);
   console.log('   │');
 };
@@ -116,11 +96,15 @@ const emitDescribeHeader = (input: {
  * .what = emit no contexts found output
  * .why = communicator encapsulates console.log I/O for empty state
  */
-const emitNoContextsFound = (input: { session: string }): void => {
+const emitNoContextsFound = (input: {
+  tree: string;
+  session: string;
+  port: string | null;
+}): void => {
   console.log('🦎 rock solid');
   console.log('');
   console.log('📽️ browser.describe');
-  console.log('   ├─ session: ' + input.session);
+  emitNamespaceLines(input);
   console.log('   │');
   console.log('   └─ no browser contexts found');
 };
@@ -178,34 +162,36 @@ const printPagesAsTree = async (input: {
   }
 };
 
-export interface DescribeTabsInput {
-  browser: ConnectedBrowser;
-  session: string;
-}
-
-export interface DescribeTabsOutput {
-  session: string;
-  tabCount: number;
-  focusedIndex: number;
-}
-
 /**
  * .what = describe tabs in browser
  * .why = core logic for tab enumeration
  */
-export const describeTabs = async (
-  input: DescribeTabsInput,
-): Promise<DescribeTabsOutput | null> => {
+export const describeTabs = async (input: {
+  browser: ConnectedBrowser;
+  tree: string;
+  session: string;
+  port: string | null;
+}): Promise<{
+  session: string;
+  tabCount: number;
+  focusedIndex: number;
+} | null> => {
   const pages = getPagesFromPrimaryContext({ browser: input.browser });
 
+  const namespace = {
+    tree: input.tree,
+    session: input.session,
+    port: input.port,
+  };
+
   if (pages.length === 0) {
-    emitNoContextsFound({ session: input.session });
+    emitNoContextsFound(namespace);
     return null;
   }
 
-  emitDescribeHeader({ session: input.session, tabCount: pages.length });
+  emitDescribeHeader({ ...namespace, tabCount: pages.length });
 
-  const focusedIndex = await findFocusedIndex({ pages });
+  const focusedIndex = await getFocusedPageIndex({ pages });
   await printPagesAsTree({ pages, focusedIndex });
 
   return {
@@ -217,15 +203,21 @@ export const describeTabs = async (
 
 /**
  * .what = run describe as CLI entry point
- * .why = enables invocation from shell scripts via npx tsx
+ * .why = enables invocation from shell scripts via tsx
  */
 const runBrowserDescribe = async (args: {
   wsEndpoint: string;
   session: string;
+  tree: string;
 }): Promise<void> => {
   try {
     const browser = await connectToBrowser({ wsEndpoint: args.wsEndpoint });
-    await describeTabs({ browser, session: args.session });
+    await describeTabs({
+      browser,
+      tree: args.tree,
+      session: args.session,
+      port: asCdpPortFromWsEndpoint({ wsEndpoint: args.wsEndpoint }),
+    });
     await browser.close();
   } catch (e) {
     handleProcessBoundaryError({
@@ -236,20 +228,21 @@ const runBrowserDescribe = async (args: {
   }
 };
 
-// CLI entry point: invoke when run directly via npx tsx
-// usage: npx tsx browser.describe.ts --wsEndpoint WS_URL --session NAME
+// CLI entry point: invoke when run directly via tsx
+// usage: tsx browser.describe.ts --wsEndpoint WS_URL --session NAME
 if (require.main === module) {
   const args = process.argv.slice(2);
 
   const wsEndpoint = getCliArg({ args, name: 'wsEndpoint' });
   const session = getCliArg({ args, name: 'session' });
+  const tree = getCliArg({ args, name: 'tree' });
 
-  if (!wsEndpoint || !session) {
+  if (!wsEndpoint || !session || !tree) {
     console.error(
-      'usage: npx tsx browser.describe.ts --wsEndpoint WS_URL --session NAME',
+      'usage: tsx browser.describe.ts --wsEndpoint WS_URL --session NAME --tree PATH',
     );
     process.exit(2);
   }
 
-  void runBrowserDescribe({ wsEndpoint, session });
+  void runBrowserDescribe({ wsEndpoint, session, tree });
 }

@@ -26,5 +26,8 @@ ignores:
   - rhachet-roles-rhachet
   - rhachet-brains-xai
   - rhachet-brains-fireworksai
+  - rhachet-brains-openrouter
   - playwright
   - test-fns
+ignore-patterns:
+  - .agent/.actors

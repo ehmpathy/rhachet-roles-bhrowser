@@ -6,7 +6,7 @@ exports[`browser.snapshot.meta given: [case1] with active browser when: [t0] ski
 "🦎 toasty
 
 📽️ browser.snapshot meta
-   └─ .cache/browser.snapshot-meta-case1/snapshot.ISOTIME.tabN/snapshot.meta.json
+   └─ $REPO/.cache/browser.snapshot-meta-case1/snapshot.ISOTIME.tabN/snapshot.meta.json
 "
 `;
 
@@ -28,8 +28,9 @@ exports[`browser.snapshot.meta given: [case3] without browser when: [t0] skill i
 "🦎 cold snap
 
 ✋ ConstraintError: no browser found
-   context: {"session":"snapshot-meta-no-browser"}
-   hint: start a browser first via: rhx browser.start --session snapshot-meta-no-browser --mode HEADFUL
+   context: {"tree":"$TREE","session":"snapshot-meta-no-browser"}
+   hint: browsers live per git tree; start one in this tree first, then retry:
+     rhx browser.start --session snapshot-meta-no-browser --mode HEADLESS
 "
 `;
 
@@ -43,11 +44,13 @@ exports[`browser.snapshot.meta given: [case4] --help when: [t0] skill is invoked
 📽️ browser.snapshot meta --help
    ├─ purpose: capture tab metadata (url, title, viewport)
    ├─ usage: browser.snapshot meta --focused | --tab N --url 'pattern'
+   ├─ example: rhx browser.snapshot meta --tab 0 --url 'nature.com/articles'
    └─ options
       ├─ --help: show this message
       ├─ --focused: snapshot the focused tab
       ├─ --tab N: tab index (0-based, negative from end)
-      ├─ --url 'pattern': verify tab URL contains pattern
+      ├─ --url PATTERN: a fragment of the tab url, proves the tab
+      ├─ --url, ambiguous: a fragment two tabs share fails; pass a path or the full url
       ├─ --session NAME: browser session name (default: default)
       └─ --output PATH: output directory prefix
 "

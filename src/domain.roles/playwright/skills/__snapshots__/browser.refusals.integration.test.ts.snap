@@ -1,0 +1,54 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`browser refusals given: [case1] a box that is not linux when: [t0] a skill is invoked then: the refusal matches its snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: the browser skills run on linux only
+   context: {"os":"Darwin"}
+   hint: run them on a linux box or in a linux container
+"
+`;
+
+exports[`browser refusals given: [case2] a box without curl when: [t0] a skill is invoked then: the refusal matches its snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: curl is absent on this box
+   hint: the browser skills shell out to curl. install it, then retry:
+     sudo apt-get install curl
+"
+`;
+
+exports[`browser refusals given: [case3] a box without flock when: [t0] browser.start is invoked then: the refusal matches its snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: flock is absent on this box
+   hint: the browser skills shell out to flock. install it, then retry:
+     sudo apt-get install util-linux
+"
+`;
+
+exports[`browser refusals given: [case4] HOME is unset when: [t0] browser.start is invoked then: the refusal matches its snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: HOME is unset
+   hint: chromium and the cdp port lock live under $HOME/.cache; set HOME, then retry
+"
+`;
+
+exports[`browser refusals given: [case4] HOME is unset when: [t1] browser.install is invoked with the default cache then: the refusal matches its snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: HOME is unset
+   hint: chromium and the cdp port lock live under $HOME/.cache; set HOME, then retry
+"
+`;
+
+exports[`browser refusals given: [case5] the role sits where its own deps cannot be reached when: [t0] browser.start is invoked then: the refusal matches its snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: playwright package unreachable from the bhrowser role
+   context: {"module":"playwright","role":"$ROLE"}
+   hint: reinstall the repo's deps so the role's own deps land, then retry:
+     pnpm install   # or: npm install
+"
+`;

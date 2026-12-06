@@ -19,20 +19,6 @@ import {
   runSnapshotWithCli,
 } from './lib/shared';
 
-export interface SnapshotHtmlInput {
-  browser: ConnectedBrowser;
-  tabIndex: number;
-  outputFile: string;
-  standalone: boolean;
-}
-
-export interface SnapshotHtmlOutput {
-  success: boolean;
-  outputFile: string;
-  html?: string;
-  error?: string;
-}
-
 /**
  * .what = get page content via playwright SDK
  * .why = communicator encapsulates raw page.content() SDK call
@@ -72,9 +58,17 @@ const getPageHtmlWithFallback = async (
 /**
  * .what = capture HTML source of browser tab
  */
-export const snapshotHtml = async (
-  input: SnapshotHtmlInput,
-): Promise<SnapshotHtmlOutput> => {
+export const snapshotHtml = async (input: {
+  browser: ConnectedBrowser;
+  tabIndex: number;
+  outputFile: string;
+  standalone: boolean;
+}): Promise<{
+  success: boolean;
+  outputFile: string;
+  html?: string;
+  error?: string;
+}> => {
   const { browser, tabIndex, outputFile, standalone } = input;
 
   const pages = getPagesFromPrimaryContext({ browser });
@@ -124,8 +118,8 @@ export const snapshotHtml = async (
   return { success: true, outputFile, html };
 };
 
-// cli entry point: invoke when run directly via npx tsx
-// usage: npx tsx browser.snapshot.html.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]
+// cli entry point: invoke when run directly via tsx
+// usage: tsx browser.snapshot.html.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]
 if (require.main === module) {
   const args = process.argv.slice(2);
 
@@ -136,7 +130,7 @@ if (require.main === module) {
 
   if (!wsEndpoint || tabIndex === undefined || !outputFile) {
     console.error(
-      'usage: npx tsx browser.snapshot.html.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]',
+      'usage: tsx browser.snapshot.html.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]',
     );
     process.exit(2);
   }
@@ -144,6 +138,8 @@ if (require.main === module) {
   void runSnapshotWithCli({
     wsEndpoint,
     tabIndex: parseInt(tabIndex, 10),
+    expectUrl: getCliArg({ args, name: 'expectUrl' }) ?? null,
+    session: getCliArg({ args, name: 'session' }) ?? 'default',
     outputFile,
     standalone,
     skillName: 'browser.snapshot html',

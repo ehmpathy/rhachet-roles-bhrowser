@@ -19,38 +19,25 @@ import {
   runSnapshotWithCli,
 } from './lib/shared';
 
-export interface SnapshotConsoleInput {
-  browser: ConnectedBrowser;
-  tabIndex: number;
-  outputFile: string;
-  standalone: boolean;
-}
-
-export interface ConsoleEntry {
+// .note = payload shapes, each reused across 3+ procedures in this file
+type ConsoleEntry = {
   type: string;
   text: string;
   timestamp: string;
   location: string | null;
-}
+};
 
-export interface PageErrorEntry {
+type PageErrorEntry = {
   type: 'error';
   text: string;
   timestamp: string;
-}
+};
 
-export interface ConsoleSnapshot {
+type ConsoleSnapshot = {
   note: string;
   entries: ConsoleEntry[];
   errors: PageErrorEntry[];
-}
-
-export interface SnapshotConsoleOutput {
-  success: boolean;
-  outputFile: string;
-  console?: ConsoleSnapshot;
-  error?: string;
-}
+};
 
 /**
  * .what = get current timestamp as ISO string
@@ -149,9 +136,17 @@ const writeConsoleSnapshotToFile = (input: {
 /**
  * .what = capture console log entries from browser tab
  */
-export const snapshotConsole = async (
-  input: SnapshotConsoleInput,
-): Promise<SnapshotConsoleOutput> => {
+export const snapshotConsole = async (input: {
+  browser: ConnectedBrowser;
+  tabIndex: number;
+  outputFile: string;
+  standalone: boolean;
+}): Promise<{
+  success: boolean;
+  outputFile: string;
+  console?: ConsoleSnapshot;
+  error?: string;
+}> => {
   const { browser, tabIndex, outputFile, standalone } = input;
 
   const pages = getPagesFromPrimaryContext({ browser });
@@ -184,8 +179,8 @@ export const snapshotConsole = async (
   return { success: true, outputFile, console: output };
 };
 
-// cli entry point: invoke when run directly via npx tsx
-// usage: npx tsx browser.snapshot.console.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]
+// cli entry point: invoke when run directly via tsx
+// usage: tsx browser.snapshot.console.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]
 if (require.main === module) {
   const args = process.argv.slice(2);
 
@@ -196,7 +191,7 @@ if (require.main === module) {
 
   if (!wsEndpoint || tabIndex === undefined || !outputFile) {
     console.error(
-      'usage: npx tsx browser.snapshot.console.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]',
+      'usage: tsx browser.snapshot.console.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]',
     );
     process.exit(2);
   }
@@ -204,6 +199,8 @@ if (require.main === module) {
   void runSnapshotWithCli({
     wsEndpoint,
     tabIndex: parseInt(tabIndex, 10),
+    expectUrl: getCliArg({ args, name: 'expectUrl' }) ?? null,
+    session: getCliArg({ args, name: 'session' }) ?? 'default',
     outputFile,
     standalone,
     skillName: 'browser.snapshot console',

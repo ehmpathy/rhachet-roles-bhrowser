@@ -1,0 +1,76 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`browser namespace given: [case1] two git trees on one box when: [t0] each tree starts its default browser then: output matches snapshot 1`] = `
+"🦎 lets get some sun
+
+📽️ browser.start
+   ├─ tree: $TREE
+   ├─ session: default
+   ├─ mode: HEADLESS
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: $TREE/.cache/browser.default/ws-endpoint
+   │
+   ├─ every browser skill in this tree finds this window via --session
+   │
+   └─ to stop: rhx browser.stop --session default
+"
+`;
+
+exports[`browser namespace given: [case1] two git trees on one box when: [t1] a start runs again from a subdir of tree a then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: browser already active
+   context: {"tree":"$TREE","session":"default","port":PORT}
+   hint: use --refresh to kill and restart, or use a different --session
+"
+`;
+
+exports[`browser namespace given: [case2b] foreign processes hold every port the walk may try when: [t0] the tree starts its browser then: the refusal matches its snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: no free cdp port
+   context: {"derived":$PORT_DERIVED,"walked":100}
+   hint: stop idle browsers via rhx browser.stop, then retry
+"
+`;
+
+exports[`browser namespace given: [case3b] a state file that outlives its browser when: [t0] describe runs after the browser died then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: no browser found
+   context: {"tree":"$TREE","session":"default"}
+   hint: browsers live per git tree; start one in this tree first, then retry:
+     rhx browser.start --session default --mode HEADLESS
+"
+`;
+
+exports[`browser namespace given: [case4] a git repo that git cannot read when: [t0] describe runs there then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: git could not name the tree root
+   cwd: $DIR
+   git: fatal: bad config line 1 in file .git/config
+   hint: repair the repo (git status names the defect), then retry
+"
+`;
+
+exports[`browser namespace given: [case4b] a git repo another user owns when: [t0] describe runs there then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: git refuses a repo another user owns
+   cwd: $DIR
+   hint: trust this repo once, then retry:
+     git config --global --add safe.directory '$DIR'
+"
+`;
+
+exports[`browser namespace given: [case4c] a linked worktree whose .git points nowhere when: [t0] stop runs there then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+💥 MalfunctionError: git could not name the tree root
+   cwd: $TEMP
+   git: fatal: not a git repository: $TEMP/gone/.git/worktrees/x
+   hint: repair the repo (git status names the defect), then retry
+"
+`;

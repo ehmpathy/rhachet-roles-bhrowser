@@ -7,6 +7,8 @@ import { BadRequestError, UnexpectedCodePathError } from 'helpful-errors';
 import * as path from 'path';
 import { chromium, type Page } from 'playwright';
 
+import { asShellWord } from './asShellWord';
+
 // type alias: connected browser instance
 export type ConnectedBrowser = Awaited<
   ReturnType<typeof chromium.connectOverCDP>
@@ -15,14 +17,15 @@ export type ConnectedBrowser = Awaited<
 /**
  * .what = get all pages from browser's primary context
  * .why = browsers have multiple contexts; primary context holds user-visible tabs
- * .note = assumes contexts()[0] is primary (user-visible tabs). this assumption holds
- *         for single-context browsers started via browser.start. if additional contexts
- *         are created (incognito, popups), behavior may be incorrect. current skills
- *         do not create additional contexts, so this is safe for the expected use cases.
+ * .note = every tab index means a position in contexts()[0]; a second context (an
+ *         incognito window, a playbook's newContext) is out of reach by design. the bash
+ *         --url guard reads this same list through browser.tabs.ts, so the tab it verifies
+ *         is the tab a capture reads
+ * .note = typed by the shape it reads, so a unit test can hand it a plain two-context fake
  */
-export const getPagesFromPrimaryContext = (input: {
-  browser: ConnectedBrowser;
-}): Page[] => input.browser.contexts()[0]?.pages() ?? [];
+export const getPagesFromPrimaryContext = <TPage = Page>(input: {
+  browser: { contexts: () => Array<{ pages: () => TPage[] }> };
+}): TPage[] => input.browser.contexts()[0]?.pages() ?? [];
 
 /**
  * .what = get absolute index for negative tab indices
@@ -50,27 +53,66 @@ export const getPageAtTabIndex = (input: {
 };
 
 /**
+ * .what = get the page at a tab, proven to hold the url the shell pinned
+ * .why = the shell proves a tab over one connection; the act or capture runs over another.
+ *        tab order is not open order, so a tab that opened in between could swap in; this
+ *        check runs on the connection that acts, so no swap reaches the playbook or capture
+ * .note = expectUrl null = no pin handed over (a direct module call); the index alone decides
+ */
+export const getPageForTab = (input: {
+  browser: ConnectedBrowser;
+  tabIndex: number;
+  expectUrl: string | null;
+  session: string;
+}): Page => {
+  const pages = getPagesFromPrimaryContext({ browser: input.browser });
+  const page = getPageAtTabIndex({ pages, tabIndex: input.tabIndex });
+
+  // guard: tab must exist at requested index
+  if (!page)
+    BadRequestError.throw(`tab ${input.tabIndex} not found`, {
+      tabIndex: input.tabIndex,
+      totalTabs: pages.length,
+      session: input.session,
+      hint: `list the tabs, then retry with an index it shows:\nrhx browser.describe --session ${asShellWord({ value: input.session })}`,
+    });
+
+  // guard: the tab must still hold the url the shell pinned
+  if (input.expectUrl !== null && page.url() !== input.expectUrl)
+    BadRequestError.throw('tab moved since its --url was verified', {
+      tabIndex: input.tabIndex,
+      expected: input.expectUrl,
+      actual: page.url(),
+      session: input.session,
+      hint: `the tab list changed; list the tabs, then retry with the index it shows for your url:\nrhx browser.describe --session ${asShellWord({ value: input.session })}`,
+    });
+
+  return page;
+};
+
+/**
  * .what = extract first 3 trace lines from stack (filter to "at " lines only)
  * .why = provides concise stack context without excess output; filters out metadata json
  *        that helpful-errors injects into the stack
  */
 export const asFirstThreeTraceLines = (input: { stack: string }): string[] => {
-  const lines = input.stack.split('\n');
-  const traceLines = lines.filter((line) => line.trim().startsWith('at '));
+  const lines = input.stack.split('\n').map((line) => line.trim());
+  const traceLines = lines.filter((line) => line.startsWith('at '));
   return traceLines.slice(0, 3);
 };
 
 /**
- * .what = format error stack for tree output
- * .why = provides readable indented stack trace for lizard vibes output
+ * .what = format an error stack behind its label, each frame in one column
+ * .why = a ragged stack reads as noise; every frame starts where the first one does
+ * .note = e.g. lead `   stack: ` → `   stack: at a (…)` then `          at b (…)`
  */
 export const formatErrorStack = (input: {
   stack: string;
-  indent?: string;
+  lead: string;
 }): string => {
-  const indent = input.indent ?? '      ';
+  const indent = ' '.repeat(input.lead.length);
   const traceLines = asFirstThreeTraceLines({ stack: input.stack });
-  return traceLines.join('\n' + indent);
+  return input.lead + traceLines.join('\n' + indent);
 };
 
 /**
@@ -82,6 +124,21 @@ const asErrorConstructorName = (input: { error: unknown }): string => {
   // .why = error classes in JS always have constructor.name; safe access via optional chain
   const maybeError = input.error as { constructor?: { name?: string } };
   return maybeError?.constructor?.name ?? '';
+};
+
+/**
+ * .what = get the class name of the throw that started an error: its cause, else itself
+ * .why = a malfunction header names the qualified class; the thrown class (e.g. a playbook's
+ *        UnexpectedCodePathError, or the TypeError a wrap carries as cause) must still reach the human
+ */
+const asErrorClassOfOrigin = (input: { error: unknown }): string => {
+  const cause =
+    isError(input.error) && 'cause' in input.error
+      ? input.error.cause
+      : undefined;
+  return asErrorConstructorName({
+    error: isError(cause) ? cause : input.error,
+  });
 };
 
 /**
@@ -162,6 +219,13 @@ const asCleanErrorMessage = (input: { message: string }): string => {
 };
 
 /**
+ * .what = drop the `<Class>Error: ` prefix that helpful-errors writes at the head of a message
+ * .why = a qualified header names its own class; the thrown class would read twice
+ */
+const asMessageWithoutClassPrefix = (input: { message: string }): string =>
+  input.message.replace(/^[A-Za-z]+Error: /, '');
+
+/**
  * .what = format error for tree output
  * .why = provides lizard vibes tree-structured error display
  */
@@ -178,12 +242,164 @@ export const formatErrorForTree = (input: { error: unknown }): string => {
       parts.push('   ├─ context: ' + JSON.stringify(input.error.metadata));
     if (input.error.hint) parts.push('   ├─ hint: ' + input.error.hint);
   }
-  if (!err.stack) {
+  const stack = asErrorStackOfOrigin({ error: err });
+  if (!stack) {
     parts.push('   └─ (no stack trace)');
     return parts.join('\n');
   }
-  parts.push('   └─ stack: ' + formatErrorStack({ stack: err.stack }));
+  parts.push(formatErrorStack({ stack, lead: '   └─ stack: ' }));
   return parts.join('\n');
+};
+
+/**
+ * .what = get a helpful error's metadata as the human reads it: no hint, no cause
+ * .why = the hint renders on its own line and the cause renders as the stack, so neither
+ *        belongs inside the context json
+ */
+const asConstraintContext = (input: {
+  error: unknown;
+}): Record<string, unknown> | null => {
+  if (!isHelpfulError(input.error)) return null;
+  const metadata = input.error.metadata;
+  if (!metadata || typeof metadata !== 'object') return null;
+  const entries = Object.entries(metadata).filter(
+    ([key]) => key !== 'hint' && key !== 'cause',
+  );
+  if (entries.length === 0) return null;
+  return Object.fromEntries(entries);
+};
+
+/**
+ * .what = get a helpful error's hint, from its own field or its metadata
+ * .why = helpful-errors carries a hint either way; the human reads one hint line
+ */
+const asConstraintHint = (input: { error: unknown }): string | null => {
+  if (!isHelpfulError(input.error)) return null;
+  if (input.error.hint) return input.error.hint;
+  const metadata = input.error.metadata;
+  if (!metadata || typeof metadata !== 'object' || !('hint' in metadata))
+    return null;
+  return typeof metadata.hint === 'string' ? metadata.hint : null;
+};
+
+/**
+ * .what = emit a caller-must-fix error the way every bash refusal reads
+ * .why = one shape for every ✋ a human meets: header, context, hint (its command on its
+ *        own line), and a stack only when the throw began in the caller's own code
+ * .note = shape:
+ *           🦎 cold snap
+ *
+ *           ✋ ConstraintError: <message>
+ *              context: <json, without hint or cause>
+ *              hint: <first hint line>
+ *                <each further hint line, e.g. the copy-paste retry>
+ *              stack: <frames of the cause, e.g. the playbook line that threw>
+ */
+export const emitConstraintError = (input: { error: unknown }): void => {
+  const message = isError(input.error)
+    ? asMessageWithoutClassPrefix({
+        message: asCleanErrorMessage({ message: input.error.message }),
+      })
+    : String(input.error);
+  console.error('🦎 cold snap');
+  console.error('');
+  console.error(`✋ ConstraintError: ${message}`);
+
+  // context: what the guard saw
+  const context = asConstraintContext({ error: input.error });
+  if (context) console.error('   context: ' + JSON.stringify(context));
+
+  // hint: the cure, with any copy-paste command on its own line
+  const hint = asConstraintHint({ error: input.error });
+  const [hintHead, ...hintRest] = hint ? hint.split('\n') : [];
+  if (hintHead) console.error('   hint: ' + hintHead);
+  for (const line of hintRest) console.error('     ' + line);
+
+  // stack: only when the throw began in the caller's code (a cause), so its frames name it
+  const cause =
+    isError(input.error) && 'cause' in input.error
+      ? input.error.cause
+      : undefined;
+  if (isError(cause) && cause.stack)
+    console.error(formatErrorStack({ stack: cause.stack, lead: '   stack: ' }));
+};
+
+/**
+ * .what = emit a must-fix-in-code error the way every bash malfunction reads
+ * .why = the twin of emitConstraintError: one shape for every 💥 a human meets — header,
+ *        context, hint on its own line, and the stack of the throw that started it
+ * .note = shape:
+ *           🦎 cold snap
+ *
+ *           💥 MalfunctionError: <message>
+ *              context: <json, without hint or cause>
+ *              hint: <first hint line>
+ *                <each further hint line>
+ *              stack: <frames of the origin throw>
+ */
+export const emitMalfunctionError = (input: { error: unknown }): void => {
+  const message = isError(input.error)
+    ? asMessageWithoutClassPrefix({
+        message: asCleanErrorMessage({ message: input.error.message }),
+      })
+    : String(input.error);
+  console.error('🦎 cold snap');
+  console.error('');
+  console.error(`💥 MalfunctionError: ${message}`);
+
+  // thrown: the class of the throw that started it, when the header's class does not already say it
+  const thrownClass = asErrorClassOfOrigin({ error: input.error });
+  if (thrownClass && thrownClass !== 'MalfunctionError')
+    console.error(`   thrown: ${thrownClass}`);
+
+  // context: what the code saw when it threw
+  const context = asConstraintContext({ error: input.error });
+  if (context) console.error('   context: ' + JSON.stringify(context));
+
+  // hint: the next move, with any copy-paste command on its own line
+  const hint = asConstraintHint({ error: input.error });
+  const [hintHead, ...hintRest] = hint ? hint.split('\n') : [];
+  if (hintHead) console.error('   hint: ' + hintHead);
+  for (const line of hintRest) console.error('     ' + line);
+
+  // stack: the throw that started it, so a reader lands on the line at fault
+  const stack = isError(input.error)
+    ? asErrorStackOfOrigin({ error: input.error })
+    : undefined;
+  if (stack) console.error(formatErrorStack({ stack, lead: '   stack: ' }));
+};
+
+/**
+ * .what = emit an expected error at a capture's process boundary
+ * .why = a standalone capture has no caller to print a header, so a caller-must-fix error
+ *        opens with `✋ ConstraintError:` itself; a composite child is a tree item under its
+ *        parent's header
+ * .note = constraint only: a capture that fails to capture already printed its own standalone
+ *         header before it threw its MalfunctionError, so a second one would double it
+ */
+export const emitExpectedBoundaryError = (input: {
+  error: unknown;
+  standalone: boolean;
+}): void => {
+  const isConstraint = determineExitCodeForError({ error: input.error }) === 2;
+  if (input.standalone && isConstraint) {
+    emitConstraintError({ error: input.error });
+    return;
+  }
+  console.error(formatErrorForTree({ error: input.error }));
+};
+
+/**
+ * .what = get the stack of the throw that started it: the cause's, else the error's own
+ * .why = a wrapper error's frames name the code that wrapped it (bhrowser), while the
+ *        cause's frames name the code that threw (e.g. the caller's playbook)
+ */
+export const asErrorStackOfOrigin = (input: {
+  error: Error;
+}): string | undefined => {
+  const cause = 'cause' in input.error ? input.error.cause : undefined;
+  if (isError(cause) && cause.stack) return cause.stack;
+  return input.error.stack;
 };
 
 /**
@@ -293,7 +509,7 @@ export const emitSubskillError = (input: {
 };
 
 /**
- * .what = connect to browser via CDP
+ * .what = connect to browser via cdp
  * .why = establishes connection to browser for automation
  */
 export const connectToBrowser = async (input: {
@@ -330,6 +546,8 @@ export const getErrorStackSafe = (input: {
 export interface SnapshotRunnerInput<T> {
   wsEndpoint: string;
   tabIndex: number;
+  expectUrl: string | null;
+  session: string;
   outputFile: string;
   standalone: boolean;
   skillName: string;
@@ -350,6 +568,15 @@ export const runSnapshotWithCli = async <T>(
 ): Promise<void> => {
   try {
     const browser = await connectToBrowser({ wsEndpoint: input.wsEndpoint });
+
+    // prove the pinned tab on the connection that captures, before any capture
+    getPageForTab({
+      browser,
+      tabIndex: input.tabIndex,
+      expectUrl: input.expectUrl,
+      session: input.session,
+    });
+
     const result = await input.snapshotFn({
       browser,
       tabIndex: input.tabIndex,
@@ -368,7 +595,7 @@ export const runSnapshotWithCli = async <T>(
      *        at process boundaries, errors terminate in exit codes for shell callers.
      */
     if (isExpectedHelpfulErrorType({ error: e })) {
-      console.error(formatErrorForTree({ error: e }));
+      emitExpectedBoundaryError({ error: e, standalone: input.standalone });
       process.exit(determineExitCodeForError({ error: e }));
     }
 
@@ -418,23 +645,25 @@ export const handleProcessBoundaryError = (input: {
   skillName: string;
   context: Record<string, unknown>;
 }): never => {
-  // expected errors: log and exit with semantic code
+  // expected errors: log and exit with semantic code; ✋ for the caller, 💥 for the code
   if (isExpectedHelpfulErrorType({ error: input.error })) {
-    console.error(formatErrorForTree({ error: input.error }));
-    process.exit(determineExitCodeForError({ error: input.error }));
+    const exitCode = determineExitCodeForError({ error: input.error });
+    if (exitCode === 2) emitConstraintError({ error: input.error });
+    if (exitCode !== 2) emitMalfunctionError({ error: input.error });
+    process.exit(exitCode);
   }
 
-  // unexpected error: wrap for visibility and exit 1
+  // unexpected error: wrap for visibility and exit 1; its stack is the origin throw's
   const wrapped = new UnexpectedCodePathError(
     'unexpected error in ' + input.skillName,
     {
       ...input.context,
       originalMessage: getErrorMessageSafe({ error: input.error }),
-      originalStack: getErrorStackSafe({ error: input.error }),
-      hint: 'this should not happen - check originalStack for root cause',
+      cause: isError(input.error) ? input.error : undefined,
+      hint: 'this should not happen; the stack names the line that threw',
     },
   );
-  console.error(formatErrorForTree({ error: wrapped }));
+  emitMalfunctionError({ error: wrapped });
   process.exit(1);
 };
 

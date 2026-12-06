@@ -1,0 +1,51 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`browser.snapshot pin given: [case2] a composite snapshot by --tab -1 when: [t0] browser.snapshot runs every sub-skill then: the pinned tree matches its snapshot 1`] = `
+"🦎 toasty
+
+📽️ browser.snapshot
+   ├─ session: test-snapshot-pin
+   ├─ tab: N
+   ├─ url: $LAST_URL
+   │
+   ├─ ✓ snapshot.meta.json
+   ├─ ✓ snapshot.png
+   ├─ ✓ snapshot.html
+   ├─ ✓ snapshot.console.json
+   ├─ ✓ snapshot.storage.json
+   ├─ ✓ snapshot.network.json
+   │
+   ├─ output
+   │  ├─ $REPO/.cache/browser.test-snapshot-pin/snapshot.ISOTIME.tabN/snapshot.console.json
+   │  ├─ $REPO/.cache/browser.test-snapshot-pin/snapshot.ISOTIME.tabN/snapshot.html
+   │  ├─ $REPO/.cache/browser.test-snapshot-pin/snapshot.ISOTIME.tabN/snapshot.meta.json
+   │  ├─ $REPO/.cache/browser.test-snapshot-pin/snapshot.ISOTIME.tabN/snapshot.network.json
+   │  ├─ $REPO/.cache/browser.test-snapshot-pin/snapshot.ISOTIME.tabN/snapshot.png
+   │  └─ $REPO/.cache/browser.test-snapshot-pin/snapshot.ISOTIME.tabN/snapshot.storage.json
+   │
+   └─ done
+"
+`;
+
+exports[`browser.snapshot pin given: [case3] a sub-skill handed a tab that moved since the parent check when: [t0] the handed tab no longer holds the handed url then: the refusal matches its snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: tab url does not contain --url
+   ├─ tab: N
+   ├─ --url: data:text/html,surf-tab-that-moved
+   ├─ actual: $URL_AT_TAB
+   ├─ candidates: none
+   └─ hint: list tabs, then pass the index whose url holds the pattern:
+        rhx browser.describe --session test-snapshot-pin
+"
+`;
+
+exports[`browser.snapshot pin given: [case5] a --tab past the last open tab when: [t0] browser.snapshot runs with --tab 99 then: the refusal matches its snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: tab not found
+   context: {"tabIndex":N,"absoluteIndex":99,"availableTabs":"0 to 2"}
+   hint: list the tabs, then retry with an index it shows:
+     rhx browser.describe --session test-snapshot-pin
+"
+`;

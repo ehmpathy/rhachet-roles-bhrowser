@@ -4,13 +4,14 @@ exports[`browser.lifecycle given: [case1] no browser active when: [t0] browser.s
 "🦎 lets get some sun
 
 📽️ browser.start
+   ├─ tree: $TREE
    ├─ session: test-lifecycle
    ├─ mode: HEADLESS
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
-   ├─ state: .cache/browser.test-lifecycle/ws-endpoint
+   ├─ state: $TREE/.cache/browser.test-lifecycle/ws-endpoint
    │
-   ├─ tests will auto-discover and reuse this window
+   ├─ every browser skill in this tree finds this window via --session
    │
    └─ to stop: rhx browser.stop --session test-lifecycle
 "
@@ -20,7 +21,9 @@ exports[`browser.lifecycle given: [case1] no browser active when: [t1] browser.d
 "🦎 rock solid
 
 📽️ browser.describe
+   ├─ tree: $TREE
    ├─ session: test-lifecycle
+   ├─ port: PORT
    ├─ tabs: 1
    │
    └─ [0] New Tab ← focused
@@ -32,6 +35,7 @@ exports[`browser.lifecycle given: [case1] no browser active when: [t2] browser.s
 "🦎 suns down
 
 📽️ browser.stop
+   ├─ tree: $TREE
    ├─ session: test-lifecycle
    ├─ port: PORT
    │
@@ -44,7 +48,7 @@ exports[`browser.lifecycle given: [case2] browser already active when: [t0] brow
 "🦎 cold snap
 
 ✋ ConstraintError: browser already active
-   context: {"session":"test-lifecycle"}
+   context: {"tree":"$TREE","session":"test-lifecycle","port":PORT}
    hint: use --refresh to kill and restart, or use a different --session
 "
 `;
@@ -53,8 +57,9 @@ exports[`browser.lifecycle given: [case3] browser not active when: [t0] browser.
 "🦎 cold snap
 
 ✋ ConstraintError: no browser found
-   context: {"session":"test-lifecycle"}
-   hint: start a browser first via: rhx browser.start --session test-lifecycle --mode HEADFUL
+   context: {"tree":"$TREE","session":"test-lifecycle"}
+   hint: browsers live per git tree; start one in this tree first, then retry:
+     rhx browser.start --session test-lifecycle --mode HEADLESS
 "
 `;
 

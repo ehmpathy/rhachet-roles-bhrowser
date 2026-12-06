@@ -12,9 +12,9 @@
 #   if unsure which tab, run browser.describe first.
 #
 # .important:
-#   --tab N    = ABSOLUTE index (tab 4 means the 4th tab, period)
-#   --url 'x'  = VERIFICATION key (asserts tab N has this URL, fails if not)
-#   --url is NOT a filter; it does NOT search for tabs that match the URL
+#   --tab N    = absolute index (tab 4 means the 4th tab, period)
+#   --url 'x'  = verification key (asserts tab N has this url, fails if not)
+#   --url is not a filter; it does not search for tabs that match the url
 #
 # usage:
 #   rhx browser.snapshot --focused                                               # snapshot focused tab
@@ -31,20 +31,21 @@
 #   └── snapshot.storage.json
 #
 # guarantee:
-#   - auto-discovers browser from state file
+#   - finds the browser from its live profile holder
 #   - fail-fast if --tab not supplied
 #   - fail-fast if --url not supplied (run browser.describe first)
-#   - fail-fast if tab URL doesn't match --url
+#   - fail-fast if tab url does not contain --url
 #   - fail-fast if no browser found
 ######################################################################
 
 set -euo pipefail
 
-SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILL_DIR="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")" && pwd -P)"
 source "$SKILL_DIR/browser.lib.sh"
 
 # handle --help flag
 if browser_has_help_flag "$@"; then
+  HELP_EXAMPLE="rhx browser.snapshot --tab 0 --url 'nature.com/articles'" \
   browser_emit_help \
     "browser.snapshot" \
     "capture diagnostic snapshot of browser tab" \
@@ -52,7 +53,8 @@ if browser_has_help_flag "$@"; then
     "--help: show this message" \
     "--focused: snapshot the focused tab" \
     "--tab N: tab index (0-based, negative from end)" \
-    "--url 'pattern': verify tab URL contains pattern (required with --tab)" \
+    "--url PATTERN: a fragment of the tab url, proves the tab (required with --tab)" \
+    "--url, ambiguous: a fragment two tabs share fails; pass a path or the full url" \
     "--session NAME: browser session name (default: default)" \
     "--output PATH: output directory prefix" \
     "subcommands: screen, html, meta, console, network, storage"
@@ -138,10 +140,10 @@ validate_and_set_tab_selection() {
     echo "🦎 cold snap" >&2
     echo "" >&2
     echo "✋ ConstraintError: --url required with --tab" >&2
-    echo "   hint: run browser.describe to find the tab URL" >&2
+    echo "   hint: run browser.describe to find the tab url" >&2
     echo "   │" >&2
     echo "   └─ usage" >&2
-    echo "      ├─ rhx browser.describe                               # find the tab URL" >&2
+    echo "      ├─ rhx browser.describe                               # find the tab url" >&2
     echo "      └─ rhx browser.snapshot --focused                     # or use focused tab" >&2
     exit 2
   fi
@@ -149,7 +151,29 @@ validate_and_set_tab_selection() {
   browser_verify_tab_url "$TAB_INDEX" "$EXPECTED_URL"
 }
 
+# named orchestrator: pin the selected tab as an absolute index plus its full url
+# sets: TAB_INDEX, EXPECTED_URL
+# .note = every later read (each sub-skill) names the tab by this pair, so a tab that opens or
+#         moves mid-snapshot fails the child's url check instead of a capture of another page.
+#         if the pinned tab no longer holds the caller's --url, the tab moved since the check:
+#         re-run the check, which fails loud and lists the candidates
+pin_tab_selection() {
+  local fragment="$EXPECTED_URL"
+  local urls_raw
+  urls_raw=$(browser_get_all_tab_urls) || exit $?
+  local -a tab_urls=()
+  mapfile -t tab_urls <<< "$urls_raw"
+  TAB_INDEX=$(get_absolute_tab_index "$TAB_INDEX" "${#tab_urls[@]}")
+  EXPECTED_URL="${tab_urls[$TAB_INDEX]:-}"
+
+  # the tab moved since the check: fail loud via the check itself
+  if [[ "$(as_url_without_scheme "$EXPECTED_URL")" != *"$(as_url_without_scheme "$fragment")"* ]]; then
+    browser_verify_tab_url "$TAB_INDEX" "$fragment"
+  fi
+}
+
 validate_and_set_tab_selection
+pin_tab_selection
 
 browser_init_output "$TAB_INDEX"
 
@@ -218,7 +242,7 @@ run_noncritical_subskill() {
   if is_malfunction_exit "$exit_code"; then
     echo "🦎 cold snap" >&2
     echo "" >&2
-    echo "✋ MalfunctionError: browser.snapshot.$skill failed" >&2
+    echo "💥 MalfunctionError: browser.snapshot.$skill failed" >&2
     echo "   hint: check sub-skill output above for details" >&2
     exit 1
   fi
@@ -249,6 +273,7 @@ emit_snapshot_header() {
   echo "📽️ browser.snapshot"
   echo "   ├─ session: $SESSION"
   echo "   ├─ tab: $TAB_INDEX"
+  echo "   ├─ url: $EXPECTED_URL"
   echo "   │"
 }
 
@@ -282,13 +307,17 @@ emit_completion_and_exit() {
 
 # named orchestrator: run single sub-skill by name
 # .note = passes parsed args so sub-skill runs standalone with full headers
+# .note = the sub-skill gets the tab this skill already resolved, pinned by --tab and its
+#         full url, so a focus move between the two reads never captures another tab
+#         into this tab's output dir; a full url always passes the ambiguity guard
 run_single_subskill() {
   local subcommand="$1"
-  local args=()
-  args+=(--tab "$TAB_INDEX")
-  args+=(--url "$EXPECTED_URL")
+  local args=(--tab "$TAB_INDEX" --url "$EXPECTED_URL")
   args+=(--session "$SESSION")
   args+=(--output "$OUTPUT_PREFIX")
+  if [[ -n "${AWAIT_STATE:-}" ]]; then
+    args+=(--await "$AWAIT_STATE")
+  fi
   bash "$SKILL_DIR/browser.snapshot.$subcommand.sh" "${args[@]}"
 }
 
@@ -307,17 +336,22 @@ has_subcommand() {
 }
 
 # dispatch: run single subcommand or all subskills
-# .note = single subcommand mode: do NOT export TAB_INDEX so sub-skill runs standalone
-#         (has full headers like 🦎 toasty). composite mode: export TAB_INDEX so
-#         sub-skills emit tree items only (parent handles headers).
+# .note = single subcommand mode: no handoff, so the sub-skill runs standalone (full headers
+#         like 🦎 toasty). composite mode: the BHROWSER_HANDOFF_* names put sub-skills in
+#         tree-item mode (the parent prints the headers).
 if has_subcommand; then
   run_single_subskill "$SUBCOMMAND"
   exit
 fi
 
-# export for sub-scripts only in composite mode
-export BROWSER_WS_ENDPOINT
-export TAB_INDEX
-export OUTPUT_PREFIX
+# hand the pinned tab to the sub-skills, composite mode only
+# .note = internal names only, so no ambient TAB_INDEX, OUTPUT_PREFIX, or BROWSER_WS_ENDPOINT
+#         can flip a child into composite mode or stand in for this tree's browser
+export BHROWSER_HANDOFF_WS_ENDPOINT="$BROWSER_WS_ENDPOINT"
+export BHROWSER_HANDOFF_TAB_INDEX="$TAB_INDEX"
+export BHROWSER_HANDOFF_URL="$EXPECTED_URL"
+export BHROWSER_HANDOFF_OUTPUT_PREFIX="$OUTPUT_PREFIX"
+export BHROWSER_HANDOFF_SESSION="$SESSION"
+export BHROWSER_HANDOFF_AWAIT_STATE="${AWAIT_STATE:-}"
 
 run_all_subskills

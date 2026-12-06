@@ -17,7 +17,7 @@
 # usage:
 #   rhx browser.action --play .play/temporary/toggle-renewal.play.ts
 #   rhx browser.action --play .play/permanent/goto-domains-list.play.ts
-#   rhx browser.action --play .play/temporary/my-action.play.ts --tab 2
+#   rhx browser.action --play .play/temporary/my-action.play.ts --tab 2 --url 'example.com/cart'
 #
 # playbook format (.play.ts):
 #   import type { Page, Browser } from 'playwright';
@@ -28,10 +28,11 @@
 #   };
 #
 # guarantee:
-#   - auto-discovers browser from state file
+#   - finds the browser from its live profile holder
 #   - fail-fast if no browser found
 #   - fail-fast if playbook not found
 #   - uses tab 0 by default (override with --tab)
+#   - with more than one tab open, requires --url to prove which tab it drives
 #
 # see also:
 #   - howto.browser-action-playbooks.md (brief)
@@ -41,18 +42,20 @@
 
 set -euo pipefail
 
-SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILL_DIR="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")" && pwd -P)"
 source "$SKILL_DIR/browser.lib.sh"
 
 # handle --help flag
 if browser_has_help_flag "$@"; then
+  HELP_EXAMPLE="rhx browser.action --play .play/temporary/open-source.play.ts --tab 0 --url 'nature.com/articles'" \
   browser_emit_help \
     "browser.action" \
     "execute browser automation playbook" \
-    "browser.action --play <playbook.play.ts> [--tab N] [--session NAME]" \
+    "browser.action --play <playbook.play.ts> [--tab N --url PATTERN] [--session NAME]" \
     "--help: show this message" \
     "--play PATH: playbook file to execute (required)" \
     "--tab N: tab index to operate on (default: 0)" \
+    "--url PATTERN: a fragment of the tab url, proves the tab (required with 2+ tabs)" \
     "--session NAME: browser session name (default: default)"
 fi
 
@@ -68,7 +71,7 @@ if [[ -z "$PLAYBOOK" ]]; then
   echo "   │" >&2
   echo "   ├─ usage" >&2
   echo "   │  ├─ rhx browser.action --play .play/permanent/my-playbook.play.ts" >&2
-  echo "   │  └─ rhx browser.action --play .play/permanent/my-playbook.play.ts --tab 2" >&2
+  echo "   │  └─ rhx browser.action --play .play/permanent/my-playbook.play.ts --tab 2 --url 'example.com/cart'" >&2
   echo "   │" >&2
   echo "   └─ playbook format (.play.ts)" >&2
   echo "      ├─" >&2
@@ -83,12 +86,18 @@ if [[ -z "$PLAYBOOK" ]]; then
   exit 2
 fi
 
+# expand the playbook path against the caller's cwd, once, before any check
+# .why = the existence check and the import must see the same absolute path;
+#        a bare relative path reads as a package name to import()
+PLAYBOOK_GIVEN="$PLAYBOOK"
+PLAYBOOK="$(realpath -m "$PLAYBOOK_GIVEN")"
+
 # require playbook file exists
 if [[ ! -f "$PLAYBOOK" ]]; then
   echo "🦎 cold snap" >&2
   echo "" >&2
   echo "✋ ConstraintError: playbook not found" >&2
-  echo "   context: {\"path\":\"$PLAYBOOK\"}" >&2
+  echo "   context: {\"play\":\"$PLAYBOOK_GIVEN\",\"path\":\"$PLAYBOOK\",\"cwd\":\"$PWD\"}" >&2
   echo "   hint: verify the playbook file exists at the specified path" >&2
   exit 2
 fi
@@ -96,25 +105,29 @@ fi
 browser_init_session "$SESSION"
 browser_require_endpoint
 
+# prove + pin the tab: --url verifies it; with no --url, only a lone tab passes. each sets
+# TAB_PIN_INDEX + TAB_URL from the read that proves it; the playbook re-checks the url where it acts
+if [[ -n "$EXPECTED_URL" ]]; then
+  browser_validate_tab "$TAB_INDEX"
+  browser_verify_tab_url "$TAB_INDEX" "$EXPECTED_URL"
+fi
+if [[ -z "$EXPECTED_URL" ]]; then
+  browser_fail_if_tab_unpinned
+  browser_validate_tab "$TAB_INDEX"
+fi
+
 # run playbook via co-located typescript module
 echo "🦎 run playbook"
 echo "   ├─ file: $PLAYBOOK"
-echo "   ├─ tab: $TAB_INDEX"
+echo "   ├─ tab: $TAB_PIN_INDEX"
 echo "   │"
 
-# .note = disable ERR trap for TypeScript command; TypeScript handles its own error output
-#         via handleProcessBoundaryError; we just propagate the exit code
-#         set +e alone is not enough — must explicitly disable the trap
+# .note = the TypeScript module emits its own error output; drop the ERR trap so it does not
+#         print a second, generic 💥. set -e then exits with the module's own code
 trap - ERR
-NO_COLOR=1 FORCE_COLOR=0 npx tsx "$SKILL_DIR/browser.action.ts" \
+NO_COLOR=1 FORCE_COLOR=0 browser_run_ts "$SKILL_DIR/browser.action.ts" \
   --wsEndpoint "$BROWSER_WS_ENDPOINT" \
-  --tabIndex "$TAB_INDEX" \
+  --tabIndex "$TAB_PIN_INDEX" \
+  --expectUrl "$TAB_URL" \
   --playbook "$PLAYBOOK" \
   --session "$SESSION"
-ts_exit_code=$?
-trap '_browser_failloud_handler $? $LINENO "$BASH_COMMAND"' ERR
-
-# propagate TypeScript exit code (TypeScript already emitted error output)
-if [[ $ts_exit_code -ne 0 ]]; then
-  exit $ts_exit_code
-fi

@@ -75,8 +75,8 @@ grep -B5 -A5 "submit" snapshot.html
 cat snapshot.console.json | jq '.[] | select(.type == "error")'
 
 # common issues:
-# - uncaught TypeError (JS error)
-# - CORS errors (blocked requests)
+# - uncaught TypeError (js error)
+# - cors errors (blocked requests)
 # - 404 (absent resources)
 ```
 

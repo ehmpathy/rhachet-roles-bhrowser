@@ -6,13 +6,14 @@ exports[`browser.start given: [case1] --mode HEADLESS when: [t0] skill is invoke
 "🦎 lets get some sun
 
 📽️ browser.start
+   ├─ tree: $TREE
    ├─ session: start-case1
    ├─ mode: HEADLESS
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
-   ├─ state: .cache/browser.start-case1/ws-endpoint
+   ├─ state: $TREE/.cache/browser.start-case1/ws-endpoint
    │
-   ├─ tests will auto-discover and reuse this window
+   ├─ every browser skill in this tree finds this window via --session
    │
    └─ to stop: rhx browser.stop --session start-case1
 "
@@ -48,13 +49,14 @@ exports[`browser.start given: [case4] --refresh kills extant browser when: [t0] 
 "🦎 lets get some sun
 
 📽️ browser.start
+   ├─ tree: $TREE
    ├─ session: start-case4
    ├─ mode: HEADLESS
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
-   ├─ state: .cache/browser.start-case4/ws-endpoint
+   ├─ state: $TREE/.cache/browser.start-case4/ws-endpoint
    │
-   ├─ tests will auto-discover and reuse this window
+   ├─ every browser skill in this tree finds this window via --session
    │
    └─ to stop: rhx browser.stop --session start-case4
 "
@@ -68,10 +70,32 @@ exports[`browser.start given: [case5] --help when: [t0] browser.start is called 
 📽️ browser.start --help
    ├─ purpose: start a persistent browser for automation
    ├─ usage: browser.start --mode HEADFUL|HEADLESS [--session NAME] [--refresh]
+   ├─ example: rhx browser.start --mode HEADLESS
    └─ options
       ├─ --help: show this message
       ├─ --mode: HEADFUL (visible) or HEADLESS (background) (required)
       ├─ --session NAME: browser session name (default: default)
-      └─ --refresh: kill extant browser before starting new one
+      ├─ --refresh: kill extant browser, then start a new one
+      └─ first run on a fresh box: rhx browser.install
+"
+`;
+
+exports[`browser.start given: [case6] --mode HEADFUL on a box with no display when: [t0] skill is invoked then: it fails as a constraint and names the HEADLESS retry: stderr 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: HEADFUL needs a display, and this box has none
+   context: {"DISPLAY":"","WAYLAND_DISPLAY":""}
+   hint: run headless instead:
+     rhx browser.start --mode HEADLESS --session start-case6
+"
+`;
+
+exports[`browser.start given: [case7] a stale profile lock no live chromium holds when: [t0] the lock names another host then: start fails as a constraint and names the --refresh cure: stderr 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: the profile is locked by another host
+   context: {"lock":"$REPO/.cache/browser.start-case7/profile/SingletonLock","host":"surf-shack-elsewhere"}
+   hint: if no browser on surf-shack-elsewhere uses this tree, clear the lock and start:
+     rhx browser.start --mode HEADLESS --session start-case7 --refresh
 "
 `;

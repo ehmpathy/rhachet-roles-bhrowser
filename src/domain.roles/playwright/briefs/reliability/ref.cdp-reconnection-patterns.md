@@ -17,17 +17,18 @@ automation must survive disconnection and recover state.
 
 ## .connection patterns
 
-### ws-endpoint persistence
+### ws-endpoint discovery
 
 ```bash
-# browser stores ws-endpoint on start
 browser.start --session $SESSION --mode HEADLESS
-# writes to: .cache/browser.$SESSION/ws-endpoint
 
-# reconnect via stored endpoint
-browser.describe --session $SESSION
-# reads from: .cache/browser.$SESSION/ws-endpoint
+# each skill finds the endpoint from the live browser that holds this tree's profile
+browser.describe --session $SESSION   # prints the live cdp port, or "no browser found"
 ```
+
+`<tree root>/.cache/browser.$SESSION/ws-endpoint` is a write-only record, not a source of truth: it
+outlives a crashed browser, and its port may later belong to another tree. never connect from it.
+inside a playbook, use the `browser` that `browser.action --play` passes in; it is already connected.
 
 ### reconnection flow
 
@@ -35,15 +36,12 @@ browser.describe --session $SESSION
 import { HelpfulError } from 'helpful-errors';
 
 /**
- * .what = get browser by reconnection to stored ws-endpoint
+ * .what = get browser by reconnection to the live endpoint
  * .why = enables session recovery after disconnect without restart
+ * .note = port comes from `rhx browser.describe`, which asks the live browser
  */
-const getBrowserReconnected = async (input: { session: string }) => {
-  // read stored ws-endpoint
-  const wsEndpoint = await fs.readFile(
-    `.cache/browser.${input.session}/ws-endpoint`,
-    'utf8'
-  );
+const getBrowserReconnected = async (input: { session: string; port: number }) => {
+  const wsEndpoint = `http://localhost:${input.port}`; // connectOverCDP accepts the http form
 
   // reconnect with HelpfulError.wrap — errors propagate with enriched metadata
   const browser = await HelpfulError.wrap(

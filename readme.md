@@ -6,7 +6,7 @@ browser automation roles and skills, via [rhachet](https://github.com/ehmpathy/r
 
 bhrowser = browser + automation
 
-this repo provides roles for browser automation — playbooks that drive browsers, visual assessment that catches regressions, all while blended in seamlessly.
+this repo provides roles for browser automation — playbooks that drive browsers, visual assessment that catches regressions. the roles carry their own playwright, so your repo needs no playwright dep.
 
 ## install
 
@@ -14,11 +14,20 @@ this repo provides roles for browser automation — playbooks that drive browser
 npm install rhachet-roles-bhrowser
 ```
 
+then, once per box, provision chromium for the playwright role and start a browser:
+
+```sh
+rhx browser.install
+rhx browser.start --mode HEADLESS
+```
+
+each git tree gets its own browser. see the [playwright role readme](src/domain.roles/playwright/readme.md) for the first run, saved logins, and upgrades.
+
 ## roles
 
 ### 📽️ playwright
 
-- **scale**: workflow-level, browser automation
+- **level**: workflow, browser automation
 - **focus**: compose repeatable playbooks — clicks, fills, navigates, workflows
 - **maximizes**: reliable, maintainable browser automation scripts
 
@@ -26,7 +35,7 @@ used to craft automation playbooks that drive browsers through complex workflows
 
 ### 📐 inspector
 
-- **scale**: visual-level, design assessment
+- **level**: visual, design assessment
 - **focus**: inspect performance, precision, and aesthetics — screenshots, diffs, regressions
 - **maximizes**: visual accuracy and design coherence
 

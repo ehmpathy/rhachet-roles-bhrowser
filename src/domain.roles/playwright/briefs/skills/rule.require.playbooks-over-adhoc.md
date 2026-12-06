@@ -57,19 +57,34 @@ ad-hoc commands (e.g., `browser.click --selector '#btn'`) cannot be:
 
 ```typescript
 // src/playbooks/login.play.ts
-export default async (page: Page, ctx: Context) => {
-  await page.goto(ctx.loginUrl);
-  await page.fill('#email', ctx.credentials.email);
-  await page.fill('#password', ctx.credentials.password);
-  await page.click('button[type=submit]');
-  await page.waitForSelector('[data-test="dashboard"]');
+import type { Browser, Page } from 'playwright';
+
+export const logIn = async (input: {
+  page: Page;
+  credentials: { email: string; password: string };
+}) => {
+  await input.page.goto('https://surf.example/login');
+  await input.page.fill('#email', input.credentials.email);
+  await input.page.fill('#password', input.credentials.password);
+  await input.page.click('button[type=submit]');
+  await input.page.waitForSelector('[data-test="dashboard"]');
 };
+
+// the entry browser.action runs: it passes { page, browser }, no data
+export const action = async (input: { page: Page; browser: Browser }) =>
+  logIn({
+    page: input.page,
+    credentials: {
+      email: process.env.SURF_SHOP_EMAIL ?? '',
+      password: process.env.SURF_SHOP_PASSWORD ?? '',
+    },
+  });
 ```
 
 **from code:**
 ```typescript
-import login from './playbooks/login.play';
-await login(page, ctx);
+import { logIn } from './playbooks/login.play';
+await logIn({ page, credentials });
 ```
 
 **from robo:**

@@ -14,12 +14,14 @@
 #   rhx browser.start --mode HEADFUL --refresh         # kills prior browser first
 #
 # output:
-#   writes wsEndpoint to .cache/browser.$session/ws-endpoint for auto-discovery
+#   writes wsEndpoint to <git tree root>/.cache/browser.$session/ws-endpoint
 #
 # guarantee:
+#   - one browser per (git tree, session); peer worktrees never share one
 #   - browser stays open until killed
-#   - tests auto-discover via state file
+#   - every skill finds the browser from its live profile holder
 #   - requires explicit --mode
+#   - never downloads chromium; nudges to `rhx browser.install` when absent
 ######################################################################
 
 set -euo pipefail
@@ -27,6 +29,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/browser.lib.sh"
 
 # handle --help flag
 if browser_has_help_flag "$@"; then
+  HELP_EXAMPLE="rhx browser.start --mode HEADLESS" \
   browser_emit_help \
     "browser.start" \
     "start a persistent browser for automation" \
@@ -34,7 +37,8 @@ if browser_has_help_flag "$@"; then
     "--help: show this message" \
     "--mode: HEADFUL (visible) or HEADLESS (background) (required)" \
     "--session NAME: browser session name (default: default)" \
-    "--refresh: kill extant browser before starting new one"
+    "--refresh: kill extant browser, then start a new one" \
+    "first run on a fresh box: rhx browser.install"
 fi
 
 # parse args via named function
@@ -66,55 +70,168 @@ if ! is_mode_valid; then
   exit 2
 fi
 
+# a HEADFUL window needs a display; with none, name the retry rather than let chromium die
+if [[ "$MODE" == "HEADFUL" && "$(as_hint_start_mode)" == "HEADLESS" ]]; then
+  echo "🦎 cold snap" >&2
+  echo "" >&2
+  echo "✋ ConstraintError: HEADFUL needs a display, and this box has none" >&2
+  echo "   context: {\"DISPLAY\":\"\",\"WAYLAND_DISPLAY\":\"\"}" >&2
+  echo "   hint: run headless instead:" >&2
+  echo "     rhx browser.start --mode HEADLESS$(browser_get_session_flag)" >&2
+  exit 2
+fi
+
 browser_init_session "$SESSION"
-mkdir -p "$SESSION_DIR"
 
-CDP_PORT_CHECK=$(browser_cdp_port)
+# chromium and the cdp port lock live under HOME; check before either is read
+browser_fail_if_home_unset
 
-# named transformer: check if browser is alive on CDP port
-is_browser_alive_on_port() {
-  local port="$1"
-  curl -s "http://localhost:$port/json/version" > /dev/null 2>&1
+# hold the namespace lock across check + launch
+browser_hold_namespace_lock
+
+# named transformer: get the start command a hint should print
+as_start_command() {
+  echo "rhx browser.start --mode $MODE$(browser_get_session_flag)"
 }
 
-# named transformer: check if state file has active browser
-has_state_file_with_active_browser() {
-  [[ -f "$WSENDPOINT_FILE" ]] && is_browser_alive_on_port "$CDP_PORT_CHECK"
-}
-
-# named transformer: check if state file exists but browser is stale
-has_stale_state_file() {
-  [[ -f "$WSENDPOINT_FILE" ]] && ! is_browser_alive_on_port "$CDP_PORT_CHECK"
-}
-
-# named orchestrator: check for active browser and fail if --refresh not specified
+# named orchestrator: fail if this namespace already holds a live browser
+# .note = a live browser with a lost state file gets its state file back first
 check_for_active_browser() {
-  if [[ "$REFRESH" == "true" ]]; then
+  local owned_port="$1"
+  if [[ -z "$owned_port" ]]; then
+    rm -f "$WSENDPOINT_FILE"
     return 0
   fi
-  if has_state_file_with_active_browser; then
-    echo "🦎 cold snap" >&2
-    echo "" >&2
-    echo "✋ ConstraintError: browser already active" >&2
-    echo "   context: {\"session\":\"$SESSION\"}" >&2
-    echo "   hint: use --refresh to kill and restart, or use a different --session" >&2
-    exit 2
-  fi
-  if has_stale_state_file; then
-    rm -f "$WSENDPOINT_FILE"
-  fi
+  get_ws_endpoint_on_port "$owned_port" > "$WSENDPOINT_FILE"
+  echo "🦎 cold snap" >&2
+  echo "" >&2
+  echo "✋ ConstraintError: browser already active" >&2
+  echo "   context: {\"tree\":\"$TREE_ROOT\",\"session\":\"$SESSION\",\"port\":$owned_port}" >&2
+  echo "   hint: use --refresh to kill and restart, or use a different --session" >&2
+  exit 2
 }
 
-check_for_active_browser
+# named transformer: check if any process listens on a local port
+is_port_held() {
+  local port="$1"
+  (echo > "/dev/tcp/127.0.0.1/$port") > /dev/null 2>&1
+}
+
+# named orchestrator: kill whichever chromium holds this namespace's profile, then wait
+# .why = on --refresh it is the live browser; otherwise it is an orphan whose cdp port
+#        is gone, and it would block the launch below on the same profile
+reap_profile_holder() {
+  rm -f "$WSENDPOINT_FILE"
+  local holder_pid
+  holder_pid=$(browser_get_profile_holder_pid)
+  if [[ -z "$holder_pid" ]]; then
+    return 0
+  fi
+  kill_pids_and_wait "$holder_pid"
+}
+
+# named transformer: get the first free port, walked from the namespace's derived port
+# .why = the derived port is a first guess; an unrelated process may hold it.
+#        the walk order is fixed (derived, +1, +2, ...), and the state file records the pick
+get_free_cdp_port() {
+  local derived_port="$1"
+  local offset port
+  for offset in $(seq 0 99); do
+    port=$((9222 + ((derived_port - 9222 + offset) % 778)))
+    if ! is_port_held "$port"; then
+      echo "$port"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# fail if live (unless --refresh)
+if [[ "$REFRESH" != "true" ]]; then
+  check_for_active_browser "$(browser_get_owned_port)"
+fi
+
+# get the chromium binary that the role's own playwright expects
+# .note = PLAYWRIGHT_BROWSERS_PATH, if set, moves the cache; executablePath() honors it
+# .note = checked before the reap below, so a start that cannot launch kills no browser
+CHROMIUM_BIN=$(browser_get_chromium_path) || exit $?
+
+if ! is_chromium_installed "$CHROMIUM_BIN"; then
+  echo "🦎 cold snap" >&2
+  echo "" >&2
+  echo "✋ ConstraintError: chromium absent" >&2
+  echo "   context: {\"revision\":\"$(as_chromium_revision "$CHROMIUM_BIN")\",\"path\":\"$CHROMIUM_BIN\"}" >&2
+  echo "   hint: provision chromium for this role once, then retry:" >&2
+  echo "     rhx browser.install" >&2
+  echo "     $(as_start_command)" >&2
+  exit 2
+fi
+
+# hold this user's port lock from the port pick until the cdp port answers
+# .why = two trees that pick one free port at once would both launch on it; the loser's
+#        chromium never binds it, and the winner's cdp would answer for both trees
+# .note = taken before the reap below, so a start that cannot take its lock kills no browser
+# .note = fd 8 frees when this skill exits; chromium never inherits it
+# .note = a user-owned dir, never a shared /tmp path another user could plant a symlink at;
+#         opened to append (>>), so it never truncates whatever the path names
+# .note = one fixed path per user, never env-derived, so every start of this user takes one lock
+CDP_PORT_LOCK_DIR="$HOME/.cache/bhrowser"
+mkdir -p "$CDP_PORT_LOCK_DIR"
+exec 8>> "$CDP_PORT_LOCK_DIR/bhrowser.$(id -u).cdp-port.lock"
+flock 8
+
+# reap any holder of the profile: the live browser on --refresh, else an orphan
+reap_profile_holder
+
+# named transformer: get the host a profile lock names, empty when no lock is held
+# .note = chromium's SingletonLock is a symlink to "<hostname>-<pid>"
+get_profile_lock_host() {
+  local lock_target
+  lock_target=$(readlink "$PROFILE_DIR/SingletonLock" 2>/dev/null || true)
+  echo "${lock_target%-*}"
+}
+
+# named orchestrator: clear a profile lock no live chromium holds
+# .why = the reap above proved no chromium on this box holds the profile, so a lock left
+#        behind is stale. chromium clears a stale lock of its own host, but refuses one that
+#        names another host, and then never opens its cdp port.
+#        a foreign lock may be a live browser on a shared disk, so only --refresh clears it
+clear_stale_profile_lock() {
+  local lock_host
+  lock_host=$(get_profile_lock_host)
+  if [[ -z "$lock_host" ]]; then
+    return 0
+  fi
+  # .note = uname -n reads the same gethostname() chromium writes into the lock
+  if [[ "$lock_host" != "$(uname -n)" && "$REFRESH" != "true" ]]; then
+    echo "🦎 cold snap" >&2
+    echo "" >&2
+    echo "✋ ConstraintError: the profile is locked by another host" >&2
+    echo "   context: {\"lock\":\"$PROFILE_DIR/SingletonLock\",\"host\":\"$lock_host\"}" >&2
+    echo "   hint: if no browser on $lock_host uses this tree, clear the lock and start:" >&2
+    echo "     rhx browser.start --mode $MODE$(browser_get_session_flag) --refresh" >&2
+    exit 2
+  fi
+  rm -f "$PROFILE_DIR/SingletonLock" "$PROFILE_DIR/SingletonSocket" "$PROFILE_DIR/SingletonCookie"
+}
+clear_stale_profile_lock
+
+# pick the cdp port: the derived one, or the next free one past a foreign holder
+DERIVED_PORT=$(browser_cdp_port)
+if ! CDP_PORT=$(get_free_cdp_port "$DERIVED_PORT"); then
+  echo "🦎 cold snap" >&2
+  echo "" >&2
+  echo "✋ ConstraintError: no free cdp port" >&2
+  echo "   context: {\"derived\":$DERIVED_PORT,\"walked\":100}" >&2
+  echo "   hint: stop idle browsers via rhx browser.stop, then retry" >&2
+  exit 2
+fi
 
 # user data dir for persistent profile (retains session cookies)
-USER_DATA_DIR="$SESSION_DIR/profile"
-mkdir -p "$USER_DATA_DIR/Default"
-
-CDP_PORT=$(browser_cdp_port)
+mkdir -p "$PROFILE_DIR/Default"
 
 # write preferences to disable password prompts (only if not present)
-PREFS_FILE="$USER_DATA_DIR/Default/Preferences"
+PREFS_FILE="$PROFILE_DIR/Default/Preferences"
 if [[ ! -f "$PREFS_FILE" ]]; then
   cat > "$PREFS_FILE" << 'PREFS_EOF'
 {
@@ -130,85 +247,12 @@ if [[ ! -f "$PREFS_FILE" ]]; then
 PREFS_EOF
 fi
 
-# named transformer: extract port from ws://localhost:PORT/... endpoint URL
-extract_port_from_ws_endpoint() {
-  local endpoint="$1"
-  echo "$endpoint" | sed 's|ws://localhost:\([0-9]*\)/.*|\1|'
-}
-
-# named transformer: extract webSocketDebuggerUrl from CDP version JSON
-extract_ws_endpoint_from_cdp_json() {
-  local cdp_port="$1"
-  curl -s "http://localhost:$cdp_port/json/version" | grep -oP '"webSocketDebuggerUrl"\s*:\s*"\K[^"]+'
-}
-
-# named orchestrator: wait for CDP to become ready on port
-wait_for_cdp_ready() {
-  local cdp_port="$1"
-  local max_attempts="${2:-30}"
-  for i in $(seq 1 "$max_attempts"); do
-    if curl -s "http://localhost:$cdp_port/json/version" > /dev/null 2>&1; then
-      return 0
-    fi
-    sleep 0.1
-  done
-  return 1
-}
-
-# named orchestrator: handle refresh by kill of prior browser
-handle_refresh_kill_prior() {
-  if [[ "$REFRESH" != "true" ]]; then
-    return 0
-  fi
-  if [[ ! -f "$WSENDPOINT_FILE" ]]; then
-    return 0
-  fi
-  local prior_endpoint prior_port
-  prior_endpoint=$(cat "$WSENDPOINT_FILE")
-  prior_port=$(extract_port_from_ws_endpoint "$prior_endpoint")
-  if [[ -n "$prior_port" ]]; then
-    fuser -k "$prior_port/tcp" > /dev/null 2>&1 || true
-  fi
-  rm -f "$WSENDPOINT_FILE"
-}
-
-handle_refresh_kill_prior
-
-# named transformer: extract chromium version from playwright dry-run
-get_chromium_version_from_playwright() {
-  npx playwright install chromium --dry-run 2>/dev/null | grep -oP 'chromium-\d+' | head -1
-}
-
-# named transformer: find chromium binary in playwright cache
-find_chromium_binary() {
-  local version="$1"
-  if [[ -n "$version" ]]; then
-    find ~/.cache/ms-playwright -path "*$version*" -name "chrome" -type f 2>/dev/null | head -1
-  else
-    find ~/.cache/ms-playwright -name "chrome" -type f 2>/dev/null | head -1
-  fi
-}
-
-# get playwright's bundled chromium path
-# .note = --dry-run is playwright CLI flag, not changeable
-CHROMIUM_VERSION=$(get_chromium_version_from_playwright)
-CHROMIUM_BIN=$(find_chromium_binary "$CHROMIUM_VERSION")
-
-if [[ -z "$CHROMIUM_BIN" ]]; then
-  echo "🦎 cold snap" >&2
-  echo "" >&2
-  echo "✋ ConstraintError: chromium not found" >&2
-  echo "   context: {\"version\":\"$CHROMIUM_VERSION\",\"searchPath\":\"~/.cache/ms-playwright\"}" >&2
-  echo "   hint: run npx playwright install chromium" >&2
-  exit 2
-fi
-
 # common flags to suppress notifications and prompts
 CHROME_FLAGS=(
   --remote-debugging-port=$CDP_PORT
   --no-first-run
   --no-default-browser-check
-  --user-data-dir="$USER_DATA_DIR"      # clean profile (no crash state)
+  --user-data-dir="$PROFILE_DIR"         # namespace profile; also the ownership proof
   --disable-infobars                    # suppress "Google API keys" bar
   --disable-session-crashed-bubble      # suppress "Restore pages?" prompt
   --hide-crash-restore-bubble           # another way to suppress restore prompt
@@ -227,40 +271,94 @@ HEADLESS_FLAGS=(
 )
 
 # launch chromium directly (not via playwright) so it stays alive after skill exits
+# .note = stderr lands in the namespace's launch log, so an early death can name its cause
+# .note = 9>&- keeps the namespace lock out of chromium, so the lock frees when this skill exits
+LAUNCH_LOG="$SESSION_DIR/chromium.launch.log"
+# .note = one launch line per mode: the headless flags are the only difference, so the
+#         launch cannot miss and leave $! to name a stale pid
+MODE_FLAGS=()
 if [[ "$MODE" == "HEADLESS" ]]; then
-  nohup "$CHROMIUM_BIN" --headless "${HEADLESS_FLAGS[@]}" "${CHROME_FLAGS[@]}" > /dev/null 2>&1 &
-else
-  nohup "$CHROMIUM_BIN" "${CHROME_FLAGS[@]}" > /dev/null 2>&1 &
+  MODE_FLAGS=(--headless "${HEADLESS_FLAGS[@]}")
 fi
+nohup "$CHROMIUM_BIN" "${MODE_FLAGS[@]}" "${CHROME_FLAGS[@]}" > "$LAUNCH_LOG" 2>&1 8>&- 9>&- &
+CHROMIUM_PID=$!
 
-# wait for CDP to become ready via named orchestrator
-wait_for_cdp_ready "$CDP_PORT"
+# named transformer: check if the launched chromium process still lives
+is_chromium_alive() {
+  kill -0 "$CHROMIUM_PID" > /dev/null 2>&1
+}
 
-# fetch ws endpoint
-WS_ENDPOINT=$(extract_ws_endpoint_from_cdp_json "$CDP_PORT")
+# named orchestrator: wait for cdp on the port, or for chromium to die
+wait_for_cdp_ready() {
+  local cdp_port="$1"
+  for _ in $(seq 1 150); do
+    if [[ -n "$(get_ws_endpoint_on_port "$cdp_port")" ]]; then
+      return 0
+    fi
+    if ! is_chromium_alive; then
+      return 1
+    fi
+    sleep 0.1
+  done
+  return 1
+}
 
-if [[ -z "$WS_ENDPOINT" ]]; then
+# named transformer: get the first shared library chromium could not load, if any
+# .note = the matched phrase is the dynamic linker's own message, verbatim
+get_absent_os_library() {
+  grep -oP 'error while loading shared libraries: \K[^:]+' "$LAUNCH_LOG" | head -1 || true
+}
+
+# named transformer: get the last non-empty line of the launch log
+# .note = grep exits 1 on an empty log; that case names itself rather than an empty tail
+get_launch_log_tail() {
+  local tail_line
+  tail_line=$(grep -v '^\s*$' "$LAUNCH_LOG" | tail -1 | sed 's/"/\\"/g' || true)
+  echo "${tail_line:-(chromium printed no output)}"
+}
+
+if ! wait_for_cdp_ready "$CDP_PORT"; then
+  # leave no chromium behind
+  kill "$CHROMIUM_PID" > /dev/null 2>&1 || true
+  ABSENT_LIBRARY=$(get_absent_os_library)
+
+  # os libraries absent: name the library and the root-needed cure, never run it
+  if [[ -n "$ABSENT_LIBRARY" ]]; then
+    echo "🦎 cold snap" >&2
+    echo "" >&2
+    echo "✋ ConstraintError: chromium cannot launch — os libraries absent" >&2
+    echo "   context: {\"chromium\":\"$CHROMIUM_BIN\",\"absent\":\"$ABSENT_LIBRARY\"}" >&2
+    echo "   hint: install chromium's os dependencies (asks for sudo), then retry:" >&2
+    echo "     rhx browser.install --with-os-deps" >&2
+    echo "     $(as_start_command)" >&2
+    exit 2
+  fi
+
   echo "🦎 cold snap" >&2
   echo "" >&2
-  echo "✋ MalfunctionError: failed to get ws endpoint from CDP" >&2
-  echo "   context: {\"port\":$CDP_PORT,\"session\":\"$SESSION\"}" >&2
-  echo "   hint: browser may have crashed at startup" >&2
+  echo "💥 MalfunctionError: chromium did not open its cdp port" >&2
+  echo "   context: {\"port\":$CDP_PORT,\"tree\":\"$TREE_ROOT\",\"session\":\"$SESSION\",\"tail\":\"$(get_launch_log_tail)\"}" >&2
+  echo "   hint: read the launch log for the cause: $LAUNCH_LOG" >&2
   exit 1
 fi
 
-# write endpoint to state file
-mkdir -p "$(dirname "$WSENDPOINT_FILE")"
+# record the port actually bound, via the ws endpoint, in the state file
+WS_ENDPOINT=$(get_ws_endpoint_on_port "$CDP_PORT")
 echo "$WS_ENDPOINT" > "$WSENDPOINT_FILE"
+
+# the port is bound; peer trees may now pick theirs
+exec 8>&-
 
 echo "🦎 lets get some sun"
 echo ""
 echo "📽️ browser.start"
+echo "   ├─ tree: $TREE_ROOT"
 echo "   ├─ session: $SESSION"
 echo "   ├─ mode: $MODE"
 echo "   ├─ port: $CDP_PORT"
 echo "   ├─ wsEndpoint: $WS_ENDPOINT"
 echo "   ├─ state: $WSENDPOINT_FILE"
 echo "   │"
-echo "   ├─ tests will auto-discover and reuse this window"
+echo "   ├─ every browser skill in this tree finds this window via --session"
 echo "   │"
-echo "   └─ to stop: rhx browser.stop --session $SESSION"
+echo "   └─ to stop: rhx browser.stop --session $(as_shell_word "$SESSION")"

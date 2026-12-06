@@ -6,6 +6,7 @@ exports[`browser.snapshot given: [case1] browser with default tab when: [t0] bro
 📽️ browser.snapshot
    ├─ session: test-snapshot
    ├─ tab: 0
+   ├─ url: chrome://new-tab-page/
    │
    ├─ ✓ snapshot.meta.json
    ├─ ✓ snapshot.png
@@ -15,12 +16,12 @@ exports[`browser.snapshot given: [case1] browser with default tab when: [t0] bro
    ├─ ✓ snapshot.network.json
    │
    ├─ output
-   │  ├─ .cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.console.json
-   │  ├─ .cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.html
-   │  ├─ .cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.meta.json
-   │  ├─ .cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.network.json
-   │  ├─ .cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.png
-   │  └─ .cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.storage.json
+   │  ├─ $REPO/.cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.console.json
+   │  ├─ $REPO/.cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.html
+   │  ├─ $REPO/.cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.meta.json
+   │  ├─ $REPO/.cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.network.json
+   │  ├─ $REPO/.cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.png
+   │  └─ $REPO/.cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.storage.json
    │
    └─ done
 "
@@ -30,7 +31,7 @@ exports[`browser.snapshot given: [case2] individual snapshot sub-skills when: [t
 "🦎 toasty
 
 📽️ browser.snapshot meta
-   └─ .cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.meta.json
+   └─ $REPO/.cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.meta.json
 "
 `;
 
@@ -38,7 +39,7 @@ exports[`browser.snapshot given: [case2] individual snapshot sub-skills when: [t
 "🦎 toasty
 
 📽️ browser.snapshot screen
-   └─ .cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.png
+   └─ $REPO/.cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.png
 "
 `;
 
@@ -46,7 +47,7 @@ exports[`browser.snapshot given: [case2] individual snapshot sub-skills when: [t
 "🦎 toasty
 
 📽️ browser.snapshot html
-   └─ .cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.html
+   └─ $REPO/.cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.html
 "
 `;
 
@@ -54,7 +55,7 @@ exports[`browser.snapshot given: [case2] individual snapshot sub-skills when: [t
 "🦎 toasty
 
 📽️ browser.snapshot storage
-   └─ .cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.storage.json
+   └─ $REPO/.cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.storage.json
 "
 `;
 
@@ -62,7 +63,7 @@ exports[`browser.snapshot given: [case2] individual snapshot sub-skills when: [t
 "🦎 toasty
 
 📽️ browser.snapshot console
-   └─ .cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.console.json
+   └─ $REPO/.cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.console.json
 "
 `;
 
@@ -70,7 +71,7 @@ exports[`browser.snapshot given: [case2] individual snapshot sub-skills when: [t
 "🦎 toasty
 
 📽️ browser.snapshot network
-   └─ .cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.network.json
+   └─ $REPO/.cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.network.json
 "
 `;
 
@@ -78,10 +79,10 @@ exports[`browser.snapshot given: [case3] snapshot with --tab and --url pit-of-su
 "🦎 cold snap
 
 ✋ ConstraintError: --url required with --tab
-   hint: run browser.describe to find the tab URL
+   hint: run browser.describe to find the tab url
    │
    └─ usage
-      ├─ rhx browser.describe                               # find the tab URL
+      ├─ rhx browser.describe                               # find the tab url
       └─ rhx browser.snapshot --focused                     # or use focused tab
 "
 `;
@@ -102,16 +103,64 @@ exports[`browser.snapshot given: [case3] snapshot with --tab and --url pit-of-su
 "🦎 toasty
 
 📽️ browser.snapshot meta
-   └─ .cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.meta.json
+   └─ $REPO/.cache/browser.test-snapshot/snapshot.ISOTIME.tabN/snapshot.meta.json
 "
 `;
 
 exports[`browser.snapshot given: [case3] snapshot with --tab and --url pit-of-success when: [t3] snapshot called with --tab and mismatched --url then: output matches snapshot 1`] = `
 "🦎 cold snap
 
-✋ ConstraintError: URL verification failed
-   context: {"tab":0,"expected":"nonexistent.com","actual":"chrome://new-tab-page/"}
-   hint: verify you selected the correct tab via: rhx browser.describe --session test-snapshot
+✋ ConstraintError: tab url does not contain --url
+   ├─ tab: 0
+   ├─ --url: nonexistent.com
+   ├─ actual: chrome://new-tab-page/
+   ├─ candidates: none
+   └─ hint: list tabs, then pass the index whose url holds the pattern:
+        rhx browser.describe --session test-snapshot
+"
+`;
+
+exports[`browser.snapshot given: [case3b] --url is a contains match, failfast with candidates when: [t2] --url names a fragment another tab holds then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: tab url does not contain --url
+   ├─ tab: N
+   ├─ --url: surf-lessons-alpha
+   ├─ actual: data:text/html,surf-lessons-beta
+   ├─ candidates
+   │  └─ tab N: data:text/html,surf-lessons-alpha
+   └─ hint: the pattern lives on tab N:
+        rhx browser.snapshot meta --tab N --url 'surf-lessons-alpha' --session test-snapshot
+"
+`;
+
+exports[`browser.snapshot given: [case3b] --url is a contains match, failfast with candidates when: [t3] --url is a fragment that two tabs contain then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: --url is ambiguous — 2 tabs contain it
+   ├─ tab: N
+   ├─ --url: surf-lessons
+   ├─ candidates
+   │  ├─ tab N: data:text/html,surf-lessons-alpha
+   │  └─ tab N: data:text/html,surf-lessons-beta
+   └─ hint: pass a --url fragment that only one tab holds, e.g.:
+        rhx browser.snapshot meta --tab N --url 'data:text/html,surf-lessons-alpha' --session test-snapshot
+"
+`;
+
+exports[`browser.snapshot given: [case3b] --url is a contains match, failfast with candidates when: [t4] the tab holds neither surf url, and two tabs hold the fragment then: output matches snapshot 1`] = `
+"🦎 cold snap
+
+✋ ConstraintError: tab url does not contain --url
+   ├─ tab: N
+   ├─ --url: surf-lessons
+   ├─ actual: chrome://new-tab-page/
+   ├─ candidates
+   │  ├─ tab N: data:text/html,surf-lessons-alpha
+   │  └─ tab N: data:text/html,surf-lessons-beta
+   └─ hint: the pattern lives on 2 tabs; retry with the one you mean:
+        rhx browser.snapshot meta --tab N --url 'data:text/html,surf-lessons-alpha' --session test-snapshot
+        rhx browser.snapshot meta --tab N --url 'data:text/html,surf-lessons-beta' --session test-snapshot
 "
 `;
 
@@ -119,8 +168,9 @@ exports[`browser.snapshot given: [case5] without browser when: [t0] browser.snap
 "🦎 cold snap
 
 ✋ ConstraintError: no browser found
-   context: {"session":"snapshot-no-browser"}
-   hint: start a browser first via: rhx browser.start --session snapshot-no-browser --mode HEADFUL
+   context: {"tree":"$TREE","session":"snapshot-no-browser"}
+   hint: browsers live per git tree; start one in this tree first, then retry:
+     rhx browser.start --session snapshot-no-browser --mode HEADLESS
 "
 `;
 
@@ -130,11 +180,13 @@ exports[`browser.snapshot given: [case6] --help when: [t0] browser.snapshot is c
 📽️ browser.snapshot --help
    ├─ purpose: capture diagnostic snapshot of browser tab
    ├─ usage: browser.snapshot [subcommand] --focused | --tab N --url 'pattern'
+   ├─ example: rhx browser.snapshot --tab 0 --url 'nature.com/articles'
    └─ options
       ├─ --help: show this message
       ├─ --focused: snapshot the focused tab
       ├─ --tab N: tab index (0-based, negative from end)
-      ├─ --url 'pattern': verify tab URL contains pattern (required with --tab)
+      ├─ --url PATTERN: a fragment of the tab url, proves the tab (required with --tab)
+      ├─ --url, ambiguous: a fragment two tabs share fails; pass a path or the full url
       ├─ --session NAME: browser session name (default: default)
       ├─ --output PATH: output directory prefix
       └─ subcommands: screen, html, meta, console, network, storage

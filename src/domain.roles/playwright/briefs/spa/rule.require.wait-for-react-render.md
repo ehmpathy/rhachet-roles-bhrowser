@@ -25,7 +25,7 @@ interact only after target component stabilizes.
  * .note = `as any` cast exception at external boundary:
  *         - why: React internal `_reactRootContainer` absent from public types
  *         - correct type: `{ _reactRootContainer?: { _internalRoot: unknown } }`
- *         - removal: awaits React to expose hydration state via public API
+ *         - removal: awaits React to expose hydration state via public api
  *         - ref: https://github.com/facebook/react/issues/17907
  */
 const isReactHydrated = (input: { root: Element | null }): boolean => {

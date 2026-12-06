@@ -237,6 +237,28 @@ describe('browser.session', () => {
       rhxNoThrow(`rm -rf ${storageStateFile}`);
       // start browser
       rhx(`rhx browser.start --session ${session} --mode HEADLESS`);
+
+      // seed known cookies: clear what chromium's own traffic set, then add the sample pair,
+      // so the save reads a known cookie set
+      mkdirSync(sessionDir, { recursive: true });
+      const seedPlaybook = `${sessionDir}/seed-cookies.play.ts`;
+      writeFileSync(
+        seedPlaybook,
+        `
+import type { Page } from 'playwright';
+
+export const action = async (input: { page: Page }) => {
+  await input.page.context().clearCookies();
+  await input.page.context().addCookies(${JSON.stringify(
+    sampleStorageState.cookies,
+  )});
+  return { seeded: true };
+};
+`,
+      );
+      rhx(
+        `rhx browser.action --session ${session} --play ${seedPlaybook} --tab 0`,
+      );
     });
 
     afterAll(() => {
@@ -262,6 +284,20 @@ describe('browser.session', () => {
 
       then('storageState file is created', () => {
         expect(existsSync(storageStateFile)).toBe(true);
+      });
+
+      then('the file holds exactly the seeded cookies', () => {
+        const saved: { cookies: { name: string; value: string }[] } =
+          JSON.parse(readFileSync(storageStateFile, 'utf8'));
+        expect(
+          saved.cookies
+            .map((cookie) => `${cookie.name}=${cookie.value}`)
+            .sort(),
+        ).toEqual(['csrf=xyz789', 'session_token=abc123']);
+      });
+
+      then('output shows the seeded cookie count', () => {
+        expect(result.stdout).toMatch(/cookies:\s*2/);
       });
 
       then('output matches snapshot', () => {

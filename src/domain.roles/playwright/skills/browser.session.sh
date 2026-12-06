@@ -33,6 +33,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/browser.lib.sh"
 
 # handle --help flag
 if browser_has_help_flag "$@"; then
+  HELP_EXAMPLE="rhx browser.session set --session default --from @storage" \
   browser_emit_help \
     "browser.session" \
     "manage browser session state (cookies, localStorage)" \
@@ -75,7 +76,7 @@ fi
 
 browser_init_session "$SESSION"
 STORAGE_STATE_FILE="$SESSION_DIR/storageState.json"
-SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILL_DIR="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")" && pwd -P)"
 
 #######################################
 # named orchestrator: handle session get
@@ -90,12 +91,12 @@ handle_session_get() {
     echo "   │"
     echo "   └─ hint"
     echo "      ├─ no session state found for '$SESSION'"
-    echo "      └─ to save: rhx browser.session set --session $SESSION --from @storage"
+    echo "      └─ to save: rhx browser.session set --session $(as_shell_word "$SESSION") --from @storage"
     exit 0
   fi
 
   # parse storageState and format output via co-located typescript module
-  NO_COLOR=1 FORCE_COLOR=0 npx tsx "$SKILL_DIR/browser.session.ts" \
+  NO_COLOR=1 FORCE_COLOR=0 browser_run_ts "$SKILL_DIR/browser.session.ts" \
     --subcommand get \
     --session "$SESSION" \
     --storageStateFile "$STORAGE_STATE_FILE"
@@ -113,18 +114,19 @@ handle_session_set() {
     echo "   hint: specify source file or @storage" >&2
     echo "   │" >&2
     echo "   └─ usage" >&2
-    echo "      ├─ rhx browser.session set --session $SESSION --from /path/to/state.json" >&2
-    echo "      └─ rhx browser.session set --session $SESSION --from @storage" >&2
+    echo "      ├─ rhx browser.session set --session $(as_shell_word "$SESSION") --from /path/to/state.json" >&2
+    echo "      └─ rhx browser.session set --session $(as_shell_word "$SESSION") --from @storage" >&2
     exit 2
   fi
 
-  mkdir -p "$SESSION_DIR"
+  # the saved cookies land in the session dir, which must stay out of commits
+  browser_findsert_session_dir
 
   # from @storage: extract from active browser
   if [[ "$FROM_SOURCE" == "@storage" ]]; then
     browser_require_endpoint
 
-    NO_COLOR=1 FORCE_COLOR=0 npx tsx "$SKILL_DIR/browser.session.ts" \
+    NO_COLOR=1 FORCE_COLOR=0 browser_run_ts "$SKILL_DIR/browser.session.ts" \
       --subcommand set-from-storage \
       --session "$SESSION" \
       --storageStateFile "$STORAGE_STATE_FILE" \
@@ -143,7 +145,7 @@ handle_session_set() {
   fi
 
   # validate JSON structure via co-located typescript module
-  if ! NO_COLOR=1 FORCE_COLOR=0 npx tsx "$SKILL_DIR/browser.session.ts" \
+  if ! NO_COLOR=1 FORCE_COLOR=0 browser_run_ts "$SKILL_DIR/browser.session.ts" \
     --subcommand validate-storage-state \
     --session "$SESSION" \
     --storageStateFile "$STORAGE_STATE_FILE" \
@@ -155,7 +157,7 @@ handle_session_set() {
   cp "$FROM_SOURCE" "$STORAGE_STATE_FILE"
 
   # count contents via co-located typescript module
-  NO_COLOR=1 FORCE_COLOR=0 npx tsx "$SKILL_DIR/browser.session.ts" \
+  NO_COLOR=1 FORCE_COLOR=0 browser_run_ts "$SKILL_DIR/browser.session.ts" \
     --subcommand set-from-file \
     --session "$SESSION" \
     --storageStateFile "$STORAGE_STATE_FILE" \

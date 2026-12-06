@@ -23,6 +23,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/browser.lib.sh"
 
 # handle --help flag
 if browser_has_help_flag "$@"; then
+  HELP_EXAMPLE="rhx browser.describe" \
   browser_emit_help \
     "browser.describe" \
     "list open tabs in the browser" \
@@ -38,8 +39,9 @@ browser_init_session "$SESSION"
 browser_require_endpoint
 
 # describe tabs via co-located typescript module
-SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILL_DIR="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")" && pwd -P)"
 
-NO_COLOR=1 FORCE_COLOR=0 npx tsx "$SKILL_DIR/browser.describe.ts" \
+NO_COLOR=1 FORCE_COLOR=0 browser_run_ts "$SKILL_DIR/browser.describe.ts" \
   --wsEndpoint "$BROWSER_WS_ENDPOINT" \
-  --session "$SESSION"
+  --session "$SESSION" \
+  --tree "$TREE_ROOT"

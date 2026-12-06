@@ -1,6 +1,6 @@
 /**
  * .what = manage browser session state (cookies, localStorage)
- * .why = enables CLI invocation for session operations via npx tsx
+ * .why = enables CLI invocation for session operations via tsx
  */
 import * as fs from 'fs';
 import { BadRequestError } from 'helpful-errors';
@@ -260,7 +260,7 @@ const dispatchSessionSubcommand = async (input: {
 
 /**
  * .what = run session operation as CLI entry point
- * .why = enables invocation from shell scripts via npx tsx
+ * .why = enables invocation from shell scripts via tsx
  * .note = process boundary: must catch all errors and exit with semantic codes
  *         (cannot use HelpfulError.wrap — must exit process, not rethrow)
  */
@@ -282,8 +282,8 @@ const runBrowserSession = async (args: {
   }
 };
 
-// CLI entry point: invoke when run directly via npx tsx
-// usage: npx tsx browser.session.ts --subcommand get --session NAME --storageStateFile PATH
+// CLI entry point: invoke when run directly via tsx
+// usage: tsx browser.session.ts --subcommand get --session NAME --storageStateFile PATH
 if (require.main === module) {
   const args = process.argv.slice(2);
 
@@ -295,7 +295,7 @@ if (require.main === module) {
 
   if (!subcommand || !session || !storageStateFile) {
     console.error(
-      'usage: npx tsx browser.session.ts --subcommand CMD --session NAME --storageStateFile PATH [--fromSource PATH] [--wsEndpoint URL]',
+      'usage: tsx browser.session.ts --subcommand CMD --session NAME --storageStateFile PATH [--fromSource PATH] [--wsEndpoint URL]',
     );
     process.exit(2);
   }

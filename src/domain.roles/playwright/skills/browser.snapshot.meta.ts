@@ -19,29 +19,6 @@ import {
   runSnapshotWithCli,
 } from './lib/shared';
 
-export interface SnapshotMetaInput {
-  browser: ConnectedBrowser;
-  tabIndex: number;
-  outputFile: string;
-  standalone: boolean;
-}
-
-export interface TabMeta {
-  url: string;
-  title: string;
-  viewport: { width: number; height: number } | null;
-  timestamp: string;
-  tabIndex: number;
-  tabCount: number;
-}
-
-export interface SnapshotMetaOutput {
-  success: boolean;
-  outputFile: string;
-  meta?: TabMeta;
-  error?: string;
-}
-
 /**
  * .what = get title with fallback for expected context errors only
  */
@@ -66,9 +43,24 @@ const getCurrentTimestamp = (): string => new Date().toISOString();
 /**
  * .what = capture tab metadata
  */
-export const snapshotMeta = async (
-  input: SnapshotMetaInput,
-): Promise<SnapshotMetaOutput> => {
+export const snapshotMeta = async (input: {
+  browser: ConnectedBrowser;
+  tabIndex: number;
+  outputFile: string;
+  standalone: boolean;
+}): Promise<{
+  success: boolean;
+  outputFile: string;
+  meta?: {
+    url: string;
+    title: string;
+    viewport: { width: number; height: number } | null;
+    timestamp: string;
+    tabIndex: number;
+    tabCount: number;
+  };
+  error?: string;
+}> => {
   const { browser, tabIndex, outputFile, standalone } = input;
 
   const pages = getPagesFromPrimaryContext({ browser });
@@ -87,7 +79,7 @@ export const snapshotMeta = async (
   // wait for content before capture
   await page.waitForLoadState('domcontentloaded');
 
-  const meta: TabMeta = {
+  const meta = {
     url: page.url(),
     title: await getTitleOrFallback(page),
     viewport: page.viewportSize(),
@@ -108,8 +100,8 @@ export const snapshotMeta = async (
   return { success: true, outputFile, meta };
 };
 
-// cli entry point: invoke when run directly via npx tsx
-// usage: npx tsx browser.snapshot.meta.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]
+// cli entry point: invoke when run directly via tsx
+// usage: tsx browser.snapshot.meta.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]
 if (require.main === module) {
   const args = process.argv.slice(2);
 
@@ -120,7 +112,7 @@ if (require.main === module) {
 
   if (!wsEndpoint || tabIndex === undefined || !outputFile) {
     console.error(
-      'usage: npx tsx browser.snapshot.meta.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]',
+      'usage: tsx browser.snapshot.meta.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]',
     );
     process.exit(2);
   }
@@ -128,6 +120,8 @@ if (require.main === module) {
   void runSnapshotWithCli({
     wsEndpoint,
     tabIndex: parseInt(tabIndex, 10),
+    expectUrl: getCliArg({ args, name: 'expectUrl' }) ?? null,
+    session: getCliArg({ args, name: 'session' }) ?? 'default',
     outputFile,
     standalone,
     skillName: 'browser.snapshot meta',

@@ -8,31 +8,21 @@ import type { Page } from 'playwright';
 import {
   type ConnectedBrowser,
   connectToBrowser,
+  determineExitCodeForError,
+  emitExpectedBoundaryError,
   emitSnapshotResultError,
   emitSnapshotResultSuccess,
   ensureOutputDir,
   formatErrorWithContext,
   getCliArg,
   getPageAtTabIndex,
+  getPageForTab,
   getPagesFromPrimaryContext,
   handleProcessBoundaryError,
   hasCliFlag,
+  isExpectedHelpfulErrorType,
   isExpectedScreenshotError,
 } from './lib/shared';
-
-export interface SnapshotScreenInput {
-  browser: ConnectedBrowser;
-  tabIndex: number;
-  outputFile: string;
-  awaitState: 'domcontentloaded' | 'load' | 'networkidle' | null;
-  standalone: boolean;
-}
-
-export interface SnapshotScreenOutput {
-  success: boolean;
-  outputFile: string;
-  error?: string;
-}
 
 /**
  * .what = capture screenshot via playwright SDK
@@ -53,9 +43,17 @@ const capturePageScreenshot = async (input: {
 /**
  * .what = capture screenshot of browser tab
  */
-export const snapshotScreen = async (
-  input: SnapshotScreenInput,
-): Promise<SnapshotScreenOutput> => {
+export const snapshotScreen = async (input: {
+  browser: ConnectedBrowser;
+  tabIndex: number;
+  outputFile: string;
+  awaitState: 'domcontentloaded' | 'load' | 'networkidle' | null;
+  standalone: boolean;
+}): Promise<{
+  success: boolean;
+  outputFile: string;
+  error?: string;
+}> => {
   const { browser, tabIndex, outputFile, awaitState, standalone } = input;
 
   const pages = getPagesFromPrimaryContext({ browser });
@@ -117,7 +115,7 @@ export const snapshotScreen = async (
  */
 const parseAwaitState = (input: {
   value: string | null;
-}): SnapshotScreenInput['awaitState'] => {
+}): Parameters<typeof snapshotScreen>[0]['awaitState'] => {
   if (!input.value) return null;
   if (input.value === 'domcontentloaded') return 'domcontentloaded';
   if (input.value === 'load') return 'load';
@@ -127,7 +125,7 @@ const parseAwaitState = (input: {
 
 /**
  * .what = run snapshot screen as CLI entry point
- * .why = enables invocation from shell scripts via npx tsx
+ * .why = enables invocation from shell scripts via tsx
  */
 const runSnapshotScreen = async (args: {
   wsEndpoint: string;
@@ -135,9 +133,20 @@ const runSnapshotScreen = async (args: {
   outputFile: string;
   awaitState: string | null;
   standalone: boolean;
+  expectUrl: string | null;
+  session: string;
 }): Promise<void> => {
   try {
     const browser = await connectToBrowser({ wsEndpoint: args.wsEndpoint });
+
+    // verify the pinned tab on this connection, before capture
+    getPageForTab({
+      browser,
+      tabIndex: args.tabIndex,
+      expectUrl: args.expectUrl,
+      session: args.session,
+    });
+
     const result = await snapshotScreen({
       browser,
       tabIndex: args.tabIndex,
@@ -151,6 +160,11 @@ const runSnapshotScreen = async (args: {
       process.exit(2);
     }
   } catch (e) {
+    // a standalone run opens a caller-must-fix error with its own qualified header
+    if (isExpectedHelpfulErrorType({ error: e })) {
+      emitExpectedBoundaryError({ error: e, standalone: args.standalone });
+      process.exit(determineExitCodeForError({ error: e }));
+    }
     handleProcessBoundaryError({
       error: e,
       skillName: 'browser.snapshot screen',
@@ -159,8 +173,8 @@ const runSnapshotScreen = async (args: {
   }
 };
 
-// CLI entry point: invoke when run directly via npx tsx
-// usage: npx tsx browser.snapshot.screen.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--awaitState STATE] [--standalone]
+// CLI entry point: invoke when run directly via tsx
+// usage: tsx browser.snapshot.screen.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--awaitState STATE] [--standalone]
 if (require.main === module) {
   const args = process.argv.slice(2);
 
@@ -172,7 +186,7 @@ if (require.main === module) {
 
   if (!wsEndpoint || tabIndex === undefined || !outputFile) {
     console.error(
-      'usage: npx tsx browser.snapshot.screen.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--awaitState STATE] [--standalone]',
+      'usage: tsx browser.snapshot.screen.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--awaitState STATE] [--standalone]',
     );
     process.exit(2);
   }
@@ -183,5 +197,7 @@ if (require.main === module) {
     outputFile,
     awaitState,
     standalone,
+    expectUrl: getCliArg({ args, name: 'expectUrl' }) ?? null,
+    session: getCliArg({ args, name: 'session' }) ?? 'default',
   });
 }

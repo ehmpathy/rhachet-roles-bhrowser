@@ -140,7 +140,9 @@ jobs:
           path: ./node_modules
           key: ${{ needs.install.outputs.node-modules-cache-key }}
 
-      # .note = browser.start.sh searches ~/.cache/ms-playwright (default path)
+      # .note = the role's playwright reads chromium from ~/.cache/ms-playwright, its default path
+      # .note = ci pre-fills chromium and its os libs, so the absent-chromium and absent-os-libs
+      #         paths run only in their own test fixtures (case4: a fake chromium)
       - name: get playwright browsers from cache
         id: playwright-cache
         uses: actions/cache@v4
@@ -223,7 +225,9 @@ jobs:
           path: ./node_modules
           key: ${{ needs.install.outputs.node-modules-cache-key }}
 
-      # .note = browser.start.sh searches ~/.cache/ms-playwright (default path)
+      # .note = the role's playwright reads chromium from ~/.cache/ms-playwright, its default path
+      # .note = ci pre-fills chromium and its os libs, so the absent-chromium and absent-os-libs
+      #         paths run only in their own test fixtures (case4: a fake chromium)
       - name: get playwright browsers from cache
         id: playwright-cache
         uses: actions/cache@v4

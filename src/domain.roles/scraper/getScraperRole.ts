@@ -18,15 +18,4 @@ export const ROLE_SCRAPER: Role = Role.build({
     dirs: [{ uri: `${__dirname}/skills` }],
     refs: [],
   },
-  hooks: {
-    onBrain: {
-      onBoot: [
-        {
-          command:
-            './node_modules/.bin/rhachet roles boot --repo bhrowser --role scraper',
-          timeout: 'PT60S',
-        },
-      ],
-    },
-  },
 });

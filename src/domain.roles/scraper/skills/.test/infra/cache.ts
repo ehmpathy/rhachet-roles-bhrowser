@@ -134,7 +134,7 @@ const stripAnsiCodes = (s: string) => s.replace(/\x1b\[[0-9;]*m/g, '');
 const normalizeTempCachePath = (s: string) =>
   s.replace(/\.temp\/\.cache\/scraper-test\//g, '.cache/');
 const normalizeCacheTimestamp = (s: string) =>
-  s.replace(/\.cache\/\d{10,15}/g, '.cache/TIMESTAMP');
+  s.replace(/\.cache\/\d{10,15}\.\d+/g, '.cache/TIMESTAMP');
 
 /**
  * .what = redact dynamic values for stable snapshots
@@ -154,8 +154,10 @@ export const hashEmail = (email: string): string => {
 };
 
 // create test cache directory
+// .note = the pid keeps parallel jest workers apart: two suites that set up in the same
+//         millisecond would otherwise share a dir, and one's cleanup would delete the other's files
 export const setupCacheDir = (): string => {
-  const cacheDir = `${CACHE_ROOT}/${Date.now()}`;
+  const cacheDir = `${CACHE_ROOT}/${Date.now()}.${process.pid}`;
   mkdirSync(cacheDir, { recursive: true });
   return cacheDir;
 };

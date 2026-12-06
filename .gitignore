@@ -17,3 +17,4 @@
 coverage
 dist
 node_modules
+!.agent/.actors/actor.via.repo=ambient/

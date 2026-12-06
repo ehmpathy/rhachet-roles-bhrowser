@@ -4,13 +4,14 @@ exports[`browser.journey given: [case1] happy path workflow when: [t0] browser.s
 "🦎 lets get some sun
 
 📽️ browser.start
+   ├─ tree: $TREE
    ├─ session: test-journey
    ├─ mode: HEADLESS
    ├─ port: PORT
    ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
-   ├─ state: .cache/browser.test-journey/ws-endpoint
+   ├─ state: $TREE/.cache/browser.test-journey/ws-endpoint
    │
-   ├─ tests will auto-discover and reuse this window
+   ├─ every browser skill in this tree finds this window via --session
    │
    └─ to stop: rhx browser.stop --session test-journey
 "
@@ -20,7 +21,9 @@ exports[`browser.journey given: [case1] happy path workflow when: [t1] browser.d
 "🦎 rock solid
 
 📽️ browser.describe
+   ├─ tree: $TREE
    ├─ session: test-journey
+   ├─ port: PORT
    ├─ tabs: 1
    │
    └─ [0] New Tab ← focused
@@ -30,7 +33,7 @@ exports[`browser.journey given: [case1] happy path workflow when: [t1] browser.d
 
 exports[`browser.journey given: [case1] happy path workflow when: [t2] browser.action runs playbook then: output matches snapshot 1`] = `
 "🦎 run playbook
-   ├─ file: .cache/test-playbooks/navigate.play.ts
+   ├─ file: $REPO/.cache/test-playbooks/navigate.play.ts
    ├─ tab: 0
    │
    ├─ url before: chrome://new-tab-page/
@@ -46,6 +49,7 @@ exports[`browser.journey given: [case1] happy path workflow when: [t3] browser.s
 📽️ browser.snapshot
    ├─ session: test-journey
    ├─ tab: 0
+   ├─ url: https://example.com/
    │
    ├─ ✓ snapshot.meta.json
    ├─ ✓ snapshot.png
@@ -55,12 +59,12 @@ exports[`browser.journey given: [case1] happy path workflow when: [t3] browser.s
    ├─ ✓ snapshot.network.json
    │
    ├─ output
-   │  ├─ .cache/browser.test-journey/snapshot.ISOTIME.tabN/snapshot.console.json
-   │  ├─ .cache/browser.test-journey/snapshot.ISOTIME.tabN/snapshot.html
-   │  ├─ .cache/browser.test-journey/snapshot.ISOTIME.tabN/snapshot.meta.json
-   │  ├─ .cache/browser.test-journey/snapshot.ISOTIME.tabN/snapshot.network.json
-   │  ├─ .cache/browser.test-journey/snapshot.ISOTIME.tabN/snapshot.png
-   │  └─ .cache/browser.test-journey/snapshot.ISOTIME.tabN/snapshot.storage.json
+   │  ├─ $REPO/.cache/browser.test-journey/snapshot.ISOTIME.tabN/snapshot.console.json
+   │  ├─ $REPO/.cache/browser.test-journey/snapshot.ISOTIME.tabN/snapshot.html
+   │  ├─ $REPO/.cache/browser.test-journey/snapshot.ISOTIME.tabN/snapshot.meta.json
+   │  ├─ $REPO/.cache/browser.test-journey/snapshot.ISOTIME.tabN/snapshot.network.json
+   │  ├─ $REPO/.cache/browser.test-journey/snapshot.ISOTIME.tabN/snapshot.png
+   │  └─ $REPO/.cache/browser.test-journey/snapshot.ISOTIME.tabN/snapshot.storage.json
    │
    └─ done
 "
@@ -70,6 +74,7 @@ exports[`browser.journey given: [case1] happy path workflow when: [t4] browser.s
 "🦎 suns down
 
 📽️ browser.stop
+   ├─ tree: $TREE
    ├─ session: test-journey
    ├─ port: PORT
    │
@@ -80,14 +85,19 @@ exports[`browser.journey given: [case1] happy path workflow when: [t4] browser.s
 
 exports[`browser.journey given: [case2] blocked state workflow when: [t2] browser.action runs playbook that fails then: output matches snapshot 1`] = `
 "🦎 run playbook
-   ├─ file: .cache/test-playbooks/fail.play.ts
+   ├─ file: $REPO/.cache/test-playbooks/fail.play.ts
    ├─ tab: 0
    │
-   ├─ error: UnexpectedCodePathError: simulated playbook failure
-   ├─ context: {"hint":"test playbook designed to fail"}
-   └─ stack:     at action ($REPO/fail.play.ts:4:9)
-          at executeAction ($REPO/browser.action.ts:75:24)
-          at runBrowserAction ($REPO/browser.action.ts:105:11)
+   └─ ✗ halted; the error follows
+
+🦎 cold snap
+
+💥 MalfunctionError: simulated playbook failure
+   thrown: UnexpectedCodePathError
+   hint: test playbook designed to fail
+   stack: at action ($REPO/.cache/test-playbooks/fail.play.ts:4:9)
+          at executeAction ($REPO/browser.action.ts:LINE)
+          at runBrowserAction ($REPO/browser.action.ts:LINE)
 "
 `;
 
@@ -97,8 +107,8 @@ exports[`browser.journey given: [case3] session management workflow when: [t1] b
 📽️ browser.session set
    ├─ session: test-journey
    ├─ source: @storage (active browser)
-   ├─ state: .cache/browser.test-journey/storageState.json
-   ├─ cookies: 1
+   ├─ state: $REPO/.cache/browser.test-journey/storageState.json
+   ├─ cookies: 2
    └─ localStorage keys: 0
 "
 `;
@@ -109,8 +119,8 @@ exports[`browser.journey given: [case3] session management workflow when: [t4] b
 📽️ browser.session set
    ├─ session: test-journey
    ├─ source: .cache/browser.test-journey/storageState.backup.json
-   ├─ state: .cache/browser.test-journey/storageState.json
-   ├─ cookies: 1
+   ├─ state: $REPO/.cache/browser.test-journey/storageState.json
+   ├─ cookies: 2
    └─ localStorage keys: 0
 "
 `;
@@ -120,8 +130,8 @@ exports[`browser.journey given: [case3] session management workflow when: [t5] b
 
 📽️ browser.session get
    ├─ session: test-journey
-   ├─ state: .cache/browser.test-journey/storageState.json
-   ├─ cookies: 1
+   ├─ state: $REPO/.cache/browser.test-journey/storageState.json
+   ├─ cookies: 2
    └─ localStorage
       └─ (empty)
 "

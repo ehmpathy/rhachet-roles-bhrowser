@@ -19,24 +19,15 @@ import {
   runSnapshotWithCli,
 } from './lib/shared';
 
-export interface SnapshotStorageInput {
-  browser: ConnectedBrowser;
-  tabIndex: number;
-  outputFile: string;
-  standalone: boolean;
-}
-
-export interface StorageState {
-  localStorage: Record<string, string | null>;
-  sessionStorage: Record<string, string | null>;
-}
-
-export interface SnapshotStorageOutput {
-  success: boolean;
-  outputFile: string;
-  storage?: StorageState;
-  error?: string;
-}
+// .note = payload shape, reused across 3 sites in this file
+// .note = a store is null, with its reason in `unavailable`, when the page's origin has no
+//         storage at all (a data: or about:blank page); that is a fact about the page, not
+//         a defect, so the snapshot records it and succeeds
+type StorageState = {
+  localStorage: Record<string, string | null> | null;
+  sessionStorage: Record<string, string | null> | null;
+  unavailable: string | null;
+};
 
 /**
  * .what = extract storage state from page
@@ -83,10 +74,24 @@ const extractStorageState = async (page: Page): Promise<StorageState> => {
         );
       }
 
-      return {
-        localStorage: asStorageObject({ store: localStorage }),
-        sessionStorage: asStorageObject({ store: sessionStorage }),
-      };
+      // transformer: check if an error says this origin has no storage
+      // .note = the browser raises SecurityError on a read of window.localStorage there
+      function isStorageDisabledError(input) {
+        return !!input.error && input.error.name === 'SecurityError';
+      }
+
+      // orchestrator: read both stores, or record why the origin has none
+      // .note = any other error is rethrown, so a real defect stays loud
+      try {
+        return {
+          localStorage: asStorageObject({ store: window.localStorage }),
+          sessionStorage: asStorageObject({ store: window.sessionStorage }),
+          unavailable: null,
+        };
+      } catch (error) {
+        if (!isStorageDisabledError({ error: error })) throw error;
+        return { localStorage: null, sessionStorage: null, unavailable: error.message };
+      }
     })()
   `) as Promise<StorageState>; // .note = cast required: page.evaluate returns unknown; shape validated by browser code above
 };
@@ -94,9 +99,17 @@ const extractStorageState = async (page: Page): Promise<StorageState> => {
 /**
  * .what = capture localStorage and sessionStorage from browser tab
  */
-export const snapshotStorage = async (
-  input: SnapshotStorageInput,
-): Promise<SnapshotStorageOutput> => {
+export const snapshotStorage = async (input: {
+  browser: ConnectedBrowser;
+  tabIndex: number;
+  outputFile: string;
+  standalone: boolean;
+}): Promise<{
+  success: boolean;
+  outputFile: string;
+  storage?: StorageState;
+  error?: string;
+}> => {
   const { browser, tabIndex, outputFile, standalone } = input;
 
   const pages = getPagesFromPrimaryContext({ browser });
@@ -144,8 +157,8 @@ export const snapshotStorage = async (
   return { success: true, outputFile, storage };
 };
 
-// cli entry point: invoke when run directly via npx tsx
-// usage: npx tsx browser.snapshot.storage.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]
+// cli entry point: invoke when run directly via tsx
+// usage: tsx browser.snapshot.storage.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]
 if (require.main === module) {
   const args = process.argv.slice(2);
 
@@ -156,7 +169,7 @@ if (require.main === module) {
 
   if (!wsEndpoint || tabIndex === undefined || !outputFile) {
     console.error(
-      'usage: npx tsx browser.snapshot.storage.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]',
+      'usage: tsx browser.snapshot.storage.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]',
     );
     process.exit(2);
   }
@@ -164,6 +177,8 @@ if (require.main === module) {
   void runSnapshotWithCli({
     wsEndpoint,
     tabIndex: parseInt(tabIndex, 10),
+    expectUrl: getCliArg({ args, name: 'expectUrl' }) ?? null,
+    session: getCliArg({ args, name: 'session' }) ?? 'default',
     outputFile,
     standalone,
     skillName: 'browser.snapshot storage',

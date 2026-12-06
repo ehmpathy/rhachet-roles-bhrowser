@@ -28,7 +28,7 @@ exports[`browser.session given: [case2] set from file path when: [t0] browser.se
 📽️ browser.session set
    ├─ session: test-session
    ├─ source: .cache/test-source-state.json
-   ├─ state: .cache/browser.test-session/storageState.json
+   ├─ state: $REPO/.cache/browser.test-session/storageState.json
    ├─ cookies: 2
    └─ localStorage keys: 2
 "
@@ -39,7 +39,7 @@ exports[`browser.session given: [case2] set from file path when: [t1] browser.se
 
 📽️ browser.session get
    ├─ session: test-session
-   ├─ state: .cache/browser.test-session/storageState.json
+   ├─ state: $REPO/.cache/browser.test-session/storageState.json
    ├─ cookies: 2
    └─ localStorage
       ├─ user_prefs
@@ -71,8 +71,8 @@ exports[`browser.session given: [case4] set from @storage with active browser wh
 📽️ browser.session set
    ├─ session: test-session
    ├─ source: @storage (active browser)
-   ├─ state: .cache/browser.test-session/storageState.json
-   ├─ cookies: 1
+   ├─ state: $REPO/.cache/browser.test-session/storageState.json
+   ├─ cookies: 2
    └─ localStorage keys: 0
 "
 `;
@@ -81,8 +81,9 @@ exports[`browser.session given: [case5] set from @storage with no browser when: 
 "🦎 cold snap
 
 ✋ ConstraintError: no browser found
-   context: {"session":"test-session"}
-   hint: start a browser first via: rhx browser.start --session test-session --mode HEADFUL
+   context: {"tree":"$TREE","session":"test-session"}
+   hint: browsers live per git tree; start one in this tree first, then retry:
+     rhx browser.start --session test-session --mode HEADLESS
 "
 `;
 
@@ -127,6 +128,7 @@ exports[`browser.session given: [case7] --help when: [t0] browser.session is cal
 📽️ browser.session --help
    ├─ purpose: manage browser session state (cookies, localStorage)
    ├─ usage: browser.session <get|set|del> --session NAME [--from PATH]
+   ├─ example: rhx browser.session set --session default --from @storage
    └─ options
       ├─ --help: show this message
       ├─ get: inspect session state

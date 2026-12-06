@@ -1,6 +1,6 @@
 /**
  * .what = capture network requests from browser tab
- * .why = enables HAR data for API debug and replay, importable by code
+ * .why = enables har data for api debug and replay, importable by code
  */
 import * as fs from 'fs';
 import { BadRequestError, MalfunctionError } from 'helpful-errors';
@@ -18,32 +18,12 @@ import {
   runSnapshotWithCli,
 } from './lib/shared';
 
-export interface SnapshotNetworkInput {
-  browser: ConnectedBrowser;
-  tabIndex: number;
-  outputFile: string;
-  standalone: boolean;
-}
-
-export interface ResourceEntry {
-  name: string;
-  type: string;
-  duration: number;
-  size: number;
-}
-
-export interface NetworkSnapshot {
+// .note = payload shape, reused across 3 sites in this file
+type NetworkSnapshot = {
   note: string;
   url?: string;
-  entries: ResourceEntry[];
-}
-
-export interface SnapshotNetworkOutput {
-  success: boolean;
-  outputFile: string;
-  network?: NetworkSnapshot;
-  error?: string;
-}
+  entries: { name: string; type: string; duration: number; size: number }[];
+};
 
 /**
  * .what = get performance resource entries from page
@@ -86,9 +66,17 @@ const getPerformanceResourceEntriesCode = `
 /**
  * .what = capture network requests from browser tab
  */
-export const snapshotNetwork = async (
-  input: SnapshotNetworkInput,
-): Promise<SnapshotNetworkOutput> => {
+export const snapshotNetwork = async (input: {
+  browser: ConnectedBrowser;
+  tabIndex: number;
+  outputFile: string;
+  standalone: boolean;
+}): Promise<{
+  success: boolean;
+  outputFile: string;
+  network?: NetworkSnapshot;
+  error?: string;
+}> => {
   const { browser, tabIndex, outputFile, standalone } = input;
 
   const pages = getPagesFromPrimaryContext({ browser });
@@ -118,7 +106,7 @@ export const snapshotNetwork = async (
      */
     const entries = (await page.evaluate(
       getPerformanceResourceEntriesCode,
-    )) as ResourceEntry[];
+    )) as NetworkSnapshot['entries'];
 
     const output: NetworkSnapshot = {
       note: 'captures performance resource entries; for full HAR, use page.routeFromHAR',
@@ -160,8 +148,8 @@ export const snapshotNetwork = async (
   }
 };
 
-// cli entry point: invoke when run directly via npx tsx
-// usage: npx tsx browser.snapshot.network.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]
+// cli entry point: invoke when run directly via tsx
+// usage: tsx browser.snapshot.network.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]
 if (require.main === module) {
   const args = process.argv.slice(2);
 
@@ -172,7 +160,7 @@ if (require.main === module) {
 
   if (!wsEndpoint || tabIndex === undefined || !outputFile) {
     console.error(
-      'usage: npx tsx browser.snapshot.network.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]',
+      'usage: tsx browser.snapshot.network.ts --wsEndpoint WS_URL --tabIndex N --outputFile PATH [--standalone]',
     );
     process.exit(2);
   }
@@ -180,6 +168,8 @@ if (require.main === module) {
   void runSnapshotWithCli({
     wsEndpoint,
     tabIndex: parseInt(tabIndex, 10),
+    expectUrl: getCliArg({ args, name: 'expectUrl' }) ?? null,
+    session: getCliArg({ args, name: 'session' }) ?? 'default',
     outputFile,
     standalone,
     skillName: 'browser.snapshot network',

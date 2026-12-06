@@ -6,6 +6,7 @@ exports[`browser.stop given: [case1] with active browser when: [t0] skill is inv
 "🦎 suns down
 
 📽️ browser.stop
+   ├─ tree: $TREE
    ├─ session: stop-case1
    ├─ port: PORT
    │
@@ -20,8 +21,9 @@ exports[`browser.stop given: [case2] without browser (idempotent) when: [t0] ski
 "🦎 suns down
 
 📽️ browser.stop
+   ├─ tree: $TREE
    ├─ session: stop-case2
-   ├─ port: PORT
+   ├─ port: none
    │
    ├─ browser: no browser found
    └─ state: no state file
@@ -36,6 +38,7 @@ exports[`browser.stop given: [case3] --help when: [t0] browser.stop is called wi
 📽️ browser.stop --help
    ├─ purpose: stop a persistent browser
    ├─ usage: browser.stop [--session NAME]
+   ├─ example: rhx browser.stop
    └─ options
       ├─ --help: show this message
       └─ --session NAME: browser session name (default: default)
