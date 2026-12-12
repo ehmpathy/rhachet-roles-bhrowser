@@ -1,20 +1,5 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`screen.focus.get given: [case10] a request for help when: [t0] the read runs with --help then: it shows usage, each flag, and the proof recipe: stdout 1`] = `
-"🦎 lets get some sun...
-
-📽️ screen.focus.get --help
-   ├─ purpose: get which window has focus on a host screen, and how many windows it draws
-   ├─ usage: screen.focus.get [--display :N] [--names] | --pid PID
-   └─ options
-      ├─ --help: show this message
-      ├─ --display :N: the X screen to read (default: $DISPLAY)
-      ├─ --names: show window names, not their hashes (private: never paste them)
-      ├─ --pid PID: the screen and bus a process was launched toward
-      └─ a proof of no focus theft: run it, run the headful start, run it again; equal reads = no theft. e.g. rhx screen.focus.get; rhx browser.start --mode headfull; rhx screen.focus.get
-"
-`;
-
 exports[`screen.focus.get given: [case1] an X screen that draws no window when: [t0] the read runs against it then: it names no active window and zero viewable windows: stdout 1`] = `
 "🦎 heres the view
 
@@ -53,5 +38,44 @@ exports[`screen.focus.get given: [case4] a wayland compositor that offers neithe
 ✋ ConstraintError: the compositor offers no window-list protocol this read speaks
    cause: absent: ext_foreign_toplevel_list_v1, zcosmic_toplevel_info_v1
    hint: this read speaks ext_foreign_toplevel_list_v1 + zcosmic_toplevel_info_v1 (cosmic); on X, pass --display
+"
+`;
+
+exports[`screen.focus.get given: [case7] a host with no x11-utils when: [t0] the read runs with xprop absent from PATH then: it exits 2 and names the package to install: stderr 1`] = `
+"✋ ConstraintError: xprop or xwininfo not found; the X screen cannot be read
+   hint: sudo apt-get install x11-utils
+"
+`;
+
+exports[`screen.focus.get given: [case8] a live process launched toward a screen when: [t0] the read runs with --pid then: it names the screen that process was launched toward: stdout 1`] = `
+"🦎 heres the view
+
+📽️ screen.focus.get --pid PID
+   ├─ DISPLAY: :42
+   ├─ WAYLAND_DISPLAY: (unset)
+   ├─ XAUTHORITY: (unset)
+   ├─ DBUS_SESSION_BUS_ADDRESS: unix:path=/nonexistent/bus-of-case8
+   └─ ozone: (unset)
+"
+`;
+
+exports[`screen.focus.get given: [case8] a live process launched toward a screen when: [t1] the read runs with --pid of no live process then: it exits 2 and names where to find a pid: stderr 1`] = `
+"✋ ConstraintError: no readable process 999999999
+   hint: pass the pid of a live process you own, e.g. the chromiumPid in .cache/browser.<session>/display.json
+"
+`;
+
+exports[`screen.focus.get given: [case10] a request for help when: [t0] the read runs with --help then: it shows usage, each flag, and the proof recipe: stdout 1`] = `
+"🦎 lets get some sun...
+
+📽️ screen.focus.get --help
+   ├─ purpose: get which window has focus on a host screen, and how many windows it draws
+   ├─ usage: screen.focus.get [--display :N] [--names] | --pid PID
+   └─ options
+      ├─ --help: show this message
+      ├─ --display :N: the X screen to read (default: $DISPLAY)
+      ├─ --names: show window names, not their hashes (private: never paste them)
+      ├─ --pid PID: the screen and bus a process was launched toward
+      └─ a proof of no focus theft: run it, run the headful start, run it again; equal reads = no theft. e.g. rhx screen.focus.get; rhx browser.start --mode headfull; rhx screen.focus.get
 "
 `;
