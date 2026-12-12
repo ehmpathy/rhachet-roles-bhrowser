@@ -412,6 +412,7 @@ describe('screen.focus.get', () => {
           '✋ ConstraintError: xprop or xwininfo not found',
         );
         expect(result.stderr).toContain('sudo apt-get install x11-utils');
+        expect(asFocusSnapshot(result.stderr)).toMatchSnapshot('stderr');
       });
     });
   });
@@ -422,7 +423,14 @@ describe('screen.focus.get', () => {
     const sleeper = useBeforeAll(
       async (): Promise<{ child: ChildProcess }> => ({
         child: spawn('sleep', ['30'], {
-          env: { ...process.env, DISPLAY: ':42', WAYLAND_DISPLAY: '' },
+          // .note = every channel the read names is pinned, so the snapshot carries no host value (a uid, a socket path)
+          env: {
+            ...process.env,
+            DISPLAY: ':42',
+            WAYLAND_DISPLAY: '',
+            DBUS_SESSION_BUS_ADDRESS: 'unix:path=/nonexistent/bus-of-case8',
+            XAUTHORITY: '',
+          },
           stdio: 'ignore',
         }),
       }),
@@ -438,6 +446,12 @@ describe('screen.focus.get', () => {
         expect(result.stdout).toContain('DISPLAY: :42');
         expect(result.stdout).toContain('WAYLAND_DISPLAY: (unset)');
         expect(result.stdout).toContain('ozone: (unset)');
+        expect(
+          asFocusSnapshot(result.stdout).replaceAll(
+            String(sleeper.child.pid),
+            'PID',
+          ),
+        ).toMatchSnapshot('stdout');
       });
     });
 
@@ -448,6 +462,7 @@ describe('screen.focus.get', () => {
         expect(result.stderr).toContain(
           '✋ ConstraintError: no readable process 999999999',
         );
+        expect(asFocusSnapshot(result.stderr)).toMatchSnapshot('stderr');
       });
     });
   });

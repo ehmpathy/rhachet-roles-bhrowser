@@ -4,6 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 
+import { asErrnoCode } from './asErrnoCode';
 import { asSkillExecCmd } from './asSkillExecCmd';
 import { CACHE_ROOT, SKILLS_DIR } from './browser';
 
@@ -79,11 +80,7 @@ export const getAllPidsWithCmdline = (input: { fragment: string }): number[] =>
         try {
           return fs.readFileSync(`/proc/${pid}/cmdline`, 'utf-8');
         } catch (error) {
-          // .note = a shape check, not instanceof: node core errors come from another realm under jest
-          const code =
-            typeof error === 'object' && error !== null && 'code' in error
-              ? error.code
-              : null;
+          const code = asErrnoCode(error);
           if (code !== 'ENOENT' && code !== 'ESRCH') throw error;
           return '';
         }
@@ -102,23 +99,49 @@ export const delAllPidsWithCmdline = (input: { fragment: string }): void =>
     try {
       process.kill(pid, 'SIGKILL');
     } catch (error) {
-      const code =
-        typeof error === 'object' && error !== null && 'code' in error
-          ? error.code
-          : null;
-      if (code !== 'ESRCH') throw error;
+      if (asErrnoCode(error) !== 'ESRCH') throw error;
     }
   });
 
 /**
+ * .what = require Xvfb on PATH, or fail loud
+ * .why = a spawn of an absent binary emits an unhandled error event with no hint,
+ *        so the fake host's own start checks first, for every caller
+ */
+const requireXvfb = (context: { env: NodeJS.ProcessEnv }): void => {
+  const probe = spawnSync('bash', ['-c', 'command -v Xvfb'], {
+    env: context.env,
+  });
+
+  // the probe itself could not run: the fault is the probe, not Xvfb
+  if (probe.error)
+    throw new MalfunctionError('the probe for Xvfb could not run', {
+      error: probe.error.message,
+      hint: 'is bash on PATH?',
+    });
+
+  // the probe ran and found no Xvfb
+  if (probe.status !== 0)
+    throw new ConstraintError(
+      'Xvfb not found; the fake host screen cannot start',
+      { hint: 'install it via: sudo apt-get install xvfb' },
+    );
+};
+
+/**
  * .what = start an Xvfb that stands in for the human's screen
  * .why = shown tests need a screen to draw on; this one is the test's own,
- *        so no test ever maps a window onto a real screen
+ *        so no test ever draws a window onto a real screen
+ * .note = context.env is the env the Xvfb probe and spawn see; a test of the no-Xvfb seat
+ *         injects a PATH without it
  */
-export const genFakeHostScreen = async (): Promise<{
+export const genFakeHostScreen = async (
+  context: { env: NodeJS.ProcessEnv } = { env: process.env },
+): Promise<{
   display: string;
   stop: () => void;
 }> => {
+  requireXvfb(context);
   const fdFile = path.join(
     fs.mkdtempSync(path.join(os.tmpdir(), 'fake-host-')),
     'displayfd',
@@ -127,25 +150,41 @@ export const genFakeHostScreen = async (): Promise<{
   const child = spawn(
     'Xvfb',
     ['-displayfd', '3', '-nolisten', 'tcp', '-screen', '0', '1280x800x24'],
-    { stdio: ['ignore', 'ignore', 'ignore', fd], detached: true },
+    {
+      stdio: ['ignore', 'ignore', 'ignore', fd],
+      detached: true,
+      env: context.env,
+    },
   );
   fs.closeSync(fd);
   child.unref();
+  const stop = (): void => {
+    if (!child.pid) return;
+    // .note = a host node saw exit is done; a second SIGTERM could hit a recycled pid
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    // .note = a host that exited before node saw it is the goal too; its stop must not
+    //         mask the error that a caller raises after it
+    try {
+      process.kill(child.pid, 'SIGTERM');
+    } catch (error) {
+      if (asErrnoCode(error) !== 'ESRCH') throw error;
+    }
+  };
   const displayNumber = await getPolledUntil({
     read: () => fs.readFileSync(fdFile, 'utf-8').trim(),
     fits: (text) => text.length > 0,
     withinMs: WAIT_BOUND_MS_DEFAULT,
   });
-  if (!displayNumber)
+
+  // a host that never named its display is stopped here, since no caller gets its handle
+  if (!displayNumber) {
+    stop();
     throw new MalfunctionError('fake host screen did not start', {
-      hint: 'is Xvfb installed? sudo apt-get install xvfb',
+      withinMs: WAIT_BOUND_MS_DEFAULT,
+      hint: 'Xvfb is on PATH but named no display within the bound; run Xvfb -displayfd 1 by hand to see why',
     });
-  return {
-    display: `:${displayNumber}`,
-    stop: () => {
-      if (child.pid) process.kill(child.pid, 'SIGTERM');
-    },
-  };
+  }
+  return { display: `:${displayNumber}`, stop };
 };
 
 /**
@@ -310,7 +349,7 @@ export const genFakeChromiumHome = (input: { body: string[] }): string => {
 
 /**
  * .what = run a raw shell command under a pseudo terminal, as a human at their own terminal would
- * .why = `browser.display set --as shown` runs only from a tty
+ * .why = proves a skill behaves the same from a human's own terminal as from a clone's shell
  */
 export const shellInTty = (
   cmd: string,
