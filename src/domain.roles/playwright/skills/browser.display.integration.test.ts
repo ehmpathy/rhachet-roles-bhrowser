@@ -1,7 +1,15 @@
 import { createHash } from 'crypto';
 import * as fs from 'fs';
 import { MalfunctionError } from 'helpful-errors';
-import { getError, given, then, useBeforeAll, useThen, when } from 'test-fns';
+import {
+  genTempDir,
+  getError,
+  given,
+  then,
+  useBeforeAll,
+  useThen,
+  when,
+} from 'test-fns';
 
 import {
   asStableSnapshot,
@@ -2035,8 +2043,10 @@ describe('browser.display', () => {
     '[case33] the human runs a display command from a terminal of their own',
     () => {
       const session = 'display-case33';
-      // .note = session state is relative to the dir the session started in; /tmp is not it
-      const otherDir = '/tmp';
+      // .note = the session record is relative to the dir the session started in; this dir is not it.
+      //         a fresh dir per run, since the port hashes the dir: a fixed dir pins one port, and
+      //         on a shared host any tree's live browser on that port breaks the case
+      const otherDir = genTempDir({ slug: 'display-case33-other-dir' });
 
       beforeAll(() => stopBrowser(session));
       afterAll(() => stopBrowser(session));

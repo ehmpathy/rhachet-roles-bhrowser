@@ -1,0 +1,14 @@
+# grove package allowlist — entries proposed for the focus case (browser.journey [case2]); not yet granted
+# .format = <apt package>  # <why: the skill or test that calls it>
+
+# required: the five ghost rounds and the launch read
+xvfb             # Xvfb: the fake host screen (.test/infra/display.ts genFakeHostScreen), and the session screen each headful start spawns (browser.start, browser.display.lib.sh:135)
+xauth            # xauth: the cookie each session Xvfb takes (browser.display.lib.sh:136, :262)
+x11-utils        # xprop + xwininfo: the host read in screen.focus.get (the active window and each viewable window)
+
+# required for [t6] only: the --as shown start, which mirrors the session onto the host
+x11vnc           # x11vnc: the mirror server a shown display runs (browser.display.lib.sh:158)
+tigervnc-viewer  # xtigervncviewer: the mirror window on the host (browser.display.lib.sh:152); rhx vncviewer.fetch is the no-sudo path
+
+# optional upgrade (fulcrum F8): lets the read observe activation itself
+openbox          # an EWMH window manager on the fake host writes _NET_ACTIVE_WINDOW, which bare Xvfb never sets, so `active:` can name a window that took focus

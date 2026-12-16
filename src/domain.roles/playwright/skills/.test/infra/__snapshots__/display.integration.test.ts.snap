@@ -1,0 +1,18 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`genFakeHostScreen (integration) given: [case1] a seat with bash but no Xvfb on PATH when: [t0] the fake host starts then: it fails loud with a ConstraintError that names the install 1`] = `
+"✋ ConstraintError: Xvfb not found; the fake host screen cannot start
+
+{
+  "hint": "install it via: sudo apt-get install xvfb"
+}"
+`;
+
+exports[`genFakeHostScreen (integration) given: [case2] a seat where the Xvfb probe cannot run, with no bash on PATH when: [t0] the fake host starts then: it fails loud with a MalfunctionError that blames the probe, not Xvfb 1`] = `
+"💥 MalfunctionError: the probe for Xvfb could not run
+
+{
+  "error": "<cause>",
+  "hint": "is bash on PATH?"
+}"
+`;

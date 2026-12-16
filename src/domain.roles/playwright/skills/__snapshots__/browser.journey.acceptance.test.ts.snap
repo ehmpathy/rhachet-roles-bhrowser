@@ -67,3 +67,63 @@ exports[`browser.journey (acceptance) given: [case1] a clone starts a ghost, sho
    └─ state: removed
 "
 `;
+
+exports[`browser.journey (acceptance) given: [case2] five headful ghost starts, back to back, with DISPLAY on the human screen when: [t0] the fake host is read once, before any start then: it reads an empty screen: the baseline every later read must equal 1`] = `
+"🦎 heres the view
+
+📽️ screen.focus.get
+   └─ x11: :N
+      ├─ active: none
+      └─ viewable windows: 0
+"
+`;
+
+exports[`browser.journey (acceptance) given: [case2] five headful ghost starts, back to back, with DISPLAY on the human screen when: [t1] round 1: a clone runs browser.start --mode headfull, no --as then: every host read before, through, and after the start equals the baseline read 1`] = `
+"🦎 lets get some sun
+
+📽️ browser.start
+   ├─ session: accept-five-ghost-starts
+   ├─ mode: headfull
+   ├─ display: ghost (off every screen)
+   ├─ to show it: cd $REPO && rhx browser.display set --session accept-five-ghost-starts --as shown
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: .cache/browser.accept-five-ghost-starts/ws-endpoint
+   ├─ log: .cache/browser.accept-five-ghost-starts/chromium.log
+   │
+   ├─ tests will auto-discover and reuse this browser
+   │
+   └─ to stop: cd $REPO && rhx browser.stop --session accept-five-ghost-starts
+"
+`;
+
+exports[`browser.journey (acceptance) given: [case2] five headful ghost starts, back to back, with DISPLAY on the human screen when: [t6] the same start runs --as shown: a window the case must catch then: the check the ghost rounds pass sees it: the shown start is named, a read drifts, and the drifted read shows a window 1`] = `
+"🦎 lets get some sun
+
+📽️ browser.start
+   ├─ session: accept-five-ghost-starts
+   ├─ mode: headfull
+   ├─ display: shown (on your screen)
+   ├─ to hide it: cd $REPO && rhx browser.display set --session accept-five-ghost-starts --as ghost
+   ├─ port: PORT
+   ├─ wsEndpoint: ws://localhost:PORT/devtools/browser/UUID
+   ├─ state: .cache/browser.accept-five-ghost-starts/ws-endpoint
+   ├─ log: .cache/browser.accept-five-ghost-starts/chromium.log
+   │
+   ├─ tests will auto-discover and reuse this browser
+   │
+   └─ to stop: cd $REPO && rhx browser.stop --session accept-five-ghost-starts
+"
+`;
+
+exports[`browser.journey (acceptance) given: [case2] five headful ghost starts, back to back, with DISPLAY on the human screen when: [t6] the same start runs --as shown: a window the case must catch then: the check the ghost rounds pass sees it: the shown start is named, a read drifts, and the drifted read shows a window 2`] = `
+"round 6, through the start
+🦎 heres the view
+
+📽️ screen.focus.get
+   └─ x11: :N
+      ├─ active: none
+      └─ viewable windows: 1
+         └─ 0xID name#HASH
+"
+`;
